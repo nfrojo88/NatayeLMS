@@ -49,7 +49,8 @@ final class PermissionRegistry
         'assessment' => [
             'assignments.manage' => 'Create and grade assignments for assigned classes',
             'assessments.manage' => 'Create and mark assessments for assigned classes',
-            'results.approve' => 'Approve and publish results',
+            'results.approve' => 'Approve, publish and correct results',
+            'grading.manage' => 'Manage grading scales',
             'report_cards.manage' => 'Generate and publish report cards',
         ],
         'communication' => [

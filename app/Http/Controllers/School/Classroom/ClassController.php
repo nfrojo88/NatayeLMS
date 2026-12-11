@@ -4,6 +4,8 @@ namespace App\Http\Controllers\School\Classroom;
 
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
+use App\Domains\Assessments\Models\Assessment;
+use App\Domains\Assignments\Models\Assignment;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Communication\Models\Announcement;
@@ -20,14 +22,14 @@ use Illuminate\View\View;
  */
 class ClassController extends Controller
 {
-    public const PERMISSIONS = ['attendance.record', 'attendance.view_all', 'courses.manage', 'courses.manage_all', 'announcements.class'];
+    public const PERMISSIONS = ['attendance.record', 'attendance.view_all', 'courses.manage', 'courses.manage_all', 'announcements.class', 'assignments.manage', 'assessments.manage', 'results.approve'];
 
     public function index(CurrentSchool $currentSchool): View
     {
         abort_unless(Gate::any(self::PERMISSIONS), 403);
 
         $year = AcademicYear::where('is_current', true)->first();
-        $seeAll = Gate::any(['attendance.view_all', 'courses.manage_all']);
+        $seeAll = Gate::any(['attendance.view_all', 'courses.manage_all', 'results.approve']);
         $today = $currentSchool->require()->today();
 
         $offerings = $year === null ? collect() : ClassOffering::where('academic_year_id', $year->id)
@@ -77,6 +79,12 @@ class ClassController extends Controller
                 ->latest('published_at')
                 ->limit(5)
                 ->get(),
+            'assignments' => Gate::allows('manageAssignments', $offering)
+                ? Assignment::where('class_offering_id', $offering->id)->withCount('submissions')->latest()->limit(10)->get()
+                : collect(),
+            'assessments' => Gate::allows('manageAssessments', $offering)
+                ? Assessment::where('class_offering_id', $offering->id)->with('term')->latest()->limit(10)->get()
+                : collect(),
         ]);
     }
 }

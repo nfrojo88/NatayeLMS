@@ -46,6 +46,28 @@ class School extends Model
     /**
      * Today's date in the school's time zone.
      */
+    public function tz(): string
+    {
+        return $this->timezone ?: config('app.timezone');
+    }
+
+    /**
+     * A date-time typed in the school's local time, as UTC.
+     */
+    public function parseLocal(?string $value): ?CarbonImmutable
+    {
+        return $value === null || $value === '' ? null : CarbonImmutable::parse($value, $this->tz())->utc();
+    }
+
+    /**
+     * A stored (UTC) time in the school's local time, for display or a
+     * datetime-local input.
+     */
+    public function local(?\DateTimeInterface $value, string $format = 'M j, Y H:i'): string
+    {
+        return $value === null ? '' : CarbonImmutable::instance($value)->setTimezone($this->tz())->format($format);
+    }
+
     public function today(): CarbonImmutable
     {
         return CarbonImmutable::now($this->timezone ?: config('app.timezone'))->startOfDay();

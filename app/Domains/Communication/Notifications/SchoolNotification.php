@@ -22,6 +22,10 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_LESSON = 'lesson';
 
+    public const KIND_ASSIGNMENT = 'assignment';
+
+    public const KIND_RESULT = 'result';
+
     public function __construct(
         public readonly int $schoolId,
         public readonly string $schoolName,

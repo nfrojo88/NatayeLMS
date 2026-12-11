@@ -62,6 +62,39 @@
             </x-panel>
         @endcan
 
+        @can('manageAssignments', $offering)
+            <x-panel title="Assignments">
+                @forelse ($assignments as $assignment)
+                    <p class="flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0">
+                        <a href="{{ route('school.assignments.show', $assignment) }}" class="text-indigo-700 hover:underline">{{ $assignment->title }}</a>
+                        <span class="flex items-center gap-2 text-slate-500">{{ $assignment->submissions_count }} {{ Str::plural('submission', $assignment->submissions_count) }}
+                            <x-badge :color="$assignment->status->color()">{{ $assignment->status->label() }}</x-badge></span>
+                    </p>
+                @empty
+                    <p class="text-sm text-slate-500">No assignments yet.</p>
+                @endforelse
+                <a href="{{ route('school.classes.assignments.create', $offering) }}" class="mt-4 inline-block text-sm text-indigo-700 hover:underline">New assignment</a>
+            </x-panel>
+        @endcan
+
+        @can('manageAssessments', $offering)
+            <x-panel title="Tests and quizzes">
+                @forelse ($assessments as $assessment)
+                    <p class="flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0">
+                        <a href="{{ route('school.assessments.show', $assessment) }}" class="text-indigo-700 hover:underline">{{ $assessment->title }}</a>
+                        <span class="flex items-center gap-2 text-slate-500">{{ $assessment->term->name }} · {{ $assessment->delivery->label() }}
+                            <x-badge :color="$assessment->status->color()">{{ $assessment->status->label() }}</x-badge></span>
+                    </p>
+                @empty
+                    <p class="text-sm text-slate-500">No assessments yet.</p>
+                @endforelse
+                <div class="mt-4 flex gap-4 text-sm">
+                    <a href="{{ route('school.classes.assessments.create', $offering) }}" class="text-indigo-700 hover:underline">New assessment</a>
+                    <a href="{{ route('school.classes.results', $offering) }}" class="text-indigo-700 hover:underline">Gradebook and results</a>
+                </div>
+            </x-panel>
+        @endcan
+
         @can('announce', $offering)
             <x-panel title="Class announcements">
                 @forelse ($announcements as $announcement)

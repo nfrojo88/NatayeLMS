@@ -19,7 +19,9 @@ class ClassOfferingPolicy
     {
         return $this->viewAttendance($user, $offering)
             || $this->teach($user, $offering)
-            || $this->announce($user, $offering);
+            || $this->announce($user, $offering)
+            || $this->manageAssignments($user, $offering)
+            || $this->manageAssessments($user, $offering);
     }
 
     public function recordAttendance(User $user, ClassOffering $offering): bool
@@ -46,6 +48,24 @@ class ClassOfferingPolicy
     {
         return $this->can($user, 'announcements.manage')
             || ($this->can($user, 'announcements.class') && $this->teaches($user, $offering));
+    }
+
+    /**
+     * Create, grade and release assignments for this class.
+     */
+    public function manageAssignments(User $user, ClassOffering $offering): bool
+    {
+        return $this->can($user, 'results.approve')
+            || ($this->can($user, 'assignments.manage') && $this->teaches($user, $offering));
+    }
+
+    /**
+     * Create assessments, enter marks and calculate draft results.
+     */
+    public function manageAssessments(User $user, ClassOffering $offering): bool
+    {
+        return $this->can($user, 'results.approve')
+            || ($this->can($user, 'assessments.manage') && $this->teaches($user, $offering));
     }
 
     public function teaches(User $user, ClassOffering $offering): bool

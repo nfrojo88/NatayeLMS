@@ -12,12 +12,22 @@ use App\Domains\Academics\Models\Enrollment;
 use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
+use App\Domains\Academics\Models\Term;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Assessments\Actions\RecordMarks;
+use App\Domains\Assessments\Actions\SaveAssessment;
+use App\Domains\Assessments\Actions\SaveQuestion;
+use App\Domains\Assessments\Enums\AssessmentStatus;
+use App\Domains\Assessments\Models\Assessment;
+use App\Domains\Assignments\Actions\SaveAssignment;
+use App\Domains\Assignments\Enums\AssignmentStatus;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\Grading\Actions\ApplyGradingTemplate;
+use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Models\Course;
@@ -63,6 +73,7 @@ class LocalDemoSeeder extends Seeder
         app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin) {
             $this->academics($school, $teacher);
             $this->classroom($school, $teacher, $admin);
+            $this->assessment($school);
         });
     }
 
@@ -130,6 +141,56 @@ class LocalDemoSeeder extends Seeder
             'created_by_user_id' => $admin->id,
         ]);
         $announcement->update(['status' => AnnouncementStatus::Published, 'published_at' => now()]);
+    }
+
+    /**
+     * The A–F grading scale, a published assignment, a graded paper test,
+     * an open online quiz and draft term results for Mathematics.
+     */
+    private function assessment(School $school): void
+    {
+        app(ApplyGradingTemplate::class)->handle($school);
+
+        if (Assessment::exists()) {
+            return;
+        }
+
+        $math = ClassOffering::whereHas('subject', fn ($q) => $q->where('code', 'MATH'))->with('courseSection')->firstOrFail();
+        $today = $school->today();
+        $terms = Term::where('academic_year_id', $math->academic_year_id)->orderBy('start_date')->get();
+        $term = $terms->first(fn (Term $t) => $t->start_date <= $today && $t->end_date >= $today) ?? $terms->first();
+
+        $assignment = app(SaveAssignment::class)->handle($math, [
+            'title' => 'Count the objects at home',
+            'instructions' => "Count 10 objects at home and write down what they are.\nYou can also upload a photo.",
+            'available_at' => now()->subDay(),
+            'due_at' => now()->addWeek(),
+            'max_score' => 10,
+            'submission_type' => 'text_and_file',
+            'allow_late' => true,
+            'max_attempts' => 2,
+        ]);
+        $assignment->update(['status' => AssignmentStatus::Published, 'published_at' => now()]);
+
+        $test = app(SaveAssessment::class)->handle($math, [
+            'title' => 'Numbers to 20 — test', 'term_id' => $term->id, 'assessment_type' => 'test', 'delivery' => 'paper',
+            'max_score' => 20, 'weight' => 40, 'scheduled_at' => now()->subWeek(),
+        ]);
+        $students = RecordAttendance::roster($math)->values();
+        app(RecordMarks::class)->handle($test, $students->mapWithKeys(fn ($id, $i) => [$id => ['score' => [18, 15, 12, 9][$i % 4]]])->all());
+        $test->update(['status' => AssessmentStatus::Graded]);
+
+        $quiz = app(SaveAssessment::class)->handle($math, [
+            'title' => 'Adding quiz', 'term_id' => $term->id, 'assessment_type' => 'quiz', 'delivery' => 'online',
+            'weight' => 20, 'scheduled_at' => now()->subHour(), 'closes_at' => now()->addWeeks(2),
+        ]);
+        $questions = app(SaveQuestion::class);
+        $questions->handle($quiz, ['question_type' => 'multiple_choice', 'question_text' => '2 + 3 = ?', 'points' => 2, 'options' => ['4', '5', '6'], 'correct' => '1']);
+        $questions->handle($quiz, ['question_type' => 'true_false', 'question_text' => '10 is bigger than 12.', 'points' => 1, 'correct' => 'false']);
+        $questions->handle($quiz, ['question_type' => 'short_answer', 'question_text' => 'Write the number that comes after 19.', 'points' => 2, 'accepted' => '20|twenty']);
+        $quiz->update(['status' => AssessmentStatus::Scheduled]);
+
+        app(CalculateResults::class)->handle($math, $term);
     }
 
     /**

@@ -40,6 +40,15 @@ Record each approved product or technical decision here. Use one row per decisio
 | 34 | 2026-12-11 | **Direct messages** (`messages`, `message_participants`) deferred to a later phase | Proposed | — | Announcements cover v1 needs; messaging with minors needs moderation rules first | Communication |
 | 35 | 2026-12-11 | Times are stored in UTC; "today" for attendance and timetables uses the **school's time zone**. Showing all times in the school's time zone is still to do | Proposed (in use) | — | Correct dates for schools east of UTC | All |
 
+| 36 | 2026-12-11 | Added **`assessment_marks`** (one mark per student per assessment, with "absent") beyond the Blueprint schema; paper marks and finished online quizzes both write to it | Proposed (in use) | — | One place to read marks from, whatever the delivery | Assessment |
+| 37 | 2026-12-11 | Term results come from **assessments only** (weighted average of graded or released ones); assignments are practice and are graded separately. Absent or missing marks count as **0**; an assessment can only be finalised when every student has a mark | Proposed (in use) | — | Simple, explainable rule; schools can confirm or change it | Assessment, Grading |
+| 38 | 2026-12-11 | Results move together per class and term: **draft → approved → published**. Approving needs `results.approve` and **locks** the class's marks; approved results can go back to draft. After that, marks change only through a correction with a reason, recorded in the audit log | Proposed (in use) | — | No silent changes to official results (Blueprint §5.3 G) | Grading |
+| 39 | 2026-12-11 | Teachers can **release assessment marks** to students themselves; term results still need approval | Proposed (in use) | — | Quick feedback on tests without bypassing the results workflow | Assessment |
+| 40 | 2026-12-11 | An **A–F percentage scale** (A 90, B 80, C 70, D 60, F 0) is created when a school is onboarded; schools edit it or add others (`grading.manage`, new permission) | Proposed (in use) | — | Works on day one; real bands depend on the curriculum, still to be confirmed | Grading |
+| 41 | 2026-12-11 | Report cards are **PDFs built in the background** with `barryvdh/laravel-dompdf`, stored on the private disk, from published results only; published cards are not regenerated | Proposed (in use) | — | Heavy work stays off web requests; official copies don't change | Grading |
+| 42 | 2026-12-11 | Online quizzes allow **one attempt**; multiple choice and true/false are marked automatically, short answers too when they match an accepted answer, the rest by the teacher | Proposed (in use) | — | Fair and simple for v1 | Assessment |
+| 43 | 2026-12-11 | Parents are **not yet notified** about grades and results; that comes with the parent portal in Phase 5 | Proposed | — | Parent views and preferences are built in Phase 5 | Communication |
+
 ## Template
 
 ```

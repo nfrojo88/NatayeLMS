@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–3 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance with approval and correction history, courses and lessons with file uploads, student progress, announcements and notifications. Next: Phase 4 (assessment). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–3 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance with approval and correction history, courses and lessons with file uploads, student progress, announcements and notifications, assignments with submissions and grading, tests and online quizzes, mark entry, grading scales, term results with approval, and PDF report cards. Next: Phase 5 (parent portal and reporting). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -62,7 +62,7 @@ All permissions are enforced on the server through policies, not only hidden in 
 ## Getting Started
 
 ### Prerequisites
-- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`, `xml` (dompdf needs `dom` for report cards)
 - Composer 2
 - Node.js 22+ and npm
 - MySQL 8+
@@ -95,7 +95,7 @@ Put the password in `DB_PASSWORD` in `.env`, then:
 ```bash
 php artisan migrate --seed
 php artisan serve
-php artisan queue:work   # in a second terminal; processes imports, notifications and emails
+php artisan queue:work   # in a second terminal; processes imports, notifications, emails and report-card PDFs
 ```
 
 Open `http://localhost:8000`.
@@ -113,7 +113,9 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
 | `parent@nataye.test` | Parent of Abel (verified guardian) |
 
-The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance and a welcome announcement.
+The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance, a welcome announcement, an A–F grading scale, a published Mathematics assignment, a graded test, an open online quiz and draft term results.
+
+After pulling a version that adds permissions, re-run `php artisan db:seed --class=AccessSeeder` so existing roles get them.
 
 With `MAIL_MAILER=log`, invitation emails are written to `storage/logs/laravel.log`.
 
@@ -152,6 +154,9 @@ app/
 │   ├── Attendance/  # Registers, marks, approval and correction history
 │   ├── Learning/    # Courses, modules, lessons, files, student progress
 │   ├── Communication/ # Announcements, audiences, in-app and email notifications
+│   ├── Assignments/ # Assignments, submissions and files, grading and release
+│   ├── Assessments/ # Tests, exams, online quizzes, questions, attempts, marks
+│   ├── Grading/     # Grading scales, term results workflow, report cards (queued PDFs)
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
 ├── Http/            # Controllers (Platform/, School/) and form requests
 └── Models/User.php
@@ -161,7 +166,7 @@ database/
 └── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
 docs/                # Blueprint, Build Plan, Decision Log
 tests/
-├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication
+├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication, Assessment
 └── Unit/
 ```
 
@@ -179,7 +184,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 1 | Tenancy, authentication, roles, school onboarding ✅ |
 | 2 | Students, guardians, staff, academic structure, enrollment, timetables ✅ |
 | 3 | Attendance, courses and lessons, announcements ✅ |
-| 4 | Assignments, exams, grading, report cards |
+| 4 | Assignments, exams, grading, report cards ✅ |
 | 5 | Parent portal, notifications, reports, pilot readiness |
 | 6 | EduTube integration, multilingual support, mobile API, AI tutor |
 

@@ -21,6 +21,8 @@
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
                     @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::STUDENT))
                         <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">My learning</a>
+                        <a href="{{ route('learn.assignments.index') }}" class="hover:text-indigo-700">My work</a>
+                        <a href="{{ route('learn.results') }}" class="hover:text-indigo-700">My results</a>
                     @endif
                     @if (Gate::any(\App\Http\Controllers\School\Classroom\ClassController::PERMISSIONS))
                         <a href="{{ route('school.classes.index') }}" class="hover:text-indigo-700">Classes</a>
@@ -31,6 +33,15 @@
                     @if (Gate::any(['attendance.view_all', 'attendance.approve']))
                         <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">Attendance</a>
                     @endif
+                    @can('results.approve')
+                        <a href="{{ route('school.results.index') }}" class="hover:text-indigo-700">Results</a>
+                    @endcan
+                    @can('report_cards.manage')
+                        <a href="{{ route('school.report-cards.index') }}" class="hover:text-indigo-700">Report cards</a>
+                    @endcan
+                    @can('grading.manage')
+                        <a href="{{ route('school.grading.index') }}" class="hover:text-indigo-700">Grading</a>
+                    @endcan
                     @can('students.view')
                         <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">Students</a>
                     @endcan

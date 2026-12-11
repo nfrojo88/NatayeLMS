@@ -227,15 +227,15 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 ### Phase 4 — Assessment
 **Migrations:** groups 09–11
 
-- [ ] Assignments: create, target a class or selected students, availability and due dates, submission type, late policy from school settings
-- [ ] Student submission: text and/or files, timestamp recorded, attempts/versions preserved
-- [ ] Teacher grading: score, feedback, **release** step (`released_at`) before students or parents see results
-- [ ] Assessments: types (quiz/test/exam/project/practical), weight, scheduling, status lifecycle
-- [ ] Online quizzes: question types (multiple choice, true/false, short answer), auto-marking where possible, manual marking queue for the rest
-- [ ] Physical exam mark entry (bulk grid per offering)
-- [ ] Grading scales and bands per school; calculate `student_subject_results` from weighted assessments
-- [ ] Results workflow: draft → approved (Academic Director) → published; corrections after publish need permission, a reason, and an audit entry
-- [ ] Report cards: generated from published results (queued PDF), per term
+- [x] Assignments: create, target a class or selected students, availability and due dates, submission type, late policy from school settings
+- [x] Student submission: text and/or files, timestamp recorded, attempts/versions preserved
+- [x] Teacher grading: score, feedback, **release** step (`released_at`) before students or parents see results
+- [x] Assessments: types (quiz/test/exam/project/practical), weight, scheduling, status lifecycle
+- [x] Online quizzes: question types (multiple choice, true/false, short answer), auto-marking where possible, manual marking queue for the rest
+- [x] Physical exam mark entry (bulk grid per offering)
+- [x] Grading scales and bands per school; calculate `student_subject_results` from weighted assessments
+- [x] Results workflow: draft → approved (Academic Director) → published; corrections after publish need permission, a reason, and an audit entry
+- [x] Report cards: generated from published results (queued PDF), per term
 
 **Exit:** a full term's assessments produce a published report card for a student.
 
@@ -315,6 +315,6 @@ From Blueprint §13. A module is done when:
 | 1 | Foundation | Done — 62 tests passing |
 | 2 | School Operations | Done — 99 tests passing (student photos and campus UI deferred) |
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
-| 4 | Assessment | Not started |
+| 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
 | 5 | Parent Portal & Reporting | Not started |
 | 6 | Extended Learning | Not started |

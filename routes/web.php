@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
+use App\Http\Controllers\Learn\WorkController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
@@ -11,6 +12,11 @@ use App\Http\Controllers\School\Academics\SectionController;
 use App\Http\Controllers\School\Academics\StructureController;
 use App\Http\Controllers\School\Academics\SubjectController;
 use App\Http\Controllers\School\AnnouncementController;
+use App\Http\Controllers\School\Assessment\AssessmentController;
+use App\Http\Controllers\School\Assessment\AssignmentController;
+use App\Http\Controllers\School\Assessment\GradingScaleController;
+use App\Http\Controllers\School\Assessment\ReportCardController;
+use App\Http\Controllers\School\Assessment\ResultController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\ImportController;
@@ -147,6 +153,55 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{offering}/attendance', [AttendanceController::class, 'take'])->name('attendance');
             Route::post('/{offering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::post('/{offering}/course', [CourseController::class, 'storeForOffering'])->name('course.store');
+            Route::get('/{offering}/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
+            Route::post('/{offering}/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+            Route::get('/{offering}/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
+            Route::post('/{offering}/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+            Route::get('/{offering}/results', [ResultController::class, 'gradebook'])->name('results');
+            Route::post('/{offering}/results/calculate', [ResultController::class, 'calculate'])->name('results.calculate');
+            Route::put('/{offering}/results/remarks', [ResultController::class, 'remarks'])->name('results.remarks');
+            Route::post('/{offering}/results/transition', [ResultController::class, 'transition'])->name('results.transition');
+        });
+
+        // Assignments, assessments, results and report cards (Phase 4).
+        // Access to a class's work is checked by its policy.
+        Route::name('school.')->group(function () {
+            Route::get('/assignments/{assignment}', [AssignmentController::class, 'show'])->name('assignments.show');
+            Route::get('/assignments/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
+            Route::put('/assignments/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+            Route::post('/assignments/{assignment}/publish', [AssignmentController::class, 'publish'])->name('assignments.publish');
+            Route::post('/assignments/{assignment}/close', [AssignmentController::class, 'close'])->name('assignments.close');
+            Route::post('/assignments/{assignment}/release', [AssignmentController::class, 'release'])->name('assignments.release');
+            Route::put('/submissions/{submission}/grade', [AssignmentController::class, 'grade'])->name('submissions.grade');
+            Route::get('/submission-files/{file}/download', [AssignmentController::class, 'download'])
+                ->middleware('signed')->name('submission-files.download');
+
+            Route::get('/assessments/{assessment}', [AssessmentController::class, 'show'])->name('assessments.show');
+            Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->name('assessments.edit');
+            Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
+            Route::post('/assessments/{assessment}/questions', [AssessmentController::class, 'storeQuestion'])->name('assessments.questions.store');
+            Route::delete('/assessments/{assessment}/questions/{question}', [AssessmentController::class, 'destroyQuestion'])->name('assessments.questions.destroy');
+            Route::put('/assessments/{assessment}/marks', [AssessmentController::class, 'marks'])->name('assessments.marks');
+            Route::post('/assessments/{assessment}/status', [AssessmentController::class, 'status'])->name('assessments.status');
+            Route::post('/assessments/{assessment}/correct', [AssessmentController::class, 'correct'])->name('assessments.correct');
+            Route::put('/answers/{answer}/mark', [AssessmentController::class, 'markAnswer'])->name('answers.mark');
+
+            Route::get('/results', [ResultController::class, 'overview'])->name('results.index');
+
+            Route::get('/report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
+            Route::post('/report-cards/generate', [ReportCardController::class, 'generate'])->name('report-cards.generate');
+            Route::post('/report-cards/publish', [ReportCardController::class, 'publish'])->name('report-cards.publish');
+            Route::get('/report-cards/{card}/download', [ReportCardController::class, 'download'])
+                ->middleware('signed')->name('report-cards.download');
+
+            Route::middleware('can:grading.manage')->group(function () {
+                Route::get('/grading', [GradingScaleController::class, 'index'])->name('grading.index');
+                Route::get('/grading/create', [GradingScaleController::class, 'create'])->name('grading.create');
+                Route::post('/grading', [GradingScaleController::class, 'store'])->name('grading.store');
+                Route::get('/grading/{scale}/edit', [GradingScaleController::class, 'edit'])->name('grading.edit');
+                Route::put('/grading/{scale}', [GradingScaleController::class, 'update'])->name('grading.update');
+                Route::post('/grading/{scale}/default', [GradingScaleController::class, 'makeDefault'])->name('grading.default');
+            });
         });
 
         Route::prefix('attendance')->name('school.attendance.')->group(function () {
@@ -186,6 +241,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
             Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
+            Route::get('/assignments', [WorkController::class, 'assignments'])->name('assignments.index');
+            Route::get('/assignments/{assignment}', [WorkController::class, 'assignment'])->name('assignments.show');
+            Route::post('/assignments/{assignment}/submit', [WorkController::class, 'submit'])->name('assignments.submit');
+            Route::get('/quizzes/{assessment}', [WorkController::class, 'quiz'])->name('quizzes.show');
+            Route::post('/quizzes/{assessment}/start', [WorkController::class, 'startQuiz'])->name('quizzes.start');
+            Route::post('/quizzes/{assessment}/submit', [WorkController::class, 'submitQuiz'])->name('quizzes.submit');
+            Route::get('/results', [WorkController::class, 'results'])->name('results');
         });
 
         // Announcements (everyone reads; writing is checked in the controller).

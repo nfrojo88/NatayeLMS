@@ -5,6 +5,7 @@ namespace App\Domains\Tenancy\Actions;
 use App\Domains\Academics\Actions\ApplyStructureTemplate;
 use App\Domains\Access\Actions\InviteMember;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Tenancy\Enums\SchoolStatus;
 use App\Domains\Tenancy\Models\School;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +14,15 @@ use Illuminate\Support\Str;
 /**
  * Platform admin creates a school (status: pending) and invites its first
  * School Admin (Blueprint §5.4, school onboarding steps 1–3). The school
- * starts with the editable Primary/Secondary grade template.
+ * starts with the editable Primary/Secondary grade template and an A–F
+ * grading scale.
  */
 class OnboardSchool
 {
     public function __construct(
         private readonly InviteMember $inviteMember,
         private readonly ApplyStructureTemplate $applyTemplate,
+        private readonly ApplyGradingTemplate $applyGrading,
     ) {}
 
     /**
@@ -42,6 +45,7 @@ class OnboardSchool
             ]);
 
             $this->applyTemplate->handle($school);
+            $this->applyGrading->handle($school);
 
             $this->inviteMember->handle($school, $data['admin_name'], $data['admin_email'], [SystemRoles::SCHOOL_ADMIN]);
 
