@@ -1,172 +1,124 @@
 # Nataye LMS
 
-**Nataye LMS** is a Learning Management System for creating, delivering, and tracking online courses. It gives instructors the tools to build course content and assessments, gives learners a clear place to study and track their progress, and gives administrators control over users, enrollments, and reporting.
+**Nataye LMS** is a multi-school Learning Management System for **primary and secondary schools**. It supports both **online learning** and **physical classroom learning** in one platform, and serves students, teachers, school administrators, and parents.
 
-> **Status:** Early development. Features listed below describe the planned scope; items are checked off as they ship.
+It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
----
-
-## Table of Contents
-
-- [Features](#features)
-- [User Roles](#user-roles)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Project Structure](#project-structure)
-- [Running Tests](#running-tests)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+> **Status:** Planning complete, development not started. See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
-## Features
+## Documentation
 
-### Courses & Content
-- [ ] Create courses organized into modules and lessons
-- [ ] Lesson types: text, video, PDF/documents, and external links
-- [ ] Draft / published states and course scheduling
-- [ ] Course categories, tags, and search
-
-### Learning Experience
-- [ ] Learner dashboard with enrolled courses and progress
-- [ ] Lesson completion tracking and resume-where-you-left-off
-- [ ] Certificates of completion
-- [ ] Mobile-friendly interface
-
-### Assessments
-- [ ] Quizzes (multiple choice, true/false, short answer)
-- [ ] Assignments with file submission and instructor grading
-- [ ] Gradebook per course and per learner
-
-### Administration
-- [ ] User management and role-based access control
-- [ ] Manual and self-enrollment, enrollment keys
-- [ ] Reports: enrollments, completions, quiz results
-- [ ] Notifications by email and in-app
-
-### Communication
-- [ ] Course announcements
-- [ ] Discussion forums per course
-- [ ] Learner ↔ instructor messaging
+| Document | Purpose |
+|----------|---------|
+| [Master Blueprint](docs/NATAYE_MASTER_BLUEPRINT.md) | Full Nataye product vision, LMS business rules, and database design |
+| [Build Plan](docs/BUILD_PLAN.md) | Phased, step-by-step plan for building Nataye LMS |
+| [Decision Log](docs/DECISIONS.md) | Confirmed and proposed decisions, with dates and owners |
 
 ---
+
+## Key Capabilities
+
+- **Multiple schools on one platform**, with strict data isolation between schools
+- **School setup:** academic years, terms, grades, sections, subjects, campuses
+- **Student information:** admissions, enrollment, guardians, status history
+- **Teaching & learning:** courses, modules, lessons, resources, progress tracking
+- **Attendance:** per class session, with an audited correction workflow
+- **Assignments:** submissions, grading, feedback, release controls
+- **Exams & grading:** online quizzes and physical exams, configurable grading scales, report cards
+- **Parent portal:** verified guardians see only their own children's permitted records
+- **Communication:** school and class announcements, messages, in-app and email notifications
+- **Reports:** enrollment, attendance, performance, and audit
 
 ## User Roles
 
-| Role | What they can do |
-|------|------------------|
-| **Administrator** | Manage the whole platform: users, roles, courses, categories, settings, and reports. |
-| **Instructor** | Create and manage their own courses, lessons, quizzes, and assignments; grade learners; post announcements. |
-| **Learner** | Enroll in courses, study lessons, take quizzes, submit assignments, and track progress. |
+| Role | Access |
+|------|--------|
+| Platform Super Admin | Manages the platform and school accounts |
+| School Admin | Manages one school and its configuration |
+| Registrar | Student records, admissions, enrollment |
+| Academic Director | Academic structure, results approval |
+| Teacher | Assigned classes: lessons, attendance, assignments, grading |
+| Student | Own classes, content, submissions, and released results |
+| Parent / Guardian | Verified linked children only |
+
+All permissions are enforced on the server through policies, not only hidden in the UI.
 
 ---
 
 ## Tech Stack
 
-> _Update this section once the stack is finalized._
-
 | Layer | Technology |
 |-------|------------|
-| Backend | _TBD_ |
-| Frontend | _TBD_ |
-| Database | _TBD_ |
-| Authentication | _TBD_ |
-| File storage | _TBD_ |
+| Backend | PHP 8.3+, Laravel |
+| Database | MySQL 8+ (InnoDB, `utf8mb4`) |
+| Frontend | Blade + Livewire + Tailwind CSS *(proposed)* |
+| Queue / cache | Redis *(proposed)* |
+| Testing | Pest *(proposed)* |
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+> The application code does not exist yet; these steps apply once Phase 0 of the [Build Plan](docs/BUILD_PLAN.md) is done.
 
-- Git
-- The runtime and package manager for the chosen stack (see [Tech Stack](#tech-stack))
-- A database server
+### Prerequisites
+- PHP 8.3+ and Composer
+- Node.js and npm
+- MySQL 8+
+- Redis (optional for local development)
 
 ### Installation
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/nfrojo88/NatayeLMS.git
 cd NatayeLMS
 
-# 2. Install dependencies
-#    (command depends on the stack, e.g. `composer install`, `npm install`, `pip install -r requirements.txt`)
+composer install
+npm install && npm run build
 
-# 3. Create your environment file
 cp .env.example .env
+php artisan key:generate
 
-# 4. Set up the database (run migrations and optional seed data)
+# set DB_* values in .env, then:
+php artisan migrate --seed
 
-# 5. Start the development server
+php artisan serve
 ```
 
-Then open the app in your browser (for example `http://localhost:8000`).
+Open `http://localhost:8000`.
 
----
-
-## Configuration
-
-Settings are read from a `.env` file in the project root. Typical values:
-
-| Variable | Description |
-|----------|-------------|
-| `APP_NAME` | Display name, e.g. `Nataye LMS` |
-| `APP_URL` | Base URL of the application |
-| `APP_ENV` | `local`, `staging`, or `production` |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database connection |
-| `MAIL_*` | Outgoing email settings for notifications |
-| `STORAGE_*` | Where uploaded course files are stored |
-
-Never commit your real `.env` file — only `.env.example`.
-
----
-
-## Project Structure
-
-> _To be filled in as the codebase takes shape._
-
-```
-NatayeLMS/
-├── README.md
-└── ...
-```
-
----
-
-## Running Tests
+### Running Tests
 
 ```bash
-# Command depends on the stack, e.g.:
-# php artisan test   |   npm test   |   pytest
+php artisan test
 ```
 
 ---
 
 ## Roadmap
 
-1. **Foundation** — authentication, roles, user management
-2. **Courses** — course, module, and lesson management; enrollment
-3. **Learning** — learner dashboard and progress tracking
-4. **Assessments** — quizzes, assignments, gradebook
-5. **Engagement** — announcements, forums, notifications
-6. **Reporting & certificates**
-7. **Localization** — multi-language support
+| Phase | Focus |
+|-------|-------|
+| 0 | Project setup, CI |
+| 1 | Tenancy, authentication, roles, school onboarding |
+| 2 | Students, guardians, staff, academic structure, enrollment, timetables |
+| 3 | Attendance, courses and lessons, announcements |
+| 4 | Assignments, exams, grading, report cards |
+| 5 | Parent portal, notifications, reports, pilot readiness |
+| 6 | EduTube integration, multilingual support, mobile API, AI tutor |
+
+Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ---
 
 ## Contributing
 
-1. Fork the repository and create a feature branch: `git checkout -b feature/my-feature`
-2. Commit your changes with clear messages.
-3. Push the branch and open a pull request describing what changed and why.
-
-Please keep pull requests focused, and include tests where possible.
-
----
+1. Create a branch: `feature/<phase>-<module>`
+2. Follow the conventions in the Build Plan (tenant scoping, policies, actions, tests)
+3. Open a pull request; CI must pass
 
 ## License
 
-_No license has been chosen yet._ Until one is added, all rights are reserved by the project owner.
+No license has been chosen yet. Until one is added, all rights are reserved by the project owner.

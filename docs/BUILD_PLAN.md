@@ -1,0 +1,320 @@
+# Nataye LMS — Build Plan
+
+**Version:** 1.0 · **Prepared:** 11 December 2026
+**Source:** [`NATAYE_MASTER_BLUEPRINT.md`](./NATAYE_MASTER_BLUEPRINT.md) (Sections 5, 6, 10, 11.1, 12, 13)
+
+This plan turns the blueprint into an ordered, buildable sequence for **Nataye LMS**, a multi-school LMS for primary and secondary schools that supports online and physical classroom learning.
+
+> Items marked **[Confirmed]** come from the blueprint's established decisions. Items marked **[Proposed]** are engineering defaults chosen so work can start. Each one can be changed, and should be recorded in [`DECISIONS.md`](./DECISIONS.md) when approved or replaced.
+
+---
+
+## 1. Scope
+
+### In scope for v1 (Phases 0–5)
+School onboarding, users and roles, student and guardian records, academic structure, enrollment, timetables, attendance, course content, assignments, exams and grading, report cards, parent portal, announcements, notifications, and reports.
+
+### Deferred (Phase 6+)
+EduTube integration, AI tutor, multilingual UI beyond English, mobile apps, SMS/push, school fees, offline mode, exam proctoring.
+
+### Out of scope for this repository
+Nataye Tech (licensing, jewelry, supermarket), Nataye Budget, and standalone EduTube. They are separate products with their own databases (Blueprint §1, §8.9).
+
+---
+
+## 2. Technology Stack
+
+| Area | Choice | Status |
+|------|--------|--------|
+| Language / framework | PHP 8.3+, Laravel (latest stable) | **[Confirmed]** Laravel; version **[Proposed]** |
+| Database | MySQL 8+, InnoDB, `utf8mb4` | **[Confirmed]** baseline |
+| Primary keys | `BIGINT UNSIGNED` auto-increment | **[Proposed]** (Blueprint §6.1 says to pick one convention) |
+| Frontend | Blade + Livewire + Tailwind CSS | **[Proposed]** (server-rendered, simple to host) |
+| Auth | Laravel Fortify (session) + Sanctum (future API / mobile) | **[Proposed]** |
+| Queue / cache | Redis (database driver fine for local dev) | **[Proposed]** |
+| File storage | Laravel filesystem: local private disk in dev, S3-compatible in prod | **[Proposed]** |
+| Mail | SMTP via Laravel Mail | **[Proposed]** |
+| PDFs (report cards) | `barryvdh/laravel-dompdf` | **[Proposed]** |
+| Testing | Pest (on PHPUnit) | **[Proposed]** |
+| Code quality | Laravel Pint, Larastan (level 6+) | **[Proposed]** |
+| CI | GitHub Actions: lint, static analysis, tests on MySQL 8 | **[Proposed]** |
+
+---
+
+## 3. Architecture Decisions
+
+### 3.1 Multi-tenancy: one database with a `school_id` column **[Proposed]**
+- Every school-owned table has an indexed `school_id` (Blueprint §5.5, §6.14).
+- A `BelongsToSchool` trait on tenant models:
+  - adds a global scope that filters by the current school;
+  - sets `school_id` automatically on create;
+  - throws if no school context is set (fail closed, never "show everything").
+- The current school is resolved by middleware from the signed-in user's active `school_memberships` row and stored in a `CurrentSchool` singleton. Users with more than one membership pick a school after login.
+- Platform Super Admin routes run under a separate route group that explicitly bypasses the scope and are audited.
+- Cross-tenant references (e.g. enrolling a student into another school's section) are blocked by validation rules (`Rule::exists(...)->where('school_id', …)`) and service-level checks. A plain foreign key is not enough (Blueprint §6.14).
+
+### 3.2 Authorization
+- RBAC tables from Blueprint §6.2: `roles` (per school, or global when `school_id` is null), `permissions`, `role_permissions`, `membership_roles`.
+- Permission codes are namespaced by module, e.g. `students.view`, `attendance.submit`, `grades.publish`.
+- Every protected action goes through a Laravel **Policy**, which checks:
+  1. the permission held through the current membership, and
+  2. scope rules: a teacher only for assigned offerings, a student only for themselves, a parent only for verified linked children.
+- A `Gate::before` grants all to Platform Super Admin, and only on platform routes.
+
+### 3.3 Code organization **[Proposed]**
+Domain modules under `app/Domains/` (Blueprint §6.15):
+
+```
+app/
+├── Domains/
+│   ├── Identity/            # users, auth, sessions
+│   ├── Tenancy/             # schools, campuses, memberships, CurrentSchool
+│   ├── Access/              # roles, permissions, policies helpers
+│   ├── SchoolAdministration/
+│   ├── People/              # students, guardians, staff
+│   ├── Academics/           # years, terms, levels, grades, sections, subjects, offerings, enrollments
+│   ├── Timetable/
+│   ├── Attendance/
+│   ├── LearningContent/     # courses, modules, lessons, resources, progress
+│   ├── Assignments/
+│   ├── Assessments/
+│   ├── Grading/             # scales, results, report cards
+│   ├── ParentPortal/
+│   ├── Communication/       # announcements, messages, notifications
+│   ├── Reporting/
+│   ├── Media/
+│   └── Audit/
+│       (each: Models/, Actions/, Policies/, Http/, Events/, Jobs/)
+├── Http/Middleware/         # ResolveCurrentSchool, EnsureActiveMembership
+database/
+├── migrations/              # ordered as in Section 5
+├── factories/
+└── seeders/                 # PermissionSeeder, SystemRoleSeeder, DemoSchoolSeeder (local only)
+tests/
+├── Feature/<Domain>/
+└── Tenancy/                 # cross-tenant isolation suite
+```
+
+### 3.4 Conventions
+- Multi-step workflows (enroll student, publish results, submit attendance) are **Action** classes wrapped in `DB::transaction`.
+- Input is validated with **Form Requests**, and API output goes through **API Resources**.
+- Side effects (notifications, PDF generation, imports) run as **events + queued jobs**.
+- Timestamps are stored in UTC and shown in `schools.timezone`.
+- Soft deletes / archival for schools, students, assessments, and grades. Hard deletes are restricted where dependants exist.
+- Uploaded files go on a private disk and are served through signed, policy-checked routes. Validate MIME type and size, and keep a hook for malware scanning.
+- `audit_logs` entries for sensitive changes: attendance corrections, grade changes, role changes, guardian links, and enrollment status.
+- Demo data is never shown as real data. Empty states must be honest (Blueprint §1.2, §13).
+
+---
+
+## 4. Default Values for Open Decisions
+
+Blueprint §12 lists LMS decisions that are not yet made. These defaults let the build start. All of them are **[Proposed]** and are designed to be configurable rather than hard-coded.
+
+| Open question | Build default |
+|---------------|---------------|
+| Curriculum | None hard-coded. Schools define levels, grades, and subjects. |
+| Grade range / naming | Configurable `education_levels` + `grades`; seed a template of Primary 1–8 and Secondary 9–12 that schools can edit. |
+| Academic year / terms | Configurable; template of 2 semesters. |
+| Grading scale | Configurable `grading_scales` + bands; seed a percentage → letter template. |
+| Promotion rules | Manual promotion by Registrar in v1; automatic rules later. |
+| School fees | Out of v1. |
+| Multiple campuses | Schema supports it; UI hidden unless enabled in school settings. |
+| Offline mode / proctoring | Out of v1. |
+| Notification channels | In-app + email in v1. |
+| Login identifier | Email or phone, unique per platform. |
+| Data retention / consent | Must be decided before a pilot with real students (blocks Phase 5 release, not development). |
+
+---
+
+## 5. Migration Order
+
+Migrations must run in dependency order. Prefix each group as shown.
+
+| # | Group | Tables |
+|---|-------|--------|
+| 01 | Identity & tenancy | `schools`, `campuses`, `users`, `school_memberships` |
+| 02 | Access | `roles`, `permissions`, `role_permissions`, `membership_roles` |
+| 03 | Audit & ops | `audit_logs`, `imports`, framework tables (`jobs`, `failed_jobs`, `cache`, `sessions`, `notifications`*) |
+| 04 | People | `students`, `guardians`, `student_guardians`, `staff_profiles` |
+| 05 | Academics | `academic_years`, `terms`, `education_levels`, `grades`, `sections`, `subjects`, `class_offerings`, `enrollments` |
+| 06 | Timetable | `class_timetables` |
+| 07 | Attendance | `attendance_sessions`, `attendance_records`, `attendance_change_logs` |
+| 08 | Media & content | `learning_resources`, `courses`, `course_sections`, `course_enrollments`, `modules`, `lessons`, `lesson_resources`, `lesson_progress` |
+| 09 | Assignments | `assignments`, `assignment_targets`, `assignment_submissions`, `submission_files`, `assignment_grades` |
+| 10 | Assessments | `assessments`, `assessment_questions`, `assessment_attempts`, `assessment_answers` |
+| 11 | Grading | `grading_scales`, `grading_scale_bands`, `student_subject_results`, `report_cards`, `report_card_items` |
+| 12 | Communication | `announcements`, `announcement_targets`, `messages`, `message_participants` |
+| 13 | (Phase 6) Video | `videos`, `video_categories`, `video_category_links`, `video_learning_metadata`, `video_watch_progress` |
+| 14 | (Phase 6) AI tutor | `ai_tutor_sessions`, `ai_tutor_messages` |
+
+\* Use Laravel's built-in `notifications` table, adding a nullable `school_id` column (Blueprint §6.9).
+
+**Schema notes to carry into the migrations:**
+- `lessons.video_id` stays nullable without a foreign key until group 13 exists. Add the FK in a group-13 migration.
+- **One active enrollment per student per academic year:** MySQL has no partial unique index. Use a generated column `active_key = IF(status='active', 1, NULL)` with UNIQUE (`student_id`, `academic_year_id`, `active_key`), and also check in `EnrollStudent`.
+- **`attendance_sessions` unique key:** (`class_offering_id`, `attendance_date`, `session_label`) treats a NULL label as distinct. Make `session_label` NOT NULL with default `''`.
+- **`sections` unique key:** use (`school_id`, `academic_year_id`, `grade_id`, `name`). Blueprint §6.14 writes `section_name`; the column is `name`.
+- **Naming clash:** the blueprint uses `modules` for course modules. Nataye Tech also has a `modules` table, but in a separate database, so there is no clash here. Name the model `CourseModule` to avoid confusion with Laravel modules.
+- Restrict access to `assessment_questions.answer_key_json`: hide it on the model and never send it to student views.
+
+---
+
+## 6. Phased Build Plan
+
+Each phase ends with a demoable increment and must meet the Definition of Done (Section 8).
+
+### Phase 0 — Project Setup
+**Goal:** an empty but production-shaped Laravel app with CI.
+
+- [ ] Create the Laravel project; set up PHP 8.3, MySQL 8 and Redis for local dev (Laravel Sail or Docker Compose)
+- [ ] Install Pest, Pint, Larastan; add `composer lint`, `composer analyse`, `composer test` scripts
+- [ ] GitHub Actions workflow: install, Pint check, Larastan, Pest against a MySQL 8 service
+- [ ] `.env.example` with all required keys; no secrets committed
+- [ ] Tailwind + Livewire + base layout (responsive shell, nav slots per role, empty-state component)
+- [ ] Create the domain folder skeleton (Section 3.3)
+- [ ] Error tracking and logging configuration placeholders
+
+**Exit:** CI is green on an empty app, and `README` setup steps work from a fresh clone.
+
+### Phase 1 — Foundation: Tenancy, Auth, RBAC, Onboarding
+**Migrations:** groups 01–03
+
+- [ ] `School`, `Campus`, `User`, `SchoolMembership` models
+- [ ] `BelongsToSchool` trait, `CurrentSchool` service, `ResolveCurrentSchool` middleware, school switcher for multi-membership users
+- [ ] Authentication (Fortify): login, logout, password reset, email verification, rate-limited login
+- [ ] RBAC: permission seeder (all module permission codes), system roles seeder (Super Admin, School Admin, Registrar, Academic Director, Teacher, Student, Parent), policy base helpers
+- [ ] Platform admin area: create/approve school → status `pending` → `active`; suspend/archive
+- [ ] **School onboarding workflow** (Blueprint §5.4): create tenant → invite school admin → admin completes profile and settings (timezone, logo, contact)
+- [ ] School settings page (`settings_json`: feature toggles such as campuses and late-submission policy)
+- [ ] Staff invitation by email with role assignment; account suspension and access revocation
+- [ ] Audit logging service + model observer for sensitive models
+- [ ] **Tenancy test suite:** for every tenant model, assert that school A cannot list, view, update, or delete school B records
+
+**Exit:** two schools can be onboarded with their own admins, and each admin sees only their own school.
+
+### Phase 2 — School Operations
+**Migrations:** groups 04–06
+
+- [ ] Academic structure CRUD: academic years (with one `is_current`), terms, education levels, grades, sections, subjects
+- [ ] Structure templates (Section 4) applied when a school is created
+- [ ] Students: profile, admission number (unique per school), photo, status history
+- [ ] Guardians: create/link, relationship, permission flags, **verification step** before portal access
+- [ ] Staff profiles: employee number, job title, employment status
+- [ ] **Admission & enrollment workflow** (Blueprint §5.4): duplicate checks, one active enrollment per year, guardian linking, student account invitation
+- [ ] Class offerings: subject × section × year (× term), with teacher assignment
+- [ ] Timetable builder per section, with clash detection for teacher and room
+- [ ] CSV import for students, guardians, and staff (`imports` table, queued, with a row-level error report)
+- [ ] Manual promotion / transfer / withdrawal actions with status history
+
+**Exit:** a school can set up a year, import students, enroll them into sections, and assign teachers to offerings.
+
+### Phase 3 — Classroom Operations
+**Migrations:** groups 07–08, 12
+
+- [ ] Teacher dashboard: only their assigned offerings and today's timetable
+- [ ] Attendance: create a session per offering and date, mark present/absent/late/excused, draft → submitted → approved
+- [ ] Attendance corrections write `attendance_change_logs` with a required reason; never silently overwrite
+- [ ] Courses linked to subject/grade; course sections linked to class offerings; auto-enroll students from the section's enrollments
+- [ ] Modules and lessons (text, file, link, mixed), ordering, publish/unpublish, `published_at`
+- [ ] Learning resources upload (private disk, validated, signed download URLs)
+- [ ] Student learning view: enrolled courses, lessons, progress tracking (`lesson_progress`), resume where they left off
+- [ ] Announcements: school-wide and class-level, with audience targeting and expiry
+- [ ] In-app + email notifications (queued) for new announcements and published lessons
+
+**Exit:** a teacher takes attendance and publishes a lesson, a student studies it, and progress is recorded.
+
+### Phase 4 — Assessment
+**Migrations:** groups 09–11
+
+- [ ] Assignments: create, target a class or selected students, availability and due dates, submission type, late policy from school settings
+- [ ] Student submission: text and/or files, timestamp recorded, attempts/versions preserved
+- [ ] Teacher grading: score, feedback, **release** step (`released_at`) before students or parents see results
+- [ ] Assessments: types (quiz/test/exam/project/practical), weight, scheduling, status lifecycle
+- [ ] Online quizzes: question types (multiple choice, true/false, short answer), auto-marking where possible, manual marking queue for the rest
+- [ ] Physical exam mark entry (bulk grid per offering)
+- [ ] Grading scales and bands per school; calculate `student_subject_results` from weighted assessments
+- [ ] Results workflow: draft → approved (Academic Director) → published; corrections after publish need permission, a reason, and an audit entry
+- [ ] Report cards: generated from published results (queued PDF), per term
+
+**Exit:** a full term's assessments produce a published report card for a student.
+
+### Phase 5 — Parent Portal & Reporting
+**Migrations:** none new (uses existing tables)
+
+- [ ] Parent dashboard: list of verified linked children only, with a child switcher
+- [ ] Per child: attendance, released assignment results, published grades, report cards, announcements, all according to `student_guardians` permission flags
+- [ ] Parent notification preferences
+- [ ] Messaging (teacher ↔ parent / student) if enabled in school settings
+- [ ] Reports: enrollment, attendance summaries, assignment completion, grade distribution, class/subject performance, student progress, audit report
+- [ ] Every report reuses the same tenant scope and policies as normal screens; add tests for that
+- [ ] CSV / PDF export of reports
+- [ ] **Pilot readiness:** data retention and consent policy, backup and restore runbook, production deployment checklist
+
+**Exit:** ready for a pilot with one real school.
+
+### Phase 6 — Extended Learning (after pilot)
+- [ ] EduTube video integration (group 13 migrations, lesson ↔ video link, watch progress)
+- [ ] Multilingual UI (Laravel localization; first additional language to be decided)
+- [ ] REST API via Sanctum for mobile apps
+- [ ] SMS / push notifications
+- [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11)
+
+---
+
+## 7. Testing Strategy
+
+| Layer | What to test |
+|-------|--------------|
+| Tenancy | Automated suite that loops over every `BelongsToSchool` model and checks cross-school access is refused for list, show, update, delete, and report |
+| Authorization | Policy tests per role: teacher outside assignment, student viewing another student, parent viewing an unlinked child, unverified guardian |
+| Business rules | One active enrollment per year, attendance correction log, grade release gating, late-submission policy, published-grade correction audit |
+| Workflows | Feature tests for onboarding, enrollment, assignment lifecycle, results → report card |
+| Files | Upload type/size rejection, private access, signed URL expiry |
+| Calculations | Weighted results and grading-band boundaries (e.g. 89.99 vs 90.00) |
+
+Target: every Action class and Policy has tests. CI blocks merges on failures.
+
+---
+
+## 8. Definition of Done (per module)
+
+From Blueprint §13. A module is done when:
+
+1. Migrations are complete and reproducible (`migrate:fresh --seed` works)
+2. Relationships, indexes, and constraints are implemented
+3. Authentication and authorization are enforced through policies
+4. Tenant and user ownership is verified on every endpoint
+5. Create / read / update / archive flows work end to end
+6. Validation and error handling are in place
+7. Empty, loading, success, and failure states are designed
+8. Reports use real database data
+9. Sensitive operations are audit-logged
+10. Automated tests cover the key business rules
+11. Layouts work on mobile, tablet, and desktop
+12. No demo data is presented as real
+13. Backup and restore are documented (for production data)
+14. User-facing help text or docs exist
+
+---
+
+## 9. Working Process
+
+- **Branches:** `feature/<phase>-<module>` → pull request → CI green → review → merge to `main`.
+- **Decisions:** record every approved or replaced **[Proposed]** item in [`DECISIONS.md`](./DECISIONS.md) with date, owner, rationale, and affected modules.
+- **Schema changes:** update the blueprint's database section and this plan in the same PR as the migration.
+- **Releases:** tag at the end of each phase (`v0.1.0` = Phase 1, …, `v1.0.0` = Phase 5 pilot-ready).
+
+---
+
+## 10. Progress Tracker
+
+| Phase | Name | Status |
+|-------|------|--------|
+| 0 | Project Setup | Not started |
+| 1 | Foundation | Not started |
+| 2 | School Operations | Not started |
+| 3 | Classroom Operations | Not started |
+| 4 | Assessment | Not started |
+| 5 | Parent Portal & Reporting | Not started |
+| 6 | Extended Learning | Not started |
