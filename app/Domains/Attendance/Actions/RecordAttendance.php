@@ -9,6 +9,8 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
+use App\Domains\Communication\Actions\NotifyStudents;
+use App\Domains\Communication\Notifications\SchoolNotification;
 use App\Domains\Tenancy\CurrentSchool;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -24,7 +26,10 @@ use Illuminate\Validation\ValidationException;
  */
 class RecordAttendance
 {
-    public function __construct(private readonly CurrentSchool $currentSchool) {}
+    public function __construct(
+        private readonly CurrentSchool $currentSchool,
+        private readonly NotifyStudents $notify,
+    ) {}
 
     /**
      * @param  array<int|string, array{status?: string|null, minutes_late?: int|string|null, remarks?: string|null}>  $marks  keyed by student id
@@ -51,7 +56,7 @@ class RecordAttendance
         $rows = $this->validateMarks($roster, $marks);
         $membershipId = $this->currentSchool->membership()?->id;
 
-        return DB::transaction(function () use ($offering, $date, $rows, $submit, $membershipId) {
+        $session = DB::transaction(function () use ($offering, $date, $rows, $submit, $membershipId) {
             $session = AttendanceSession::where('class_offering_id', $offering->id)
                 ->whereDate('attendance_date', $date)
                 ->where('session_label', '')
@@ -85,6 +90,36 @@ class RecordAttendance
 
             return $session;
         });
+
+        if ($submit) {
+            $this->notifyAbsences($offering, $session);
+        }
+
+        return $session;
+    }
+
+    /**
+     * Tell guardians when their child was marked absent.
+     */
+    private function notifyAbsences(ClassOffering $offering, AttendanceSession $session): void
+    {
+        $absent = AttendanceRecord::where('attendance_session_id', $session->id)
+            ->where('status', AttendanceStatus::Absent)
+            ->pluck('student_id');
+
+        if ($absent->isEmpty()) {
+            return;
+        }
+
+        $offering->loadMissing('subject');
+        $date = $session->attendance_date->format('D, M j');
+
+        $this->notify->guardians(
+            $absent,
+            SchoolNotification::KIND_ATTENDANCE,
+            "Absent from {$offering->subject->name}",
+            "Marked absent from {$offering->subject->name} on {$date}. Please contact the school if this is unexpected.",
+        );
     }
 
     /**

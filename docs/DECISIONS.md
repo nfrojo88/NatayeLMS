@@ -47,7 +47,15 @@ Record each approved product or technical decision here. Use one row per decisio
 | 40 | 2026-12-11 | An **A–F percentage scale** (A 90, B 80, C 70, D 60, F 0) is created when a school is onboarded; schools edit it or add others (`grading.manage`, new permission) | Proposed (in use) | — | Works on day one; real bands depend on the curriculum, still to be confirmed | Grading |
 | 41 | 2026-12-11 | Report cards are **PDFs built in the background** with `barryvdh/laravel-dompdf`, stored on the private disk, from published results only; published cards are not regenerated | Proposed (in use) | — | Heavy work stays off web requests; official copies don't change | Grading |
 | 42 | 2026-12-11 | Online quizzes allow **one attempt**; multiple choice and true/false are marked automatically, short answers too when they match an accepted answer, the rest by the teacher | Proposed (in use) | — | Fair and simple for v1 | Assessment |
-| 43 | 2026-12-11 | Parents are **not yet notified** about grades and results; that comes with the parent portal in Phase 5 | Proposed | — | Parent views and preferences are built in Phase 5 | Communication |
+| 43 | 2026-12-11 | Parents are **not yet notified** about grades and results; that comes with the parent portal in Phase 5 | Replaced by #45 | — | Parent views and preferences are built in Phase 5 | Communication |
+
+| 44 | 2026-12-11 | Parents see a child only through a **verified** guardian link; grades, coursework, marks and report cards also need the link's `can_view_academic`. Attendance and announcements are visible on every verified link | Proposed (in use) | — | Blueprint §5.3 I; schools can limit a guardian without removing the link | Parent portal |
+| 45 | 2026-12-11 | Guardians are notified about **absences**, new assignments and quizzes, released grades and marks, published results and report cards. Each notification names the child and opens the parent portal. Notifications about grades need academic access | Proposed (in use) | — | Replaces Decision #43 | Communication |
+| 46 | 2026-12-11 | Notification preferences: in-app notifications are **always kept**; each member can turn **email** off per kind, per school (`school_memberships.notification_preferences_json`) | Proposed (in use) | — | Simple, and nothing important is silently lost | Communication |
+| 47 | 2026-12-11 | Reports are built as one table each and shown on screen or exported as **CSV or PDF** from the same data. CSV cells that start like a formula are prefixed with `'` | Proposed (in use) | — | One code path per report; safe to open in spreadsheets | Reporting |
+| 48 | 2026-12-11 | Reports need `reports.view`; the **audit log** report needs `school.audit.view` and is filtered by school explicitly (audit logs are not tenant-scoped) | Proposed (in use) | — | Blueprint §6.13: reports apply the same tenant and permission filters | Reporting |
+| 49 | 2026-12-11 | Attendance rate counts **late as attended**: (present + late) ÷ all marks | Proposed | — | Common convention; schools may want late counted differently | Reporting, Attendance |
+| 50 | 2026-12-11 | The **data retention and consent policy** in `PILOT_READINESS.md` is a draft with proposed periods; automatic deletion jobs are not built yet | Proposed | — | Must be signed off by the school and a legal adviser before real data | Compliance |
 
 ## Template
 

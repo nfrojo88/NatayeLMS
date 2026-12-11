@@ -12,6 +12,7 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
@@ -27,7 +28,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience): View
+    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience, GuardianAccess $guardianAccess): View
     {
         $school = $currentSchool->require();
         $membership = $currentSchool->membership();
@@ -55,6 +56,7 @@ class DashboardController extends Controller
             'setup' => $setup,
             'teaching' => $this->teaching($currentSchool, $currentYear),
             'learning' => $this->learning($currentSchool),
+            'children' => $guardianAccess->isParent() ? $guardianAccess->links($membership->user) : null,
             'awaitingApproval' => Gate::allows('attendance.approve')
                 ? AttendanceSession::where('status', AttendanceSessionStatus::Submitted)->count()
                 : null,

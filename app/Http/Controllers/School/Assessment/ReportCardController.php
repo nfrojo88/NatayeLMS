@@ -8,6 +8,7 @@ use App\Domains\Academics\Models\Term;
 use App\Domains\Grading\Actions\GenerateReportCards;
 use App\Domains\Grading\Enums\ReportCardStatus;
 use App\Domains\Grading\Models\ReportCard;
+use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -75,9 +76,11 @@ class ReportCardController extends Controller
     public function download(Request $request, ReportCard $card): StreamedResponse
     {
         $student = Student::where('user_id', $request->user()->id)->first();
-        $own = $student !== null && $student->id === $card->student_id && $card->status === ReportCardStatus::Published;
+        $published = $card->status === ReportCardStatus::Published;
+        $own = $published && $student !== null && $student->id === $card->student_id;
+        $guardian = $published && (bool) app(GuardianAccess::class)->link($request->user(), $card->student)?->can_view_academic;
 
-        abort_unless($request->user()->can('report_cards.manage') || $own, 403);
+        abort_unless($request->user()->can('report_cards.manage') || $own || $guardian, 403);
         abort_if($card->storage_key === null, 404);
 
         $name = 'report-card-'.str($card->student->fullName())->slug().'-'.str($card->term->name)->slug().'.pdf';

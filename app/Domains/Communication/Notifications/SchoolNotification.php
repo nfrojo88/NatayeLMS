@@ -2,6 +2,7 @@
 
 namespace App\Domains\Communication\Notifications;
 
+use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -26,6 +27,25 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_RESULT = 'result';
 
+    public const KIND_ATTENDANCE = 'attendance';
+
+    /**
+     * Kinds a member can turn email off for, with a description.
+     */
+    public const KINDS = [
+        self::KIND_ANNOUNCEMENT => 'Announcements',
+        self::KIND_LESSON => 'New lessons',
+        self::KIND_ASSIGNMENT => 'New assignments and quizzes',
+        self::KIND_RESULT => 'Grades, marks, results and report cards',
+        self::KIND_ATTENDANCE => 'Absences',
+    ];
+
+    /**
+     * Kinds about grades and coursework: guardians get them only when the
+     * link allows academic access.
+     */
+    public const ACADEMIC_KINDS = [self::KIND_ASSIGNMENT, self::KIND_RESULT];
+
     public function __construct(
         public readonly int $schoolId,
         public readonly string $schoolName,
@@ -44,11 +64,21 @@ class SchoolNotification extends Notification implements ShouldQueue
     {
         $channels = [SchoolDatabaseChannel::class];
 
-        if ($notifiable->email !== null && $notifiable->isActive() && $notifiable->hasAcceptedInvitation()) {
+        if ($notifiable->email !== null && $notifiable->isActive() && $notifiable->hasAcceptedInvitation() && $this->wantsEmail($notifiable)) {
             $channels[] = 'mail';
         }
 
         return $channels;
+    }
+
+    private function wantsEmail(User $notifiable): bool
+    {
+        $membership = SchoolMembership::acrossSchools()
+            ->where('school_id', $this->schoolId)
+            ->where('user_id', $notifiable->id)
+            ->first();
+
+        return $membership === null || $membership->wantsEmail($this->kind);
     }
 
     /**

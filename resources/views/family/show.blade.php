@@ -1,0 +1,111 @@
+@php use App\Http\Controllers\School\Assessment\ReportCardController; @endphp
+<x-layouts.app :title="$student->fullName()">
+    <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
+        @if ($children->count() > 1)
+            <nav aria-label="Children" class="flex flex-wrap gap-2">
+                @foreach ($children as $child)
+                    <a href="{{ route('family.show', $child->student) }}"
+                       class="rounded-full px-3 py-1 {{ $child->student_id === $student->id ? 'bg-indigo-600 text-white' : 'border border-slate-300 bg-white hover:bg-slate-50' }}">{{ $child->student->first_name }}</a>
+                @endforeach
+            </nav>
+        @endif
+        <span>{{ $enrollment ? $enrollment->section->label().' · '.$enrollment->academicYear->name : 'Not currently enrolled' }}</span>
+        <span>Admission no. {{ $student->admission_number }}</span>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <x-panel title="Attendance this year">
+            @if ($attendance['total'] === 0)
+                <p class="text-sm text-slate-500">No attendance recorded yet.</p>
+            @else
+                <p class="mb-3 text-3xl font-semibold tabular-nums">{{ $attendance['rate'] }}%<span class="ml-2 text-sm font-normal text-slate-500">present or late, of {{ $attendance['total'] }} {{ Str::plural('class', $attendance['total']) }}</span></p>
+                <div class="mb-4 flex flex-wrap gap-2">
+                    @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
+                        <x-badge :color="$status->color()">{{ $status->label() }}: {{ $attendance['counts'][$status->value] ?? 0 }}</x-badge>
+                    @endforeach
+                </div>
+                @if ($attendance['recent']->isNotEmpty())
+                    <h3 class="mb-1 text-sm font-medium">Recent absences and late arrivals</h3>
+                    <ul class="text-sm text-slate-600">
+                        @foreach ($attendance['recent'] as $record)
+                            <li>{{ $record->session->attendance_date->format('D, M j') }} · {{ $record->session->offering->subject->name }} · {{ $record->status->label() }}@if ($record->remarks) — {{ $record->remarks }}@endif</li>
+                        @endforeach
+                    </ul>
+                @endif
+            @endif
+        </x-panel>
+
+        <x-panel title="Announcements">
+            @forelse ($announcements as $announcement)
+                <p class="border-b border-slate-100 py-2 text-sm last:border-0">
+                    <a href="{{ route('school.announcements.show', $announcement) }}" class="text-indigo-700 hover:underline">{{ $announcement->title }}</a>
+                    <span class="text-slate-500">· {{ $announcement->published_at->diffForHumans() }}</span>
+                </p>
+            @empty
+                <p class="text-sm text-slate-500">No current announcements.</p>
+            @endforelse
+        </x-panel>
+
+        @if ($link->can_view_academic)
+            <x-panel title="Results" class="lg:col-span-2">
+                @if ($reportCards->isNotEmpty())
+                    <p class="mb-3 text-sm">
+                        @foreach ($reportCards as $card)
+                            <a href="{{ ReportCardController::url($card) }}" class="mr-4 text-indigo-700 hover:underline">{{ $card->term->name }} report card (PDF)</a>
+                        @endforeach
+                    </p>
+                @endif
+                @forelse ($results as $termResults)
+                    <h3 class="mb-2 mt-2 text-sm font-semibold">{{ $termResults->first()->term->name }}</h3>
+                    <x-table :headers="['Subject', 'Score', 'Grade', 'Remark']">
+                        @foreach ($termResults as $result)
+                            <tr>
+                                <td class="px-4 py-2">{{ $result->offering->subject->name }}</td>
+                                <td class="px-4 py-2 tabular-nums">{{ number_format((float) $result->percentage, 1) }} %</td>
+                                <td class="px-4 py-2">{{ $result->grade_label ?? '—' }}</td>
+                                <td class="px-4 py-2 text-slate-600">{{ $result->teacher_remark }}</td>
+                            </tr>
+                        @endforeach
+                    </x-table>
+                @empty
+                    <p class="text-sm text-slate-500">No term results have been published yet.</p>
+                @endforelse
+            </x-panel>
+
+            <x-panel title="Assignments">
+                @forelse ($assignments as $assignment)
+                    @php($latest = $assignment->submissions->sortByDesc('attempt_number')->first())
+                    <p class="flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0">
+                        <span>{{ $assignment->title }} <span class="text-slate-500">· {{ $assignment->offering->subject->name }}@if ($assignment->due_at) · due {{ $school->local($assignment->due_at, 'M j') }}@endif</span></span>
+                        @if ($latest?->grade?->isReleased())
+                            <x-badge color="green">{{ (float) $latest->grade->score }} / {{ (float) $assignment->max_score }}</x-badge>
+                        @elseif ($latest)
+                            <x-badge color="indigo">{{ $latest->is_late ? 'Submitted late' : 'Submitted' }}</x-badge>
+                        @elseif ($assignment->isPastDue())
+                            <x-badge color="red">Missing</x-badge>
+                        @else
+                            <x-badge color="amber">To do</x-badge>
+                        @endif
+                    </p>
+                @empty
+                    <p class="text-sm text-slate-500">No assignments yet.</p>
+                @endforelse
+            </x-panel>
+
+            <x-panel title="Test and quiz marks">
+                @forelse ($marks as $mark)
+                    <p class="flex justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0">
+                        <span>{{ $mark->assessment->title }} <span class="text-slate-500">· {{ $mark->assessment->offering->subject->name }}</span></span>
+                        <span class="tabular-nums">{{ $mark->is_absent ? 'Absent' : (float) $mark->score.' / '.(float) $mark->assessment->max_score }}</span>
+                    </p>
+                @empty
+                    <p class="text-sm text-slate-500">No marks released yet.</p>
+                @endforelse
+            </x-panel>
+        @else
+            <x-panel class="lg:col-span-2">
+                <p class="text-sm text-slate-600">The school has not shared grades and coursework for {{ $student->first_name }} with this account. Please contact the school office if you think this is a mistake.</p>
+            </x-panel>
+        @endif
+    </div>
+</x-layouts.app>

@@ -51,6 +51,8 @@ class ResultWorkflow
             "Results published: {$offering->subject->name}",
             "Your {$term->name} result for {$offering->subject->name} is available.",
             route('learn.results'),
+            includeGuardians: true,
+            guardianBody: "The {$term->name} result for {$offering->subject->name} is available.",
         );
 
         return $count;

@@ -1,0 +1,143 @@
+# Nataye LMS — Pilot Readiness
+
+What has to be in place before a pilot with one real school. Three parts:
+
+1. Data retention and consent policy (**draft, needs sign-off**)
+2. Backup and restore runbook (commands tested on the development setup)
+3. Production deployment checklist
+
+---
+
+## 1. Data retention and consent policy (draft)
+
+> **Status: Proposed.** These are build defaults so the pilot can be planned. The school and a legal adviser must confirm them before real student data is entered. Check the data protection law that applies to the school (for example, Ethiopia's Personal Data Protection Proclamation of 2024) and the ministry's rules on school records.
+
+### Roles
+- **The school** decides what data is collected and why (data controller). It names one person responsible for data protection.
+- **The platform operator** stores and processes the data only to run Nataye LMS for the school (data processor), under a written agreement.
+
+### What is collected and why
+| Data | Why | Who can see it |
+|------|-----|----------------|
+| Student identity (name, admission number, date of birth, gender, photo if added) | School records, enrollment | Staff with `students.view`; the student; verified guardians |
+| Guardian contact details | Contact and parent portal access | Staff with `students.view` / `guardians.manage` |
+| Enrollment, timetable, attendance | Running classes, safeguarding | Teachers of the class; staff with school-wide permissions; the student; verified guardians |
+| Coursework, marks, results, report cards | Teaching and official results | Teachers of the class; approvers; the student once released; guardians with academic access |
+| Audit log (who changed what, IP address, browser) | Accountability for sensitive changes | Staff with `school.audit.view` |
+
+Nothing else is collected. Nataye LMS has no advertising, no tracking scripts, and no third-party fonts or analytics.
+
+### Consent
+- **Parents/guardians** are told, at enrollment, what the school stores in Nataye LMS and why (a short notice to be written by the school). Where the law requires consent for processing a minor's data, the school collects it and keeps a record.
+- **Parent portal access** is given only after staff verify the relationship (already enforced). A guardian's academic access and notifications can be switched off per link.
+- **Students** under the school's chosen age see only their own data. Messaging between users stays off in the pilot (Decision #34).
+
+### Retention (proposed defaults)
+| Record | Keep for | Then |
+|--------|----------|------|
+| Report cards and published term results | Permanently, as the official academic record (or as the ministry requires) | — |
+| Enrollment history and student identity | While enrolled, then **10 years** after leaving | Archive, then delete or anonymise |
+| Attendance records | Current year + **5 years** | Delete |
+| Assignment submissions and uploaded files | Current year + **1 year** | Delete files; keep the grade |
+| Quiz answers | Current year + **1 year** | Delete answers; keep the mark |
+| In-app notifications | **12 months** | Delete |
+| Audit log | **7 years** | Delete |
+| Staff accounts | While employed + **1 year** | Deactivate, then delete personal details |
+| Backups | **35 days** (rolling) | Overwritten |
+
+Deletion jobs for these periods are **not built yet**. Until they are, retention is applied by hand at year end, and this is noted in the pilot agreement.
+
+### Rights requests
+A parent (or an adult student) can ask to see, correct, or delete their data. The school's data protection contact handles the request within 30 days. Official records (results, report cards) are corrected, not deleted, and the correction is audited.
+
+### Breach response
+If personal data may have been exposed: contain it (revoke sessions, rotate keys), tell the school's data protection contact **within 24 hours**, assess who is affected, and notify affected families and the authority as the law requires. Record what happened and what was changed.
+
+---
+
+## 2. Backup and restore runbook
+
+What must be backed up:
+1. **The MySQL database** (all schools in one database).
+2. **Private files**: `storage/app/private` (uploaded lesson files, submissions, report-card PDFs). On S3-compatible storage, use the bucket's versioning and replication instead.
+3. **The `.env` file** (above all `APP_KEY`: without it, encrypted values and sessions cannot be read). Keep it in a password manager or secret store, **not** with the database dumps.
+
+### Daily backup
+
+```bash
+#!/usr/bin/env bash
+# /usr/local/bin/nataye-backup — run daily from cron as a user that can read the app.
+set -euo pipefail
+APP=/var/www/nataye
+DEST=/var/backups/nataye
+STAMP=$(date +%Y%m%d-%H%M)
+mkdir -p "$DEST"
+
+# Database: consistent snapshot without locking InnoDB tables.
+# MYSQL_PWD (or a ~/.my.cnf with mode 600) holds the backup user's password.
+mysqldump --single-transaction --routines --triggers --no-tablespaces \
+  -h 127.0.0.1 -u nataye_backup nataye_lms | gzip > "$DEST/db-$STAMP.sql.gz"
+
+# Private files.
+tar -czf "$DEST/files-$STAMP.tar.gz" -C "$APP/storage/app" private
+
+# Keep 35 days.
+find "$DEST" -name '*.gz' -mtime +35 -delete
+```
+
+Cron entry: `15 2 * * * /usr/local/bin/nataye-backup >> /var/log/nataye-backup.log 2>&1`
+
+The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on the database. Copy the files **off the server** every day (another region or provider), encrypted (for example with `restic` or `gpg`).
+
+### Restore
+
+1. Put the site in maintenance mode: `php artisan down`
+2. Stop queue workers: `php artisan queue:restart` (and stop the supervisor program).
+3. Restore the database into an **empty** database:
+   ```bash
+   mysql -u root -e "CREATE DATABASE nataye_lms_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   gunzip -c db-YYYYMMDD-HHMM.sql.gz | mysql -u root nataye_lms_restore
+   ```
+   Check it (`SELECT COUNT(*) FROM students;` and so on), then point `DB_DATABASE` at it or rename the databases.
+4. Restore files: `tar -xzf files-YYYYMMDD-HHMM.tar.gz -C /var/www/nataye/storage/app`
+5. Restore `.env` with the **same `APP_KEY`**.
+6. `php artisan migrate --force` (applies anything newer than the backup), `php artisan config:cache`, `php artisan up`, restart workers.
+
+**Test a restore every month** on a separate server and write down how long it took. The commands above were checked on the development setup: a dump restored into a fresh database with matching row counts, and the files archive extracted with its `schools/{id}/…` folders.
+
+---
+
+## 3. Production deployment checklist
+
+### Server
+- [ ] PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`, `xml`/`dom`, `gd` (for images in PDFs), OPcache on
+- [ ] MySQL 8 (InnoDB, `utf8mb4`), its own user with rights on one database only, no remote root
+- [ ] Nginx/Apache serving `public/` only; HTTPS with automatic certificate renewal; HTTP redirects to HTTPS
+- [ ] Firewall: only 80/443 (and SSH from known addresses) open
+- [ ] Server time in UTC; each school's time zone is set in its settings
+
+### Application
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, a fresh `APP_KEY` stored safely
+- [ ] `APP_URL` is the real HTTPS address (links in emails and signed download links use it)
+- [ ] `SESSION_SECURE_COOKIE=true`; sessions in the database or Redis
+- [ ] `QUEUE_CONNECTION=database` (or `redis`) with a **supervised worker** (`php artisan queue:work --tries=3`); without it, imports, notifications, emails and report cards never run
+- [ ] Real SMTP settings (`MAIL_MAILER=smtp`, sender address on the school's or platform's domain, SPF/DKIM set)
+- [ ] `storage/` and `bootstrap/cache/` writable by the web user only; `storage/app/private` **not** web-accessible
+- [ ] Deploy steps: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan db:seed --class=AccessSeeder --force`, `php artisan config:cache route:cache view:cache`, `php artisan queue:restart`
+- [ ] Create the first platform admin: `php artisan nataye:platform-admin you@example.com --name="…"`
+- [ ] **Never** run `LocalDemoSeeder` or `migrate:fresh` in production (the demo seeder only runs with `APP_ENV=local`)
+
+### Operations
+- [ ] Daily backups running, copied off the server, a restore tested (section 2)
+- [ ] Error logs watched (`storage/logs`, or an error tracker; still to choose, see Build Plan Phase 0)
+- [ ] Failed jobs checked: `php artisan queue:failed`
+- [ ] Uptime check on the login page
+- [ ] Log rotation for `storage/logs`
+
+### Before the school starts
+- [ ] Data retention and consent policy signed off (section 1), privacy notice given to families
+- [ ] Data processing agreement with the school signed
+- [ ] School onboarded; admin invited; settings, year, terms, grading scale checked
+- [ ] Staff and students imported from CSV; guardian links verified
+- [ ] One full test cycle with test accounts: attendance → assignment → test → results approval → report card → parent view
+- [ ] A named contact at the school for support and data requests

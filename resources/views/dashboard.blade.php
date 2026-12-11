@@ -74,6 +74,16 @@
             </x-panel>
         @endif
 
+        @if ($children !== null)
+            <x-panel title="My children">
+                @forelse ($children as $link)
+                    <p class="py-1 text-sm"><a href="{{ route('family.show', $link->student) }}" class="font-medium text-indigo-700 hover:underline">{{ $link->student->fullName() }}</a></p>
+                @empty
+                    <p class="text-sm text-slate-500">No children are linked to your account yet. Once the school verifies the link, they appear here.</p>
+                @endforelse
+            </x-panel>
+        @endif
+
         @if ($learning !== null)
             <x-panel title="My courses">
                 @forelse ($learning as $item)

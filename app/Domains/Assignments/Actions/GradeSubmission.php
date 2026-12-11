@@ -80,6 +80,8 @@ class GradeSubmission
             "Graded: {$assignment->title}",
             'Your teacher has returned your work with a score and feedback.',
             route('learn.assignments.show', $assignment),
+            includeGuardians: true,
+            guardianBody: "A grade and feedback for {$assignment->title} are available.",
         );
     }
 }

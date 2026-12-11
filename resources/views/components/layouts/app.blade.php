@@ -19,6 +19,9 @@
             <nav class="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 @isset($currentSchool)
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
+                    @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::PARENT))
+                        <a href="{{ route('family.index') }}" class="hover:text-indigo-700">My children</a>
+                    @endif
                     @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::STUDENT))
                         <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">My learning</a>
                         <a href="{{ route('learn.assignments.index') }}" class="hover:text-indigo-700">My work</a>
@@ -32,6 +35,9 @@
                     @endif
                     @if (Gate::any(['attendance.view_all', 'attendance.approve']))
                         <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">Attendance</a>
+                    @endif
+                    @if (Gate::any(['reports.view', 'school.audit.view']))
+                        <a href="{{ route('school.reports.index') }}" class="hover:text-indigo-700">Reports</a>
                     @endif
                     @can('results.approve')
                         <a href="{{ route('school.results.index') }}" class="hover:text-indigo-700">Results</a>

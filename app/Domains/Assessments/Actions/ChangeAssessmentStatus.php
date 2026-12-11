@@ -10,6 +10,7 @@ use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Communication\Actions\NotifyStudents;
 use App\Domains\Communication\Notifications\SchoolNotification;
 use App\Domains\Grading\Actions\ResultsLock;
+use App\Domains\Tenancy\CurrentSchool;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -57,8 +58,11 @@ class ChangeAssessmentStatus
                 RecordAttendance::roster($assessment->offering),
                 SchoolNotification::KIND_ASSIGNMENT,
                 "Online quiz: {$assessment->title}",
-                $assessment->scheduled_at ? 'Opens '.$assessment->scheduled_at->format('M j, H:i').'.' : 'The quiz is open now.',
+                $assessment->scheduled_at && $assessment->scheduled_at->isFuture()
+                    ? 'Opens '.app(CurrentSchool::class)->require()->local($assessment->scheduled_at, 'M j, H:i').'.'
+                    : 'The quiz is open now.',
                 route('learn.quizzes.show', $assessment),
+                includeGuardians: true,
             );
         }
 
@@ -69,6 +73,8 @@ class ChangeAssessmentStatus
                 "Marks released: {$assessment->title}",
                 "Your mark for {$assessment->title} is available.",
                 route('learn.results'),
+                includeGuardians: true,
+                guardianBody: "The mark for {$assessment->title} is available.",
             );
         }
 

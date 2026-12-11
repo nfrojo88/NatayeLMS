@@ -240,16 +240,16 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 **Exit:** a full term's assessments produce a published report card for a student.
 
 ### Phase 5 — Parent Portal & Reporting
-**Migrations:** none new (uses existing tables)
+**Migrations:** group 14 (notification preferences on `school_memberships`)
 
-- [ ] Parent dashboard: list of verified linked children only, with a child switcher
-- [ ] Per child: attendance, released assignment results, published grades, report cards, announcements, all according to `student_guardians` permission flags
-- [ ] Parent notification preferences
-- [ ] Messaging (teacher ↔ parent / student) if enabled in school settings
-- [ ] Reports: enrollment, attendance summaries, assignment completion, grade distribution, class/subject performance, student progress, audit report
-- [ ] Every report reuses the same tenant scope and policies as normal screens; add tests for that
-- [ ] CSV / PDF export of reports
-- [ ] **Pilot readiness:** data retention and consent policy, backup and restore runbook, production deployment checklist
+- [x] Parent dashboard: list of verified linked children only, with a child switcher
+- [x] Per child: attendance, released assignment results, published grades, report cards, announcements, all according to `student_guardians` permission flags
+- [x] Parent notification preferences
+- [ ] Messaging (teacher ↔ parent / student) if enabled in school settings — **deferred** (Decision #34): needs moderation and child-safety rules first
+- [x] Reports: enrollment, attendance summaries, assignment completion, grade distribution, class/subject performance, student progress, audit report
+- [x] Every report reuses the same tenant scope and policies as normal screens; add tests for that
+- [x] CSV / PDF export of reports
+- [x] **Pilot readiness:** data retention and consent policy, backup and restore runbook, production deployment checklist — see [PILOT_READINESS.md](PILOT_READINESS.md); the policy is a draft awaiting the school's sign-off
 
 **Exit:** ready for a pilot with one real school.
 
@@ -316,5 +316,5 @@ From Blueprint §13. A module is done when:
 | 2 | School Operations | Done — 99 tests passing (student photos and campus UI deferred) |
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
-| 5 | Parent Portal & Reporting | Not started |
+| 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging deferred; retention policy awaiting sign-off) |
 | 6 | Extended Learning | Not started |

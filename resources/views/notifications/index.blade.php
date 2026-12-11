@@ -1,6 +1,7 @@
 <x-layouts.app title="Notifications">
+    <p class="mb-4 text-sm"><a href="{{ route('notifications.preferences') }}" class="text-indigo-700 hover:underline">Email settings</a></p>
     @if ($notifications->isEmpty())
-        <x-empty-state title="No notifications">You will be notified about announcements and new lessons here.</x-empty-state>
+        <x-empty-state title="No notifications">You will be notified about announcements, lessons, assignments and results here.</x-empty-state>
     @else
         <form method="POST" action="{{ route('notifications.read-all') }}" class="mb-4">
             @csrf

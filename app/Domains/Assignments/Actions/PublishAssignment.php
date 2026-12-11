@@ -27,6 +27,7 @@ class PublishAssignment
             "New assignment: {$assignment->title}",
             "A new assignment was set in {$assignment->offering->subject->name}.{$due}",
             route('learn.assignments.show', $assignment),
+            includeGuardians: true,
         );
 
         return $assignment;

@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–3 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance with approval and correction history, courses and lessons with file uploads, student progress, announcements and notifications, assignments with submissions and grading, tests and online quizzes, mark entry, grading scales, term results with approval, and PDF report cards. Next: Phase 5 (parent portal and reporting). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)), then Phase 6. See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -15,6 +15,7 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 | [Master Blueprint](docs/NATAYE_MASTER_BLUEPRINT.md) | Full Nataye product vision, LMS business rules, and database design |
 | [Build Plan](docs/BUILD_PLAN.md) | Phased, step-by-step plan for building Nataye LMS |
 | [Decision Log](docs/DECISIONS.md) | Confirmed and proposed decisions, with dates and owners |
+| [Pilot Readiness](docs/PILOT_READINESS.md) | Draft data retention and consent policy, backup and restore runbook, production checklist |
 
 ---
 
@@ -111,7 +112,7 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `registrar@nataye.test` | Registrar, Nataye Demo School |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
 | `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
-| `parent@nataye.test` | Parent of Abel (verified guardian) |
+| `parent@nataye.test` | Parent of Abel (verified guardian; sees Abel under "My children") |
 
 The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance, a welcome announcement, an A–F grading scale, a published Mathematics assignment, a graded test, an open online quiz and draft term results.
 
@@ -157,6 +158,8 @@ app/
 │   ├── Assignments/ # Assignments, submissions and files, grading and release
 │   ├── Assessments/ # Tests, exams, online quizzes, questions, attempts, marks
 │   ├── Grading/     # Grading scales, term results workflow, report cards (queued PDFs)
+│   ├── ParentPortal/ # Which verified children a parent may see
+│   ├── Reporting/   # School reports, shown on screen or exported as CSV/PDF
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
 ├── Http/            # Controllers (Platform/, School/) and form requests
 └── Models/User.php
@@ -164,9 +167,9 @@ database/
 ├── migrations/      # Ordered by group, see Build Plan §5
 ├── factories/
 └── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
-docs/                # Blueprint, Build Plan, Decision Log
+docs/                # Blueprint, Build Plan, Decision Log, Pilot Readiness
 tests/
-├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication, Assessment
+├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication, Assessment, ParentPortal, Reporting
 └── Unit/
 ```
 
@@ -185,7 +188,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 2 | Students, guardians, staff, academic structure, enrollment, timetables ✅ |
 | 3 | Attendance, courses and lessons, announcements ✅ |
 | 4 | Assignments, exams, grading, report cards ✅ |
-| 5 | Parent portal, notifications, reports, pilot readiness |
+| 5 | Parent portal, notifications, reports, pilot readiness ✅ |
 | 6 | EduTube integration, multilingual support, mobile API, AI tutor |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).

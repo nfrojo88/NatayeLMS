@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\School\ImportController;
 use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
+use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\EnrollmentController;
@@ -262,9 +264,21 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{announcement}/archive', [AnnouncementController::class, 'archive'])->name('archive');
         });
 
+        // Reports (Phase 5): permission checked per report.
+        Route::get('/reports', [ReportController::class, 'index'])->name('school.reports.index');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->name('school.reports.show');
+
+        // Parent portal (Phase 5): verified children only, checked per child.
+        Route::prefix('family')->name('family.')->group(function () {
+            Route::get('/', [FamilyController::class, 'index'])->name('index');
+            Route::get('/{student}', [FamilyController::class, 'show'])->name('show');
+        });
+
         Route::prefix('notifications')->name('notifications.')->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('index');
             Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
+            Route::get('/settings', [NotificationController::class, 'preferences'])->name('preferences');
+            Route::put('/settings', [NotificationController::class, 'updatePreferences'])->name('preferences.update');
             Route::post('/{notification}', [NotificationController::class, 'open'])->name('open');
         });
     });

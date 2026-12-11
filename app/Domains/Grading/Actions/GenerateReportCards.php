@@ -86,6 +86,8 @@ class GenerateReportCards
             "Report card: {$term->name}",
             "Your {$term->name} report card is ready.",
             route('learn.results'),
+            includeGuardians: true,
+            guardianBody: "The {$term->name} report card is ready to download.",
         );
 
         return $cards->count();

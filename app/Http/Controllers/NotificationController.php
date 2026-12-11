@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domains\Communication\Notifications\SchoolNotification;
 use App\Domains\Tenancy\CurrentSchool;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,27 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'notifications' => $this->query($request, $currentSchool)->latest()->paginate(25),
         ]);
+    }
+
+    public function preferences(CurrentSchool $currentSchool): View
+    {
+        return view('notifications.preferences', [
+            'membership' => $currentSchool->membership(),
+            'kinds' => SchoolNotification::KINDS,
+        ]);
+    }
+
+    public function updatePreferences(Request $request, CurrentSchool $currentSchool): RedirectResponse
+    {
+        $request->validate(['email' => ['nullable', 'array'], 'email.*' => ['boolean']]);
+
+        $email = collect(SchoolNotification::KINDS)
+            ->mapWithKeys(fn ($label, $kind) => [$kind => $request->boolean("email.{$kind}")])
+            ->all();
+
+        $currentSchool->membership()->update(['notification_preferences_json' => ['email' => $email]]);
+
+        return back()->with('status', 'Notification settings saved.');
     }
 
     public function open(Request $request, CurrentSchool $currentSchool, string $notification): RedirectResponse

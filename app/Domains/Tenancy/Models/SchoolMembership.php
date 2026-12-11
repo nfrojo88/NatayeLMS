@@ -22,7 +22,7 @@ class SchoolMembership extends Model
     /** @use HasFactory<SchoolMembershipFactory> */
     use Auditable, BelongsToSchool, HasFactory;
 
-    protected $fillable = ['school_id', 'user_id', 'campus_id', 'membership_status', 'joined_at'];
+    protected $fillable = ['school_id', 'user_id', 'campus_id', 'membership_status', 'joined_at', 'notification_preferences_json'];
 
     /** @var Collection<int, string>|null */
     private ?Collection $permissionCodesCache = null;
@@ -32,6 +32,7 @@ class SchoolMembership extends Model
         return [
             'membership_status' => MembershipStatus::class,
             'joined_at' => 'datetime',
+            'notification_preferences_json' => 'array',
         ];
     }
 
@@ -93,6 +94,15 @@ class SchoolMembership extends Model
     public function isStaff(): bool
     {
         return $this->roles()->whereIn('code', SystemRoles::staffRoleCodes())->exists();
+    }
+
+    /**
+     * Whether this member wants email for a kind of notification
+     * (on unless turned off).
+     */
+    public function wantsEmail(string $kind): bool
+    {
+        return ($this->notification_preferences_json['email'][$kind] ?? true) !== false;
     }
 
     public function flushPermissionCache(): void
