@@ -13,10 +13,24 @@
             <a href="{{ route('dashboard') }}" class="font-semibold text-indigo-700">Nataye LMS</a>
 
             @isset($currentSchool)
-                <span class="text-sm text-slate-600">{{ $currentSchool->name }}</span>
+                <span class="hidden text-sm text-slate-600 sm:inline">{{ $currentSchool->name }}</span>
             @endisset
 
-            <nav class="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            {{-- Small screens: unread count and a menu button; the menu opens below. --}}
+            <div class="ml-auto flex items-center gap-3 text-sm lg:hidden">
+                @if ($unreadNotifications ?? 0)
+                    <a href="{{ route('notifications.index') }}" class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white" aria-label="{{ $unreadNotifications }} unread notifications">{{ $unreadNotifications }}</a>
+                @endif
+                <button type="button" aria-controls="main-menu" aria-expanded="false"
+                        onclick="const m = document.getElementById('main-menu'); m.classList.toggle('hidden'); this.setAttribute('aria-expanded', !m.classList.contains('hidden'));"
+                        class="rounded-md border border-slate-300 px-3 py-1.5 font-medium">Menu</button>
+            </div>
+
+            <div id="main-menu" class="hidden w-full flex-col gap-4 border-t border-slate-100 pt-3 lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:pt-0">
+            @isset($currentSchool)
+                <span class="text-sm text-slate-600 sm:hidden">{{ $currentSchool->name }}</span>
+            @endisset
+            <nav class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm lg:flex lg:flex-1 lg:flex-wrap lg:items-center lg:gap-y-1">
                 @isset($currentSchool)
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
                     @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::PARENT))
@@ -70,7 +84,7 @@
                 @endcan
             </nav>
 
-            <div class="flex items-center gap-4 text-sm">
+            <div class="flex flex-wrap items-center gap-4 text-sm">
                 @isset($currentSchool)
                     <a href="{{ route('notifications.index') }}" class="hover:text-indigo-700">
                         Notifications
@@ -87,6 +101,7 @@
                     @csrf
                     <button type="submit" class="text-slate-600 hover:text-indigo-700">Sign out</button>
                 </form>
+            </div>
             </div>
         </div>
     </header>

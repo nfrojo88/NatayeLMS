@@ -8,4 +8,4 @@
         'indigo' => 'bg-indigo-100 text-indigo-800',
     ][$color] ?? 'bg-slate-100 text-slate-700';
 @endphp
-<span {{ $attributes->merge(['class' => "inline-block rounded-full px-2 py-0.5 text-xs font-medium {$classes}"]) }}>{{ $slot }}</span>
+<span {{ $attributes->merge(['class' => "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium {$classes}"]) }}>{{ $slot }}</span>
