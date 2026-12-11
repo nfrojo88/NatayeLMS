@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Domains\Tenancy\Models;
+
+use App\Domains\Audit\Concerns\Auditable;
+use App\Domains\Tenancy\Enums\SchoolStatus;
+use Database\Factories\SchoolFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
+
+/**
+ * A school is the tenant. It is not itself school-scoped.
+ */
+#[UseFactory(SchoolFactory::class)]
+class School extends Model
+{
+    /** @use HasFactory<SchoolFactory> */
+    use Auditable, HasFactory, SoftDeletes;
+
+    /**
+     * Settings a school admin can change, with their defaults.
+     */
+    public const DEFAULT_SETTINGS = [
+        'campuses_enabled' => false,
+        'allow_late_submissions' => true,
+    ];
+
+    protected $fillable = [
+        'name', 'code', 'slug', 'email', 'phone', 'website', 'logo_path',
+        'address', 'city', 'country', 'timezone', 'status', 'settings_json',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => SchoolStatus::class,
+            'settings_json' => 'array',
+        ];
+    }
+
+    public function setting(string $key, mixed $default = null): mixed
+    {
+        return Arr::get(
+            array_merge(self::DEFAULT_SETTINGS, $this->settings_json ?? []),
+            $key,
+            $default ?? Arr::get(self::DEFAULT_SETTINGS, $key),
+        );
+    }
+
+    /**
+     * @return HasMany<SchoolMembership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(SchoolMembership::class);
+    }
+
+    /**
+     * @return HasMany<Campus, $this>
+     */
+    public function campuses(): HasMany
+    {
+        return $this->hasMany(Campus::class);
+    }
+}

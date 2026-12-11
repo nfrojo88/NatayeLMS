@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Domains\Access;
+
+/**
+ * Every permission code in Nataye LMS, grouped by module.
+ *
+ * Codes are declared up front for all planned modules so that system roles
+ * are defined once; screens for later modules arrive in later phases.
+ * Run `php artisan db:seed --class=AccessSeeder` after changing this list.
+ */
+final class PermissionRegistry
+{
+    /**
+     * @var array<string, array<string, string>> module => [code => name]
+     */
+    public const PERMISSIONS = [
+        'school' => [
+            'school.settings.manage' => 'Manage school profile and settings',
+            'school.audit.view' => 'View the school audit log',
+        ],
+        'staff' => [
+            'staff.view' => 'View staff members',
+            'staff.invite' => 'Invite staff members',
+            'staff.manage' => 'Change staff roles and suspend access',
+        ],
+        'academics' => [
+            'academics.view' => 'View academic structure',
+            'academics.manage' => 'Manage academic years, terms, grades, sections and subjects',
+        ],
+        'students' => [
+            'students.view' => 'View student records',
+            'students.manage' => 'Admit, enroll and update students',
+            'guardians.manage' => 'Manage and verify guardians',
+        ],
+        'timetable' => [
+            'timetable.view' => 'View timetables',
+            'timetable.manage' => 'Manage timetables',
+        ],
+        'attendance' => [
+            'attendance.record' => 'Record attendance for assigned classes',
+            'attendance.approve' => 'Approve and correct attendance',
+            'attendance.view_all' => 'View attendance for all classes',
+        ],
+        'learning' => [
+            'courses.manage' => 'Create and publish course content for assigned classes',
+            'courses.manage_all' => 'Manage course content for all classes',
+        ],
+        'assessment' => [
+            'assignments.manage' => 'Create and grade assignments for assigned classes',
+            'assessments.manage' => 'Create and mark assessments for assigned classes',
+            'results.approve' => 'Approve and publish results',
+            'report_cards.manage' => 'Generate and publish report cards',
+        ],
+        'communication' => [
+            'announcements.manage' => 'Publish school announcements',
+            'announcements.class' => 'Publish class announcements',
+        ],
+        'reports' => [
+            'reports.view' => 'View school reports',
+        ],
+    ];
+
+    /**
+     * @return list<string>
+     */
+    public static function codes(): array
+    {
+        return array_keys(array_merge(...array_values(self::PERMISSIONS)));
+    }
+
+    public static function exists(string $code): bool
+    {
+        return in_array($code, self::codes(), true);
+    }
+}

@@ -167,29 +167,29 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 ### Phase 0 — Project Setup
 **Goal:** an empty but production-shaped Laravel app with CI.
 
-- [ ] Create the Laravel project; set up PHP 8.3, MySQL 8 and Redis for local dev (Laravel Sail or Docker Compose)
-- [ ] Install Pest, Pint, Larastan; add `composer lint`, `composer analyse`, `composer test` scripts
-- [ ] GitHub Actions workflow: install, Pint check, Larastan, Pest against a MySQL 8 service
-- [ ] `.env.example` with all required keys; no secrets committed
-- [ ] Tailwind + Livewire + base layout (responsive shell, nav slots per role, empty-state component)
-- [ ] Create the domain folder skeleton (Section 3.3)
-- [ ] Error tracking and logging configuration placeholders
+- [x] Create the Laravel project (Laravel 13, PHP 8.3, MySQL 8). Local Docker/Sail setup not added yet
+- [x] Pint + PHPUnit; `composer lint`, `composer format`, `composer test` scripts. *Changed:* PHPUnit instead of Pest, Larastan deferred (see DECISIONS #10–11)
+- [x] GitHub Actions workflow (`.github/workflows/ci.yml`): install, Pint check, asset build, tests on a MySQL 8 service
+- [x] `.env.example` with all required keys; no secrets committed
+- [x] Tailwind + Livewire installed; responsive base layout, permission-based nav, empty-state component
+- [x] Domain folders created as modules are built (`app/Domains/{Tenancy,Access,Identity,Audit}` so far)
+- [ ] Error tracking and logging configuration placeholders *(not done; needs a provider choice)*
 
 **Exit:** CI is green on an empty app, and `README` setup steps work from a fresh clone.
 
 ### Phase 1 — Foundation: Tenancy, Auth, RBAC, Onboarding
 **Migrations:** groups 01–03
 
-- [ ] `School`, `Campus`, `User`, `SchoolMembership` models
-- [ ] `BelongsToSchool` trait, `CurrentSchool` service, `ResolveCurrentSchool` middleware, school switcher for multi-membership users
-- [ ] Authentication (Fortify): login, logout, password reset, email verification, rate-limited login
-- [ ] RBAC: permission seeder (all module permission codes), system roles seeder (Super Admin, School Admin, Registrar, Academic Director, Teacher, Student, Parent), policy base helpers
-- [ ] Platform admin area: create/approve school → status `pending` → `active`; suspend/archive
-- [ ] **School onboarding workflow** (Blueprint §5.4): create tenant → invite school admin → admin completes profile and settings (timezone, logo, contact)
-- [ ] School settings page (`settings_json`: feature toggles such as campuses and late-submission policy)
-- [ ] Staff invitation by email with role assignment; account suspension and access revocation
-- [ ] Audit logging service + model observer for sensitive models
-- [ ] **Tenancy test suite:** for every tenant model, assert that school A cannot list, view, update, or delete school B records
+- [x] `School`, `Campus`, `User`, `SchoolMembership` models
+- [x] `BelongsToSchool` trait, `CurrentSchool` service, `ResolveCurrentSchool` middleware, school switcher for multi-membership users
+- [x] Authentication (Fortify): login, logout, password reset, rate-limited login, suspended-account blocking. Email is verified by accepting the invitation link
+- [x] RBAC: `AccessSeeder` syncs all module permission codes and the system roles (School Admin, Registrar, Academic Director, Teacher, Student, Parent); every permission code is a Gate. Super Admin is the `users.is_platform_admin` flag
+- [x] Platform admin area: create school → `pending` → activate; suspend / archive with allowed transitions only
+- [x] **School onboarding workflow** (Blueprint §5.4): create tenant → invite school admin → admin completes profile and settings (timezone, contact). Logo upload deferred to the Media module
+- [x] School settings page (`settings_json`: campuses toggle, late-submission policy)
+- [x] Staff invitation by email (signed 7-day link) with role assignment; role changes; suspend / restore access; last School Admin is protected
+- [x] Audit logging service + `Auditable` trait (schools, memberships, campuses, roles, role changes)
+- [x] **Tenancy test suite:** scope, fail-closed, cross-school write refusal, cross-school URL access (404), and a convention test that every tenant model has an indexed `school_id`
 
 **Exit:** two schools can be onboarded with their own admins, and each admin sees only their own school.
 
@@ -311,8 +311,8 @@ From Blueprint §13. A module is done when:
 
 | Phase | Name | Status |
 |-------|------|--------|
-| 0 | Project Setup | Not started |
-| 1 | Foundation | Not started |
+| 0 | Project Setup | Done (Docker setup and error tracking still open) |
+| 1 | Foundation | Done — 62 tests passing |
 | 2 | School Operations | Not started |
 | 3 | Classroom Operations | Not started |
 | 4 | Assessment | Not started |

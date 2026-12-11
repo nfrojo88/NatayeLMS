@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Domains\Tenancy\Http\Middleware;
+
+use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Tenancy\Models\SchoolMembership;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Sets the current school from the signed-in user's chosen membership.
+ *
+ * Runs before route model binding (see bootstrap/app.php) so bound
+ * school-owned models are resolved inside the current school only.
+ */
+class ResolveCurrentSchool
+{
+    public const SESSION_KEY = 'current_school_id';
+
+    public function __construct(private readonly CurrentSchool $currentSchool) {}
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
+        $memberships = $user->accessibleMemberships()->with('school')->get();
+        $chosenId = $request->session()->get(self::SESSION_KEY);
+
+        /** @var SchoolMembership|null $membership */
+        $membership = $chosenId !== null
+            ? $memberships->firstWhere('school_id', (int) $chosenId)
+            : null;
+
+        if ($membership === null && $memberships->count() === 1) {
+            $membership = $memberships->first();
+        }
+
+        if ($membership === null) {
+            $request->session()->forget(self::SESSION_KEY);
+
+            if ($memberships->count() > 1) {
+                return redirect()->route('schools.select');
+            }
+
+            if ($user->is_platform_admin) {
+                return redirect()->route('platform.schools.index');
+            }
+
+            return response()->view('errors.no-school', status: 403);
+        }
+
+        $request->session()->put(self::SESSION_KEY, $membership->school_id);
+        $this->currentSchool->set($membership->school, $membership);
+
+        View::share('currentSchool', $membership->school);
+        View::share('currentMembership', $membership);
+        View::share('switchableSchools', $memberships->count() > 1);
+
+        return $next($request);
+    }
+}

@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\School;
+
+use App\Domains\Access\Actions\InviteMember;
+use App\Domains\Access\Actions\SetMembershipStatus;
+use App\Domains\Access\Actions\UpdateMemberRoles;
+use App\Domains\Access\Models\Role;
+use App\Domains\Access\SystemRoles;
+use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Tenancy\Models\SchoolMembership;
+use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class StaffController extends Controller
+{
+    public function __construct(private readonly CurrentSchool $currentSchool) {}
+
+    public function index(): View
+    {
+        $this->authorize('viewAny', SchoolMembership::class);
+
+        $staff = SchoolMembership::query()
+            ->whereHas('roles', fn (Builder $q) => $q->whereIn('code', SystemRoles::staffRoleCodes()))
+            ->with(['user', 'roles'])
+            ->orderBy('id')
+            ->get();
+
+        return view('school.staff.index', ['staff' => $staff]);
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', SchoolMembership::class);
+
+        return view('school.staff.create', ['roles' => $this->staffRoles()]);
+    }
+
+    public function store(Request $request, InviteMember $inviteMember): RedirectResponse
+    {
+        $this->authorize('create', SchoolMembership::class);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['string', 'in:'.implode(',', SystemRoles::staffRoleCodes())],
+        ]);
+
+        $inviteMember->handle($this->currentSchool->require(), $validated['name'], $validated['email'], $validated['roles']);
+
+        return redirect()->route('school.staff.index')->with('status', "Invitation sent to {$validated['email']}.");
+    }
+
+    public function edit(SchoolMembership $membership): View
+    {
+        $this->authorize('update', $membership);
+
+        return view('school.staff.edit', [
+            'membership' => $membership->load(['user', 'roles']),
+            'roles' => $this->staffRoles(),
+        ]);
+    }
+
+    public function update(Request $request, SchoolMembership $membership, UpdateMemberRoles $updateRoles): RedirectResponse
+    {
+        $this->authorize('update', $membership);
+
+        $validated = $request->validate([
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['string', 'in:'.implode(',', SystemRoles::staffRoleCodes())],
+        ]);
+
+        $updateRoles->handle($membership, $validated['roles']);
+
+        return redirect()->route('school.staff.index')->with('status', 'Roles updated.');
+    }
+
+    public function suspend(Request $request, SchoolMembership $membership, SetMembershipStatus $setStatus): RedirectResponse
+    {
+        $this->authorize('update', $membership);
+
+        $setStatus->suspend($membership, $request->user());
+
+        return back()->with('status', 'Access suspended.');
+    }
+
+    public function reactivate(SchoolMembership $membership, SetMembershipStatus $setStatus): RedirectResponse
+    {
+        $this->authorize('update', $membership);
+
+        $setStatus->reactivate($membership);
+
+        return back()->with('status', 'Access restored.');
+    }
+
+    /**
+     * @return Collection<int, Role>
+     */
+    private function staffRoles(): Collection
+    {
+        return Role::availableTo($this->currentSchool->require())
+            ->whereIn('code', SystemRoles::staffRoleCodes())
+            ->orderBy('id')
+            ->get();
+    }
+}

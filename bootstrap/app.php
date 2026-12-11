@@ -1,0 +1,36 @@
+<?php
+
+use App\Domains\Identity\Http\Middleware\EnsureUserIsActive;
+use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'school' => ResolveCurrentSchool::class,
+            'active' => EnsureUserIsActive::class,
+        ]);
+
+        // The current school must be known before route model binding runs,
+        // so bound school-owned models are looked up inside that school only.
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureUserIsActive::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, ResolveCurrentSchool::class);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+    })->create();

@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Planning complete, development not started. See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phase 1 (Foundation) built: school isolation, sign-in, roles and permissions, school onboarding, staff invitations and settings. Next: Phase 2 (school operations). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -51,23 +51,21 @@ All permissions are enforced on the server through policies, not only hidden in 
 
 | Layer | Technology |
 |-------|------------|
-| Backend | PHP 8.3+, Laravel |
+| Backend | PHP 8.3+, Laravel 13, Laravel Fortify (authentication) |
 | Database | MySQL 8+ (InnoDB, `utf8mb4`) |
-| Frontend | Blade + Livewire + Tailwind CSS *(proposed)* |
-| Queue / cache | Redis *(proposed)* |
-| Testing | Pest *(proposed)* |
+| Frontend | Blade + Tailwind CSS 4 (Vite); Livewire available |
+| Testing | PHPUnit on MySQL; Laravel Pint for code style |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
 ---
 
 ## Getting Started
 
-> The application code does not exist yet; these steps apply once Phase 0 of the [Build Plan](docs/BUILD_PLAN.md) is done.
-
 ### Prerequisites
-- PHP 8.3+ and Composer
-- Node.js and npm
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`
+- Composer 2
+- Node.js 22+ and npm
 - MySQL 8+
-- Redis (optional for local development)
 
 ### Installation
 
@@ -80,20 +78,83 @@ npm install && npm run build
 
 cp .env.example .env
 php artisan key:generate
+```
 
-# set DB_* values in .env, then:
+Create the databases (one for the app, one for tests) and a user:
+
+```sql
+CREATE DATABASE nataye_lms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE nataye_lms_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'nataye'@'127.0.0.1' IDENTIFIED BY 'choose-a-password';
+GRANT ALL ON nataye_lms.* TO 'nataye'@'127.0.0.1';
+GRANT ALL ON nataye_lms_test.* TO 'nataye'@'127.0.0.1';
+```
+
+Put the password in `DB_PASSWORD` in `.env`, then:
+
+```bash
 php artisan migrate --seed
-
 php artisan serve
 ```
 
 Open `http://localhost:8000`.
 
-### Running Tests
+### Local demo accounts
+
+With `APP_ENV=local`, seeding also creates sample accounts (password: `password`). They are never created in other environments.
+
+| Email | Role |
+|-------|------|
+| `platform@nataye.test` | Platform Super Admin |
+| `admin@nataye.test` | School Admin, Nataye Demo School |
+| `teacher@nataye.test` | Teacher, Nataye Demo School |
+
+With `MAIL_MAILER=log`, invitation emails are written to `storage/logs/laravel.log`.
+
+### First platform admin (production)
 
 ```bash
-php artisan test
+php artisan migrate --force
+php artisan db:seed --class=AccessSeeder --force
+php artisan nataye:platform-admin you@example.com --name="Your Name"
 ```
+
+The command prints a link for choosing a password.
+
+### Running tests and code style
+
+```bash
+composer test     # PHPUnit against the nataye_lms_test MySQL database
+composer lint     # Pint, check only
+composer format   # Pint, fix
+```
+
+---
+
+## Project Structure
+
+```
+app/
+├── Domains/
+│   ├── Tenancy/     # School, Campus, SchoolMembership, CurrentSchool, BelongsToSchool, school middleware
+│   ├── Access/      # Roles, permissions, PermissionRegistry, SystemRoles, invitations, policies
+│   ├── Identity/    # User status, active-account middleware
+│   └── Audit/       # AuditLog, AuditLogger, Auditable trait
+├── Http/            # Controllers (Platform/, School/) and form requests
+└── Models/User.php
+database/
+├── migrations/      # Ordered by group, see Build Plan §5
+├── factories/
+└── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
+docs/                # Blueprint, Build Plan, Decision Log
+tests/
+├── Feature/         # Tenancy, Auth, Platform, School
+└── Unit/
+```
+
+### How school data is kept apart
+
+Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to the current school, `school_id` is filled in automatically, and writing another school's record is refused. With no current school set, school data cannot be read at all. Code that must work across schools (the platform admin area) opts out explicitly with `acrossSchools()`.
 
 ---
 
@@ -101,8 +162,8 @@ php artisan test
 
 | Phase | Focus |
 |-------|-------|
-| 0 | Project setup, CI |
-| 1 | Tenancy, authentication, roles, school onboarding |
+| 0 | Project setup, CI ✅ |
+| 1 | Tenancy, authentication, roles, school onboarding ✅ |
 | 2 | Students, guardians, staff, academic structure, enrollment, timetables |
 | 3 | Attendance, courses and lessons, announcements |
 | 4 | Assignments, exams, grading, report cards |
@@ -117,7 +178,8 @@ Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 1. Create a branch: `feature/<phase>-<module>`
 2. Follow the conventions in the Build Plan (tenant scoping, policies, actions, tests)
-3. Open a pull request; CI must pass
+3. New school-owned models must use `BelongsToSchool`; the tenancy tests check this
+4. Open a pull request; CI must pass
 
 ## License
 

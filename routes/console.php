@@ -1,0 +1,24 @@
+<?php
+
+use App\Domains\Access\Notifications\SchoolInvitation;
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+
+use function Laravel\Prompts\text;
+
+Artisan::command('nataye:platform-admin {email?} {--name=}', function (?string $email = null) {
+    $email = mb_strtolower($email ?? text('Email', required: true, validate: ['email' => 'email']));
+    $name = $this->option('name') ?? text('Full name', required: true);
+
+    $user = User::firstOrCreate(['email' => $email], ['name' => $name]);
+    $user->forceFill(['is_platform_admin' => true])->save();
+
+    if ($user->hasAcceptedInvitation()) {
+        $this->info("{$email} is now a Platform Super Admin.");
+
+        return;
+    }
+
+    $this->info("{$email} is a Platform Super Admin. Send them this link to choose a password (valid ".SchoolInvitation::LINK_VALID_DAYS.' days):');
+    $this->line(SchoolInvitation::acceptUrl($user));
+})->purpose('Create or promote a Platform Super Admin');
