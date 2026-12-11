@@ -19,9 +19,18 @@
             <nav class="flex flex-1 flex-wrap items-center gap-4 text-sm">
                 @isset($currentSchool)
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
+                    @can('students.view')
+                        <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">Students</a>
+                    @endcan
+                    @can('academics.view')
+                        <a href="{{ route('school.academics.years.index') }}" class="hover:text-indigo-700">Academics</a>
+                    @endcan
                     @can('staff.view')
                         <a href="{{ route('school.staff.index') }}" class="hover:text-indigo-700">Staff</a>
                     @endcan
+                    @if (Gate::any(['students.manage', 'staff.invite']))
+                        <a href="{{ route('school.imports.index') }}" class="hover:text-indigo-700">Imports</a>
+                    @endif
                     @can('school.settings.manage')
                         <a href="{{ route('school.settings.edit') }}" class="hover:text-indigo-700">Settings</a>
                     @endcan

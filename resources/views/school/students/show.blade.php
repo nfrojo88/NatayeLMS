@@ -1,0 +1,164 @@
+<x-layouts.app :title="$student->fullName()">
+    <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
+        <span class="font-mono">{{ $student->admission_number }}</span>
+        @include('school.students._status', ['status' => $student->status])
+        @if ($activeEnrollment)
+            <span>{{ $activeEnrollment->section->label() }} · {{ $activeEnrollment->academicYear->name }}</span>
+        @endif
+        @if ($student->user)
+            <x-badge color="indigo">Has login: {{ $student->user->email }}</x-badge>
+        @endif
+        @can('students.manage')
+            <a href="{{ route('school.students.edit', $student) }}" class="text-indigo-700 hover:underline">Edit details</a>
+        @endcan
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <x-panel title="Details">
+            <dl class="grid grid-cols-3 gap-2 text-sm">
+                <dt class="text-slate-500">Date of birth</dt><dd class="col-span-2">{{ $student->date_of_birth?->format('M j, Y') ?? '—' }}</dd>
+                <dt class="text-slate-500">Gender</dt><dd class="col-span-2">{{ $student->gender ?? '—' }}</dd>
+                <dt class="text-slate-500">Admitted</dt><dd class="col-span-2">{{ $student->admission_date?->format('M j, Y') ?? '—' }}</dd>
+            </dl>
+        </x-panel>
+
+        <x-panel title="Enrollment">
+            @if ($student->enrollments->isEmpty())
+                <p class="mb-4 text-sm text-slate-500">Not enrolled in any class yet.</p>
+            @else
+                <ul class="mb-4 divide-y divide-slate-100 text-sm">
+                    @foreach ($student->enrollments as $enrollment)
+                        <li class="flex justify-between py-1.5">
+                            <span>{{ $enrollment->academicYear->name }} · {{ $enrollment->section->label() }}</span>
+                            <span class="text-slate-500">{{ $enrollment->status->label() }}{{ $enrollment->exit_date ? ' '.$enrollment->exit_date->format('M j, Y') : '' }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @can('students.manage')
+                @if (! $activeEnrollment && $student->status->canEnroll())
+                    @if ($sections->isEmpty())
+                        <p class="text-sm text-slate-500">Set a current academic year with sections to enroll this student.</p>
+                    @else
+                        <form method="POST" action="{{ route('school.students.enroll', $student) }}" class="flex items-end gap-2">
+                            @csrf
+                            <x-select label="Enroll in" name="section_id" required>
+                                @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->label() }} ({{ $section->academicYear->name }})</option>
+                                @endforeach
+                            </x-select>
+                            <x-button>Enroll</x-button>
+                        </form>
+                    @endif
+                @elseif ($activeEnrollment && $sameGradeSections->isNotEmpty())
+                    <form method="POST" action="{{ route('school.students.move', $student) }}" class="flex items-end gap-2">
+                        @csrf
+                        <x-select label="Move to section" name="section_id" required>
+                            @foreach ($sameGradeSections as $section)
+                                <option value="{{ $section->id }}">{{ $section->label() }}</option>
+                            @endforeach
+                        </x-select>
+                        <x-button>Move</x-button>
+                    </form>
+                @endif
+            @endcan
+        </x-panel>
+
+        <x-panel title="Guardians">
+            @if ($student->guardianLinks->isEmpty())
+                <p class="mb-4 text-sm text-slate-500">No guardians linked.</p>
+            @else
+                <ul class="mb-4 divide-y divide-slate-100 text-sm">
+                    @foreach ($student->guardianLinks as $link)
+                        <li class="py-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span>
+                                    <span class="font-medium">{{ $link->guardian->full_name }}</span>
+                                    <span class="text-slate-500">· {{ $link->relationship }}</span>
+                                    @if ($link->is_primary) <x-badge color="indigo">Primary</x-badge> @endif
+                                    @if ($link->isVerified())
+                                        <x-badge color="green">Verified</x-badge>
+                                    @else
+                                        <x-badge color="amber">Not verified</x-badge>
+                                    @endif
+                                </span>
+                                @can('guardians.manage')
+                                    <span class="flex gap-3">
+                                        @unless ($link->isVerified())
+                                            <form method="POST" action="{{ route('school.students.guardians.verify', [$student, $link]) }}">
+                                                @csrf
+                                                <button class="text-xs text-indigo-700 hover:underline">Verify</button>
+                                            </form>
+                                        @endunless
+                                        <form method="POST" action="{{ route('school.students.guardians.destroy', [$student, $link]) }}">
+                                            @csrf @method('DELETE')
+                                            <button class="text-xs text-red-700 hover:underline">Unlink</button>
+                                        </form>
+                                    </span>
+                                @endcan
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                {{ collect([$link->guardian->phone, $link->guardian->email])->filter()->join(' · ') }}
+                                @if ($link->isVerified()) · verified {{ $link->verified_at->format('M j, Y') }}{{ $link->verifiedBy ? ' by '.$link->verifiedBy->name : '' }} @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @can('guardians.manage')
+                <details class="text-sm">
+                    <summary class="cursor-pointer text-indigo-700">Link a guardian</summary>
+                    <form method="POST" action="{{ route('school.students.guardians.store', $student) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
+                        @csrf
+                        <x-field label="Full name" name="full_name" required />
+                        <x-field label="Relationship" name="relationship" required />
+                        <x-field label="Phone" name="phone" />
+                        <x-field label="Email" name="email" type="email" />
+                        <input type="hidden" name="is_primary" value="0">
+                        <label class="flex items-center gap-2"><input type="checkbox" name="is_primary" value="1" class="rounded border-slate-300"> Primary guardian</label>
+                        <input type="hidden" name="can_pick_up" value="0">
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_pick_up" value="1" checked class="rounded border-slate-300"> Can pick up</label>
+                        <input type="hidden" name="can_view_academic" value="0">
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_view_academic" value="1" checked class="rounded border-slate-300"> Can see academic records</label>
+                        <input type="hidden" name="can_receive_notifications" value="0">
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_receive_notifications" value="1" checked class="rounded border-slate-300"> Receives notifications</label>
+                        <div class="sm:col-span-2"><x-button>Link guardian</x-button></div>
+                    </form>
+                </details>
+            @endcan
+        </x-panel>
+
+        <x-panel title="Status history">
+            <ul class="mb-4 divide-y divide-slate-100 text-sm">
+                @foreach ($student->statusChanges as $change)
+                    <li class="py-1.5">
+                        <span class="font-medium">{{ $change->to_status->label() }}</span>
+                        <span class="text-slate-500">· {{ $change->changed_at->format('M j, Y') }}{{ $change->changedBy ? ' · '.$change->changedBy->name : '' }}</span>
+                        @if ($change->reason) <div class="text-xs text-slate-500">{{ $change->reason }}</div> @endif
+                    </li>
+                @endforeach
+            </ul>
+
+            @can('students.manage')
+                @unless ($student->status->hasLeft())
+                    <details class="text-sm">
+                        <summary class="cursor-pointer text-red-700">Record transfer, withdrawal or graduation</summary>
+                        <form method="POST" action="{{ route('school.students.leave', $student) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
+                            @csrf
+                            <x-select label="New status" name="status" required>
+                                <option value="transferred">Transferred to another school</option>
+                                <option value="withdrawn">Withdrawn</option>
+                                <option value="graduated">Graduated</option>
+                            </x-select>
+                            <x-field label="Date" name="date" type="date" :value="now()->toDateString()" />
+                            <x-field label="Reason" name="reason" required class="sm:col-span-2" />
+                            <div class="sm:col-span-2"><x-button variant="danger">Save</x-button></div>
+                        </form>
+                    </details>
+                @endunless
+            @endcan
+        </x-panel>
+    </div>
+</x-layouts.app>

@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phase 1 (Foundation) built: school isolation, sign-in, roles and permissions, school onboarding, staff invitations and settings. Next: Phase 2 (school operations). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–2 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic years and terms, grades and sections, subjects and teacher assignments, students and guardians, enrollment and promotion, timetables, and CSV imports. Next: Phase 3 (classroom operations). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -95,6 +95,7 @@ Put the password in `DB_PASSWORD` in `.env`, then:
 ```bash
 php artisan migrate --seed
 php artisan serve
+php artisan queue:work   # in a second terminal; processes CSV imports and emails
 ```
 
 Open `http://localhost:8000`.
@@ -107,7 +108,10 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 |-------|------|
 | `platform@nataye.test` | Platform Super Admin |
 | `admin@nataye.test` | School Admin, Nataye Demo School |
+| `registrar@nataye.test` | Registrar, Nataye Demo School |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
+
+The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, and four enrolled students with guardians.
 
 With `MAIL_MAILER=log`, invitation emails are written to `storage/logs/laravel.log`.
 
@@ -139,6 +143,10 @@ app/
 │   ├── Tenancy/     # School, Campus, SchoolMembership, CurrentSchool, BelongsToSchool, school middleware
 │   ├── Access/      # Roles, permissions, PermissionRegistry, SystemRoles, invitations, policies
 │   ├── Identity/    # User status, active-account middleware
+│   ├── People/      # Students, guardians, staff profiles, admission and status history
+│   ├── Academics/   # Years, terms, levels, grades, sections, subjects, offerings, enrollment, promotion
+│   ├── Timetable/   # Section timetables with teacher/room/section clash checks
+│   ├── Imports/     # Queued CSV imports for students and staff
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
 ├── Http/            # Controllers (Platform/, School/) and form requests
 └── Models/User.php
@@ -148,7 +156,7 @@ database/
 └── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
 docs/                # Blueprint, Build Plan, Decision Log
 tests/
-├── Feature/         # Tenancy, Auth, Platform, School
+├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports
 └── Unit/
 ```
 
@@ -164,7 +172,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 |-------|-------|
 | 0 | Project setup, CI ✅ |
 | 1 | Tenancy, authentication, roles, school onboarding ✅ |
-| 2 | Students, guardians, staff, academic structure, enrollment, timetables |
+| 2 | Students, guardians, staff, academic structure, enrollment, timetables ✅ |
 | 3 | Attendance, courses and lessons, announcements |
 | 4 | Assignments, exams, grading, report cards |
 | 5 | Parent portal, notifications, reports, pilot readiness |

@@ -22,6 +22,13 @@ Record each approved product or technical decision here. Use one row per decisio
 | 16 | 2026-12-11 | Sign-in by **email** for now; phone sign-in later | Proposed (in use) | — | Schema already has a unique `phone`; SMS is out of v1 | Identity |
 | 17 | 2026-12-11 | **System fonts** only; no third-party font downloads | Proposed (in use) | — | Faster on slow networks, no external requests | UI |
 | 18 | 2026-12-11 | Schools in `pending` status can sign in to finish setup; `suspended`/`archived` cannot | Proposed (in use) | — | Lets the School Admin set up before activation | Tenancy |
+| 19 | 2026-12-11 | "Only one" rules (current year, active enrollment per year, offering per term) are enforced with MySQL **generated columns + unique indexes** | Proposed (in use) | — | The database guarantees the rule even under concurrent requests | Academics |
+| 20 | 2026-12-11 | The **Primary (1–8) + Secondary (9–12)** grade template is applied when a school is onboarded | Proposed (in use) | — | Gives schools a working structure on day one; grade range still to be confirmed per curriculum | Academics, Tenancy |
+| 21 | 2026-12-11 | A guardian is **reused by email or phone** within a school, so siblings share one guardian record | Proposed (in use) | — | Avoids duplicate parents and gives one portal login per parent | People |
+| 22 | 2026-12-11 | Verifying a guardian link with an email **invites the parent** with the `parent` role | Proposed (in use) | — | Portal access only after a staff member verifies the relationship | People, Access |
+| 23 | 2026-12-11 | Promotion is **manual** (staff pick students and the target section); no automatic year-end promotion | Proposed (in use) | — | Pass/fail rules depend on Phase 4 results and school policy | Academics |
+| 24 | 2026-12-11 | CSV imports are queued and capped at **2,000 rows** per file, with each row in its own transaction | Proposed (in use) | — | Keeps a bad row from blocking the rest; bounded run time | Imports |
+| 25 | 2026-12-11 | Added `student_status_changes` table and `class_timetables.class_offering_id` (beyond the Blueprint schema) | Proposed (in use) | — | Status history needs its own rows; timetable periods must point to the subject-teacher offering | People, Timetable |
 
 ## Template
 

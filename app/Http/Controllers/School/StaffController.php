@@ -7,13 +7,16 @@ use App\Domains\Access\Actions\SetMembershipStatus;
 use App\Domains\Access\Actions\UpdateMemberRoles;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
+use App\Domains\People\Models\StaffProfile;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
+use App\Domains\Tenancy\Rules\InSchool;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StaffController extends Controller
@@ -63,6 +66,7 @@ class StaffController extends Controller
         return view('school.staff.edit', [
             'membership' => $membership->load(['user', 'roles']),
             'roles' => $this->staffRoles(),
+            'profile' => StaffProfile::firstWhere('user_id', $membership->user_id),
         ]);
     }
 
@@ -78,6 +82,22 @@ class StaffController extends Controller
         $updateRoles->handle($membership, $validated['roles']);
 
         return redirect()->route('school.staff.index')->with('status', 'Roles updated.');
+    }
+
+    public function updateProfile(Request $request, SchoolMembership $membership): RedirectResponse
+    {
+        $this->authorize('update', $membership);
+
+        $data = $request->validate([
+            'employee_number' => ['nullable', 'string', 'max:50', InSchool::unique('staff_profiles', 'employee_number')->ignore($membership->user_id, 'user_id')],
+            'job_title' => ['nullable', 'string', 'max:100'],
+            'employment_status' => ['required', Rule::in(StaffProfile::EMPLOYMENT_STATUSES)],
+            'hire_date' => ['nullable', 'date'],
+        ]);
+
+        StaffProfile::updateOrCreate(['user_id' => $membership->user_id], $data);
+
+        return back()->with('status', 'Staff profile saved.');
     }
 
     public function suspend(Request $request, SchoolMembership $membership, SetMembershipStatus $setStatus): RedirectResponse

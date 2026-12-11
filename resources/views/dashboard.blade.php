@@ -29,15 +29,27 @@
                         · <a href="{{ route('school.staff.create') }}" class="text-indigo-700 hover:underline">Invite</a>
                     </span>
                 </li>
-                <li class="flex items-center justify-between px-4 py-3 text-sm text-slate-400">
-                    <span>Academic years, grades, sections and subjects</span>
-                    <span>Coming in Phase 2</span>
-                </li>
+                @foreach ([
+                    ['Set a current academic year', $setup['current_year']?->name, route('school.academics.years.index')],
+                    ['Grades', $setup['grades'] ? $setup['grades'].' grades' : null, route('school.academics.structure')],
+                    ['Subjects', $setup['subjects'] ? $setup['subjects'].' subjects' : null, route('school.academics.subjects.index')],
+                    ['Sections', $setup['sections'] ? $setup['sections'].' sections' : null, route('school.academics.years.index')],
+                    ['Admit or import students', $setup['students'] ? $setup['students'].' active students' : null, route('school.students.index')],
+                ] as [$label, $done, $link])
+                    <li class="flex items-center justify-between px-4 py-3 text-sm">
+                        <span>{{ $label }}</span>
+                        @if ($done)
+                            <span class="text-green-700">{{ $done }}</span>
+                        @else
+                            <a href="{{ $link }}" class="text-indigo-700 hover:underline">Set up</a>
+                        @endif
+                    </li>
+                @endforeach
             </ul>
         </section>
     @endif
 
     <x-empty-state title="Nothing here yet">
-        Classes, lessons, attendance and results will appear here as they are added.
+        Lessons, attendance and results will appear here as they are added in later phases.
     </x-empty-state>
 </x-layouts.app>

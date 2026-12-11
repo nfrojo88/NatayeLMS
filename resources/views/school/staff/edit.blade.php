@@ -7,6 +7,22 @@
             <x-button>Save roles</x-button>
         </form>
 
+        <form method="POST" action="{{ route('school.staff.profile', $membership) }}" class="rounded-xl border border-slate-200 bg-white p-6">
+            @csrf @method('PUT')
+            <h2 class="mb-4 font-semibold">Staff profile</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-field label="Employee number" name="employee_number" :value="$profile?->employee_number" />
+                <x-field label="Job title" name="job_title" :value="$profile?->job_title" />
+                <x-select label="Employment status" name="employment_status" required>
+                    @foreach (\App\Domains\People\Models\StaffProfile::EMPLOYMENT_STATUSES as $status)
+                        <option value="{{ $status }}" @selected(old('employment_status', $profile?->employment_status ?? 'active') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
+                    @endforeach
+                </x-select>
+                <x-field label="Hire date" name="hire_date" type="date" :value="$profile?->hire_date?->toDateString()" />
+            </div>
+            <div class="mt-4"><x-button>Save profile</x-button></div>
+        </form>
+
         <div class="rounded-xl border border-slate-200 bg-white p-6">
             <h2 class="mb-2 font-semibold">Access</h2>
             @if ($membership->membership_status === \App\Domains\Tenancy\Enums\MembershipStatus::Suspended)

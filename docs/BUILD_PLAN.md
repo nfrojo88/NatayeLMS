@@ -196,16 +196,16 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 ### Phase 2 — School Operations
 **Migrations:** groups 04–06
 
-- [ ] Academic structure CRUD: academic years (with one `is_current`), terms, education levels, grades, sections, subjects
-- [ ] Structure templates (Section 4) applied when a school is created
-- [ ] Students: profile, admission number (unique per school), photo, status history
-- [ ] Guardians: create/link, relationship, permission flags, **verification step** before portal access
-- [ ] Staff profiles: employee number, job title, employment status
-- [ ] **Admission & enrollment workflow** (Blueprint §5.4): duplicate checks, one active enrollment per year, guardian linking, student account invitation
-- [ ] Class offerings: subject × section × year (× term), with teacher assignment
-- [ ] Timetable builder per section, with clash detection for teacher and room
-- [ ] CSV import for students, guardians, and staff (`imports` table, queued, with a row-level error report)
-- [ ] Manual promotion / transfer / withdrawal actions with status history
+- [x] Academic structure CRUD: academic years (with one `is_current`), terms, education levels, grades, sections, subjects
+- [x] Structure templates (Section 4) applied when a school is created
+- [x] Students: profile, admission number (unique per school), status history *(photo upload waits for the Media module)*
+- [x] Guardians: create/link, relationship, permission flags, **verification step** before portal access
+- [x] Staff profiles: employee number, job title, employment status
+- [x] **Admission & enrollment workflow** (Blueprint §5.4): duplicate checks, one active enrollment per year, guardian linking, student account invitation
+- [x] Class offerings: subject × section × year (× term), with teacher assignment
+- [x] Timetable builder per section, with clash detection for teacher and room
+- [x] CSV import for students (with a primary guardian per row) and staff (`imports` table, queued, with a row-level error report)
+- [x] Manual promotion / transfer / withdrawal actions with status history
 
 **Exit:** a school can set up a year, import students, enroll them into sections, and assign teachers to offerings.
 
@@ -313,7 +313,7 @@ From Blueprint §13. A module is done when:
 |-------|------|--------|
 | 0 | Project Setup | Done (Docker setup and error tracking still open) |
 | 1 | Foundation | Done — 62 tests passing |
-| 2 | School Operations | Not started |
+| 2 | School Operations | Done — 99 tests passing (student photos and campus UI deferred) |
 | 3 | Classroom Operations | Not started |
 | 4 | Assessment | Not started |
 | 5 | Parent Portal & Reporting | Not started |

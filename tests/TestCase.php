@@ -36,10 +36,10 @@ abstract class TestCase extends BaseTestCase
     {
         $user ??= User::factory()->create();
 
-        $membership = SchoolMembership::factory()->create([
+        $membership = app(CurrentSchool::class)->run($school, fn () => SchoolMembership::factory()->create([
             'school_id' => $school->id,
             'user_id' => $user->id,
-        ]);
+        ]));
 
         $membership->roles()->sync(
             Role::whereNull('school_id')->whereIn('code', (array) $roleCodes)->pluck('id'),

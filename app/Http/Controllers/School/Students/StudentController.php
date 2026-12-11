@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers\School\Students;
+
+use App\Domains\Academics\Enums\EnrollmentStatus;
+use App\Domains\Academics\Models\AcademicYear;
+use App\Domains\Academics\Models\Section;
+use App\Domains\People\Actions\AdmitStudent;
+use App\Domains\People\Enums\StudentStatus;
+use App\Domains\People\Models\Student;
+use App\Domains\Tenancy\Rules\InSchool;
+use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class StudentController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(StudentStatus::class)],
+            'section_id' => ['nullable', 'integer'],
+        ]);
+
+        $students = Student::query()
+            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(fn (Builder $q) => $q
+                ->where('admission_number', 'like', "%{$term}%")
+                ->orWhere('first_name', 'like', "%{$term}%")
+                ->orWhere('last_name', 'like', "%{$term}%")))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['section_id'] ?? null, fn (Builder $q, int $sectionId) => $q
+                ->whereHas('activeEnrollment', fn (Builder $q) => $q->where('section_id', $sectionId)))
+            ->with('activeEnrollment.section.grade')
+            ->orderBy('last_name')->orderBy('first_name')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('school.students.index', [
+            'students' => $students,
+            'filters' => $filters,
+            'sections' => $this->currentYearSections(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('school.students.create', ['sections' => $this->currentYearSections()]);
+    }
+
+    public function store(Request $request, AdmitStudent $admitStudent): RedirectResponse
+    {
+        $data = $request->validate([
+            'admission_number' => ['required', 'string', 'max:50'],
+            'first_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'string', 'max:20'],
+            'admission_date' => ['nullable', 'date'],
+            'section_id' => ['nullable', 'integer', InSchool::exists('sections')],
+            'student_email' => ['nullable', 'email', 'max:255'],
+            'guardian_name' => ['nullable', 'required_with:guardian_phone,guardian_email', 'string', 'max:255'],
+            'guardian_relationship' => ['nullable', 'required_with:guardian_name', 'string', 'max:50'],
+            'guardian_phone' => ['nullable', 'string', 'max:32'],
+            'guardian_email' => ['nullable', 'email', 'max:255'],
+        ]);
+
+        $guardian = empty($data['guardian_name']) ? null : [
+            'full_name' => $data['guardian_name'],
+            'relationship' => $data['guardian_relationship'],
+            'phone' => $data['guardian_phone'] ?? null,
+            'email' => $data['guardian_email'] ?? null,
+            'is_primary' => true,
+        ];
+
+        $student = $admitStudent->handle(
+            $data,
+            isset($data['section_id']) ? Section::findOrFail($data['section_id']) : null,
+            $guardian,
+            $data['student_email'] ?? null,
+        );
+
+        return redirect()->route('school.students.show', $student)->with('status', "{$student->fullName()} was admitted.");
+    }
+
+    public function show(Student $student): View
+    {
+        $student->load([
+            'enrollments' => fn ($q) => $q->with(['academicYear', 'section.grade'])->orderByDesc('enrollment_date')->orderByDesc('id'),
+            'guardianLinks.guardian',
+            'guardianLinks.verifiedBy',
+            'statusChanges.changedBy',
+            'user',
+        ]);
+
+        $active = $student->enrollments->firstWhere('status', EnrollmentStatus::Active);
+
+        return view('school.students.show', [
+            'student' => $student,
+            'activeEnrollment' => $active,
+            'sections' => $this->currentYearSections(),
+            'sameGradeSections' => $active === null ? collect() : Section::where('academic_year_id', $active->academic_year_id)
+                ->where('grade_id', $active->grade_id)->whereKeyNot($active->section_id)->with('grade')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function edit(Student $student): View
+    {
+        return view('school.students.edit', ['student' => $student]);
+    }
+
+    public function update(Request $request, Student $student): RedirectResponse
+    {
+        $data = $request->validate([
+            'admission_number' => ['required', 'string', 'max:50', InSchool::unique('students', 'admission_number')->ignore($student->id)],
+            'first_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'string', 'max:20'],
+            'admission_date' => ['nullable', 'date'],
+        ]);
+
+        $student->update($data);
+
+        return redirect()->route('school.students.show', $student)->with('status', 'Student details saved.');
+    }
+
+    /**
+     * Sections of the current academic year, for placement drop-downs.
+     *
+     * @return Collection<int, Section>
+     */
+    private function currentYearSections(): Collection
+    {
+        $year = AcademicYear::where('is_current', true)->first();
+
+        if ($year === null) {
+            return collect();
+        }
+
+        return Section::where('academic_year_id', $year->id)
+            ->with(['grade', 'academicYear'])
+            ->get()
+            ->sortBy([fn ($a, $b) => $a->grade->sequence <=> $b->grade->sequence, ['name', 'asc']])
+            ->values();
+    }
+}
