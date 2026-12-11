@@ -56,6 +56,7 @@ class ResolveCurrentSchool
         View::share('currentSchool', $membership->school);
         View::share('currentMembership', $membership);
         View::share('switchableSchools', $memberships->count() > 1);
+        View::share('unreadNotifications', $user->unreadNotifications()->where('school_id', $membership->school_id)->count());
 
         return $next($request);
     }

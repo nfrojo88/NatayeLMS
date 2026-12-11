@@ -2,8 +2,14 @@
 
 namespace App\Providers;
 
+use App\Domains\Academics\Models\ClassOffering;
+use App\Domains\Academics\Models\Enrollment;
+use App\Domains\Academics\Policies\ClassOfferingPolicy;
 use App\Domains\Access\PermissionRegistry;
 use App\Domains\Access\Policies\SchoolMembershipPolicy;
+use App\Domains\Learning\Actions\SyncCourseEnrollments;
+use App\Domains\Learning\Models\Course;
+use App\Domains\Learning\Policies\CoursePolicy;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
@@ -27,6 +33,17 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerGates();
 
+        // Course rosters follow section enrollments, whichever screen,
+        // import or action changed them.
+        Enrollment::saved(function (Enrollment $enrollment): void {
+            if ($enrollment->wasRecentlyCreated || $enrollment->wasChanged(['status', 'section_id'])) {
+                app(SyncCourseEnrollments::class)->forSections([
+                    $enrollment->section_id,
+                    $enrollment->getPrevious()['section_id'] ?? null,
+                ]);
+            }
+        });
+
         // A new sign-in always starts without a chosen school.
         Event::listen(Login::class, fn () => session()->forget(ResolveCurrentSchool::SESSION_KEY));
     }
@@ -48,5 +65,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::policy(SchoolMembership::class, SchoolMembershipPolicy::class);
+        Gate::policy(ClassOffering::class, ClassOfferingPolicy::class);
+        Gate::policy(Course::class, CoursePolicy::class);
     }
 }

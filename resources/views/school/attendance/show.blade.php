@@ -1,0 +1,64 @@
+<x-layouts.app :title="'Attendance · '.$session->offering->label()">
+    <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
+        <a href="{{ route('school.classes.show', $session->offering) }}" class="text-indigo-700 hover:underline">← {{ $session->offering->label() }}</a>
+        <span>{{ $session->attendance_date->format('l, F j, Y') }}</span>
+        <x-badge :color="$session->status->color()">{{ $session->status->label() }}</x-badge>
+        <span>Recorded by {{ $session->recordedBy?->user->name ?? '—' }}{{ $session->submitted_at ? ', submitted '.$session->submitted_at->format('M j, H:i') : '' }}</span>
+        @if ($session->approved_at)
+            <span>Approved by {{ $session->approvedBy?->user->name ?? '—' }}, {{ $session->approved_at->format('M j, H:i') }}</span>
+        @endif
+        @can('attendance.approve')
+            @if ($session->status === \App\Domains\Attendance\Enums\AttendanceSessionStatus::Submitted)
+                <form method="POST" action="{{ route('school.attendance.approve', $session) }}">
+                    @csrf
+                    <x-button>Approve</x-button>
+                </form>
+            @endif
+        @endcan
+    </div>
+
+    @if ($session->isDraft())
+        <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">This register is still a draft and has not been submitted.</p>
+    @endif
+
+    <x-table :headers="['Student', 'Status', 'Minutes late', 'Remarks', 'History']">
+        @foreach ($records as $record)
+            <tr class="align-top">
+                <td class="px-4 py-2">
+                    <span class="font-medium">{{ $record->student->fullName() }}</span>
+                    <span class="block font-mono text-xs text-slate-500">{{ $record->student->admission_number }}</span>
+                </td>
+                <td class="px-4 py-2"><x-badge :color="$record->status->color()">{{ $record->status->label() }}</x-badge></td>
+                <td class="px-4 py-2">{{ $record->minutes_late ?? '—' }}</td>
+                <td class="px-4 py-2 text-slate-600">{{ $record->remarks ?? '—' }}</td>
+                <td class="px-4 py-2 text-xs text-slate-600">
+                    @foreach ($record->changeLogs as $log)
+                        <p>{{ $log->old_status->label() }} → {{ $log->new_status->label() }} · {{ $log->reason }}
+                            <span class="text-slate-400">({{ $log->changedBy?->name ?? '—' }}, {{ $log->changed_at->format('M j, H:i') }})</span></p>
+                    @endforeach
+                    @can('attendance.approve')
+                        @unless ($session->isDraft())
+                            <details class="mt-1">
+                                <summary class="cursor-pointer text-indigo-700">Correct</summary>
+                                <form method="POST" action="{{ route('school.attendance.correct', $record) }}" class="mt-2 space-y-2">
+                                    @csrf @method('PUT')
+                                    <select name="status" class="rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                        @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
+                                            <option value="{{ $status->value }}" @selected($record->status === $status)>{{ $status->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input type="number" name="minutes_late" min="0" max="600" value="{{ $record->minutes_late }}" placeholder="Minutes late" class="w-28 rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <input type="text" name="remarks" maxlength="255" value="{{ $record->remarks }}" placeholder="Remarks" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <input type="text" name="reason" maxlength="255" required placeholder="Reason for the change (required)" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <button class="rounded-md bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700">Save correction</button>
+                                </form>
+                            </details>
+                        @endunless
+                    @endcan
+                </td>
+            </tr>
+        @endforeach
+    </x-table>
+    @error('reason') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+    @error('status') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+</x-layouts.app>

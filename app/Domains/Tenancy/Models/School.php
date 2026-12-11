@@ -4,6 +4,7 @@ namespace App\Domains\Tenancy\Models;
 
 use App\Domains\Audit\Concerns\Auditable;
 use App\Domains\Tenancy\Enums\SchoolStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,6 +41,14 @@ class School extends Model
             'status' => SchoolStatus::class,
             'settings_json' => 'array',
         ];
+    }
+
+    /**
+     * Today's date in the school's time zone.
+     */
+    public function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->timezone ?: config('app.timezone'))->startOfDay();
     }
 
     public function setting(string $key, mixed $default = null): mixed

@@ -49,7 +49,65 @@
         </section>
     @endif
 
-    <x-empty-state title="Nothing here yet">
-        Lessons, attendance and results will appear here as they are added in later phases.
-    </x-empty-state>
+    <div class="grid gap-6 lg:grid-cols-2">
+        @if ($teaching)
+            <x-panel :title="'Today · '.$teaching['today']->format('l, M j')">
+                @if ($teaching['periods']->isEmpty())
+                    <p class="text-sm text-slate-500">No periods on your timetable today.</p>
+                @else
+                    <ul class="divide-y divide-slate-100 text-sm">
+                        @foreach ($teaching['periods'] as $period)
+                            @php($session = $teaching['sessions']->get($period->class_offering_id))
+                            <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                <span class="font-mono text-xs">{{ substr($period->starts_at, 0, 5) }}–{{ substr($period->ends_at, 0, 5) }}</span>
+                                <a href="{{ route('school.classes.show', $period->offering) }}" class="flex-1 text-indigo-700 hover:underline">{{ $period->offering->label() }}</a>
+                                @if ($session && ! $session->isDraft())
+                                    <x-badge :color="$session->status->color()">Attendance {{ strtolower($session->status->label()) }}</x-badge>
+                                @else
+                                    <a href="{{ route('school.classes.attendance', $period->offering) }}" class="text-indigo-700 hover:underline">Take attendance</a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <a href="{{ route('school.classes.index') }}" class="mt-4 inline-block text-sm text-indigo-700 hover:underline">All my classes</a>
+            </x-panel>
+        @endif
+
+        @if ($learning !== null)
+            <x-panel title="My courses">
+                @forelse ($learning as $item)
+                    <div class="mb-4">
+                        <a href="{{ route('learn.courses.show', $item['course']) }}" class="text-sm font-medium text-indigo-700 hover:underline">{{ $item['course']->title }}</a>
+                        @include('learn._progress', ['percent' => $item['percent']])
+                        <p class="mt-1 text-xs text-slate-500">{{ $item['completed'] }} of {{ $item['total'] }} lessons
+                            @if ($item['next']) · <a href="{{ route('learn.lessons.show', $item['next']) }}" class="text-indigo-700 hover:underline">continue</a> @endif
+                        </p>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">No courses have been published for your classes yet.</p>
+                @endforelse
+            </x-panel>
+        @endif
+
+        @if ($awaitingApproval)
+            <x-panel title="Attendance">
+                <a href="{{ route('school.attendance.index', ['status' => 'submitted']) }}" class="text-sm text-indigo-700 hover:underline">
+                    {{ $awaitingApproval }} {{ Str::plural('register', $awaitingApproval) }} awaiting approval
+                </a>
+            </x-panel>
+        @endif
+
+        <x-panel title="Announcements">
+            @forelse ($announcements as $announcement)
+                <div class="mb-3">
+                    <a href="{{ route('school.announcements.show', $announcement) }}" class="text-sm font-medium text-indigo-700 hover:underline">{{ $announcement->title }}</a>
+                    <p class="text-xs text-slate-500">{{ $announcement->published_at->diffForHumans() }}</p>
+                </div>
+            @empty
+                <p class="text-sm text-slate-500">No current announcements.</p>
+            @endforelse
+            <a href="{{ route('school.announcements.index') }}" class="mt-2 inline-block text-sm text-indigo-700 hover:underline">All announcements</a>
+        </x-panel>
+    </div>
 </x-layouts.app>

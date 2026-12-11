@@ -2,13 +2,21 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Learn\LearnController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
 use App\Http\Controllers\School\Academics\OfferingController;
 use App\Http\Controllers\School\Academics\SectionController;
 use App\Http\Controllers\School\Academics\StructureController;
 use App\Http\Controllers\School\Academics\SubjectController;
+use App\Http\Controllers\School\AnnouncementController;
+use App\Http\Controllers\School\Classroom\AttendanceController;
+use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\ImportController;
+use App\Http\Controllers\School\Learning\CourseController;
+use App\Http\Controllers\School\Learning\LessonController;
+use App\Http\Controllers\School\Learning\ResourceController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\EnrollmentController;
@@ -129,6 +137,73 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/', [ImportController::class, 'store'])->name('store');
             Route::get('/templates/{type}', [ImportController::class, 'template'])->name('template');
             Route::get('/{import}', [ImportController::class, 'show'])->name('show');
+        });
+
+        // Classes, attendance and course content (Phase 3). Access to a
+        // single class or course is checked by its policy.
+        Route::prefix('classes')->name('school.classes.')->group(function () {
+            Route::get('/', [ClassController::class, 'index'])->name('index');
+            Route::get('/{offering}', [ClassController::class, 'show'])->name('show');
+            Route::get('/{offering}/attendance', [AttendanceController::class, 'take'])->name('attendance');
+            Route::post('/{offering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+            Route::post('/{offering}/course', [CourseController::class, 'storeForOffering'])->name('course.store');
+        });
+
+        Route::prefix('attendance')->name('school.attendance.')->group(function () {
+            Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::get('/{session}', [AttendanceController::class, 'show'])->name('show');
+            Route::middleware('can:attendance.approve')->group(function () {
+                Route::post('/{session}/approve', [AttendanceController::class, 'approve'])->name('approve');
+                Route::put('/records/{record}', [AttendanceController::class, 'correct'])->name('correct');
+            });
+        });
+
+        Route::prefix('courses')->name('school.courses.')->group(function () {
+            Route::get('/', [CourseController::class, 'index'])->name('index');
+            Route::get('/{course}', [CourseController::class, 'show'])->name('show');
+            Route::put('/{course}', [CourseController::class, 'update'])->name('update');
+            Route::post('/{course}/modules', [CourseController::class, 'storeModule'])->name('modules.store');
+        });
+
+        Route::name('school.')->group(function () {
+            Route::put('/modules/{module}', [CourseController::class, 'updateModule'])->name('modules.update');
+            Route::delete('/modules/{module}', [CourseController::class, 'destroyModule'])->name('modules.destroy');
+            Route::get('/modules/{module}/lessons/create', [LessonController::class, 'create'])->name('lessons.create');
+            Route::post('/modules/{module}/lessons', [LessonController::class, 'store'])->name('lessons.store');
+            Route::get('/lessons/{lesson}/edit', [LessonController::class, 'edit'])->name('lessons.edit');
+            Route::put('/lessons/{lesson}', [LessonController::class, 'update'])->name('lessons.update');
+            Route::post('/lessons/{lesson}/publish', [LessonController::class, 'publish'])->name('lessons.publish');
+            Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
+            Route::post('/lessons/{lesson}/resources', [LessonController::class, 'storeResource'])->name('lessons.resources.store');
+            Route::delete('/lessons/{lesson}/resources/{resource}', [LessonController::class, 'destroyResource'])->name('lessons.resources.destroy');
+            Route::get('/resources/{resource}/download', [ResourceController::class, 'download'])
+                ->middleware('signed')->name('resources.download');
+        });
+
+        // The student's own learning area.
+        Route::prefix('learn')->name('learn.')->group(function () {
+            Route::get('/', [LearnController::class, 'index'])->name('index');
+            Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
+            Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
+            Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
+        });
+
+        // Announcements (everyone reads; writing is checked in the controller).
+        Route::prefix('announcements')->name('school.announcements.')->group(function () {
+            Route::get('/', [AnnouncementController::class, 'index'])->name('index');
+            Route::get('/manage', [AnnouncementController::class, 'manage'])->name('manage');
+            Route::get('/create', [AnnouncementController::class, 'create'])->name('create');
+            Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+            Route::get('/{announcement}', [AnnouncementController::class, 'show'])->name('show');
+            Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('edit');
+            Route::put('/{announcement}', [AnnouncementController::class, 'update'])->name('update');
+            Route::post('/{announcement}/archive', [AnnouncementController::class, 'archive'])->name('archive');
+        });
+
+        Route::prefix('notifications')->name('notifications.')->group(function () {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
+            Route::post('/{notification}', [NotificationController::class, 'open'])->name('open');
         });
     });
 });

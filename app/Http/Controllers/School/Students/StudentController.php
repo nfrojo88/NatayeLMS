@@ -5,6 +5,8 @@ namespace App\Http\Controllers\School\Students;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\Section;
+use App\Domains\Attendance\Enums\AttendanceSessionStatus;
+use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
@@ -103,6 +105,12 @@ class StudentController extends Controller
         return view('school.students.show', [
             'student' => $student,
             'activeEnrollment' => $active,
+            'attendance' => $active === null ? collect() : AttendanceRecord::where('student_id', $student->id)
+                ->whereHas('session', fn ($q) => $q->where('academic_year_id', $active->academic_year_id)
+                    ->where('status', '!=', AttendanceSessionStatus::Draft))
+                ->selectRaw('status, count(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status'),
             'sections' => $this->currentYearSections(),
             'sameGradeSections' => $active === null ? collect() : Section::where('academic_year_id', $active->academic_year_id)
                 ->where('grade_id', $active->grade_id)->whereKeyNot($active->section_id)->with('grade')->orderBy('name')->get(),

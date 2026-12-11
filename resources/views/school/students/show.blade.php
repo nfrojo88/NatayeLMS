@@ -130,6 +130,24 @@
             @endcan
         </x-panel>
 
+        @if ($activeEnrollment)
+            <x-panel :title="'Attendance · '.$activeEnrollment->academicYear->name">
+                @if ($attendance->isEmpty())
+                    <p class="text-sm text-slate-500">No submitted attendance yet this year.</p>
+                @else
+                    <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                        @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
+                            <div>
+                                <dt class="text-slate-500">{{ $status->label() }}</dt>
+                                <dd class="text-lg font-semibold">{{ $attendance->get($status->value, 0) }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                    <p class="mt-2 text-xs text-slate-500">Counted per class period, from submitted and approved registers.</p>
+                @endif
+            </x-panel>
+        @endif
+
         <x-panel title="Status history">
             <ul class="mb-4 divide-y divide-slate-100 text-sm">
                 @foreach ($student->statusChanges as $change)

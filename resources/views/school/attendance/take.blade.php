@@ -1,0 +1,71 @@
+<x-layouts.app :title="'Attendance · '.$offering->label()">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <p class="text-sm"><a href="{{ route('school.classes.show', $offering) }}" class="text-indigo-700 hover:underline">← {{ $offering->label() }}</a></p>
+        <form method="GET" class="flex items-end gap-2">
+            <x-field label="Date" name="date" type="date" :value="$date->toDateString()" :max="$today->toDateString()" />
+            <button class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">Change</button>
+        </form>
+    </div>
+
+    @if ($students->isEmpty())
+        <x-empty-state title="No students">No students are enrolled in {{ $offering->section->label() }}.</x-empty-state>
+    @else
+        <form method="POST" action="{{ route('school.classes.attendance.store', $offering) }}">
+            @csrf
+            <input type="hidden" name="attendance_date" value="{{ $date->toDateString() }}">
+
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <p class="text-slate-600">
+                    {{ $date->format('l, F j, Y') }} ·
+                    {{ $session ? 'Draft saved '.$session->updated_at->diffForHumans() : 'Not started' }}
+                </p>
+                <button type="button" class="text-indigo-700 hover:underline"
+                    onclick="document.querySelectorAll('input[type=radio][value=present]').forEach(r => r.checked = true)">Mark everyone present</button>
+            </div>
+
+            @error('attendance_date') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('marks') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
+
+            <x-table :headers="['Student', 'Status', 'Minutes late', 'Remarks']">
+                @foreach ($students as $student)
+                    @php($record = $records->get($student->id))
+                    @php($current = old("marks.{$student->id}.status", $record?->status->value))
+                    <tr>
+                        <td class="px-4 py-2">
+                            <span class="font-medium">{{ $student->fullName() }}</span>
+                            <span class="block font-mono text-xs text-slate-500">{{ $student->admission_number }}</span>
+                        </td>
+                        <td class="px-4 py-2">
+                            <div class="flex flex-wrap gap-3">
+                                @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
+                                    <label class="inline-flex items-center gap-1">
+                                        <input type="radio" name="marks[{{ $student->id }}][status]" value="{{ $status->value }}" @checked($current === $status->value)>
+                                        {{ $status->label() }}
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error("marks.{$student->id}.status") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="number" min="0" max="600" name="marks[{{ $student->id }}][minutes_late]"
+                                value="{{ old("marks.{$student->id}.minutes_late", $record?->minutes_late) }}"
+                                class="w-20 rounded-md border border-slate-300 px-2 py-1 text-sm">
+                            @error("marks.{$student->id}.minutes_late") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" maxlength="255" name="marks[{{ $student->id }}][remarks]"
+                                value="{{ old("marks.{$student->id}.remarks", $record?->remarks) }}"
+                                class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <x-button name="action" value="submit">Submit attendance</x-button>
+                <button type="submit" name="action" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">Save draft</button>
+                <span class="text-xs text-slate-500">After submitting, changes need an approver and a reason.</span>
+            </div>
+        </form>
+    @endif
+</x-layouts.app>

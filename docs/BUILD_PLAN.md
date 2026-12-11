@@ -212,15 +212,15 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 ### Phase 3 — Classroom Operations
 **Migrations:** groups 07–08, 12
 
-- [ ] Teacher dashboard: only their assigned offerings and today's timetable
-- [ ] Attendance: create a session per offering and date, mark present/absent/late/excused, draft → submitted → approved
-- [ ] Attendance corrections write `attendance_change_logs` with a required reason; never silently overwrite
-- [ ] Courses linked to subject/grade; course sections linked to class offerings; auto-enroll students from the section's enrollments
-- [ ] Modules and lessons (text, file, link, mixed), ordering, publish/unpublish, `published_at`
-- [ ] Learning resources upload (private disk, validated, signed download URLs)
-- [ ] Student learning view: enrolled courses, lessons, progress tracking (`lesson_progress`), resume where they left off
-- [ ] Announcements: school-wide and class-level, with audience targeting and expiry
-- [ ] In-app + email notifications (queued) for new announcements and published lessons
+- [x] Teacher dashboard: only their assigned offerings and today's timetable
+- [x] Attendance: create a session per offering and date, mark present/absent/late/excused, draft → submitted → approved
+- [x] Attendance corrections write `attendance_change_logs` with a required reason; never silently overwrite
+- [x] Courses linked to subject/grade; course sections linked to class offerings; auto-enroll students from the section's enrollments
+- [x] Modules and lessons (text, file, link, mixed), ordering, publish/unpublish, `published_at` *(lesson text is Markdown; video lessons wait for Phase 6)*
+- [x] Learning resources upload (private disk, validated, signed download URLs)
+- [x] Student learning view: enrolled courses, lessons, progress tracking (`lesson_progress`), resume where they left off
+- [x] Announcements: school-wide and class-level, with audience targeting and expiry
+- [x] In-app + email notifications (queued) for new announcements and published lessons
 
 **Exit:** a teacher takes attendance and publishes a lesson, a student studies it, and progress is recorded.
 
@@ -314,7 +314,7 @@ From Blueprint §13. A module is done when:
 | 0 | Project Setup | Done (Docker setup and error tracking still open) |
 | 1 | Foundation | Done — 62 tests passing |
 | 2 | School Operations | Done — 99 tests passing (student photos and campus UI deferred) |
-| 3 | Classroom Operations | Not started |
+| 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Not started |
 | 5 | Parent Portal & Reporting | Not started |
 | 6 | Extended Learning | Not started |

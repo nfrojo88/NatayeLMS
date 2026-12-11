@@ -3,23 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Domains\Academics\Models\AcademicYear;
+use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
+use App\Domains\Access\SystemRoles;
+use App\Domains\Attendance\Enums\AttendanceSessionStatus;
+use App\Domains\Attendance\Models\AttendanceSession;
+use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
+use App\Domains\Communication\Models\Announcement;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Models\SchoolMembership;
+use App\Domains\Timetable\Models\TimetableEntry;
+use App\Http\Controllers\Learn\LearnController;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(CurrentSchool $currentSchool): View
+    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience): View
     {
         $school = $currentSchool->require();
         $membership = $currentSchool->membership();
+        $currentYear = AcademicYear::where('is_current', true)->first();
 
         $setup = null;
 
@@ -27,9 +39,9 @@ class DashboardController extends Controller
             // Real counts only: no placeholder figures (Blueprint §1.2).
             $setup = [
                 'profile_complete' => filled($school->email) && filled($school->phone) && filled($school->city),
-                'active_staff' => SchoolMembership::where('membership_status', MembershipStatus::Active)->count(),
-                'invited_staff' => SchoolMembership::where('membership_status', MembershipStatus::Invited)->count(),
-                'current_year' => AcademicYear::where('is_current', true)->first(),
+                'active_staff' => $this->staff()->where('membership_status', MembershipStatus::Active)->count(),
+                'invited_staff' => $this->staff()->where('membership_status', MembershipStatus::Invited)->count(),
+                'current_year' => $currentYear,
                 'grades' => Grade::count(),
                 'subjects' => Subject::count(),
                 'sections' => Section::count(),
@@ -41,6 +53,69 @@ class DashboardController extends Controller
             'school' => $school,
             'roles' => $membership->roles()->pluck('name'),
             'setup' => $setup,
+            'teaching' => $this->teaching($currentSchool, $currentYear),
+            'learning' => $this->learning($currentSchool),
+            'awaitingApproval' => Gate::allows('attendance.approve')
+                ? AttendanceSession::where('status', AttendanceSessionStatus::Submitted)->count()
+                : null,
+            'announcements' => $audience->visibleTo(Announcement::live(), $membership)->latest('published_at')->limit(5)->get(),
         ]);
+    }
+
+    /**
+     * @return Builder<SchoolMembership>
+     */
+    private function staff(): Builder
+    {
+        return SchoolMembership::whereHas('roles', fn (Builder $q) => $q->whereIn('code', SystemRoles::staffRoleCodes()));
+    }
+
+    /**
+     * Today's periods for a teacher, with the attendance state of each class.
+     *
+     * @return array{today: CarbonImmutable, periods: Collection<int, TimetableEntry>, sessions: Collection<int, AttendanceSession>}|null
+     */
+    private function teaching(CurrentSchool $currentSchool, ?AcademicYear $year): ?array
+    {
+        $membershipId = $currentSchool->membership()->id;
+
+        // Only for members who teach classes this year.
+        if ($year === null || Gate::denies('attendance.record')
+            || ! ClassOffering::where('academic_year_id', $year->id)->where('teacher_membership_id', $membershipId)->exists()) {
+            return null;
+        }
+
+        $today = $currentSchool->require()->today();
+        $periods = TimetableEntry::where('academic_year_id', $year->id)
+            ->where('teacher_membership_id', $membershipId)
+            ->where('day_of_week', $today->isoWeekday())
+            ->with(['offering.subject', 'offering.section.grade'])
+            ->orderBy('starts_at')
+            ->get();
+
+        return [
+            'today' => $today,
+            'periods' => $periods,
+            'sessions' => AttendanceSession::whereIn('class_offering_id', $periods->pluck('class_offering_id'))
+                ->whereDate('attendance_date', $today)
+                ->get()
+                ->keyBy('class_offering_id'),
+        ];
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>|null
+     */
+    private function learning(CurrentSchool $currentSchool)
+    {
+        $membership = $currentSchool->membership();
+
+        if (! $membership->hasRole(SystemRoles::STUDENT)) {
+            return null;
+        }
+
+        $student = Student::where('user_id', $membership->user_id)->first();
+
+        return $student === null ? collect() : LearnController::coursesWithProgress($student);
     }
 }

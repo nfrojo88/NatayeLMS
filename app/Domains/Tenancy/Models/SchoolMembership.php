@@ -3,6 +3,7 @@
 namespace App\Domains\Tenancy\Models;
 
 use App\Domains\Access\Models\Role;
+use App\Domains\Access\SystemRoles;
 use App\Domains\Audit\Concerns\Auditable;
 use App\Domains\Tenancy\Concerns\BelongsToSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
@@ -84,6 +85,14 @@ class SchoolMembership extends Model
     public function hasRole(string $roleCode): bool
     {
         return $this->roles()->where('code', $roleCode)->exists();
+    }
+
+    /**
+     * Holds at least one staff role (not only student or parent).
+     */
+    public function isStaff(): bool
+    {
+        return $this->roles()->whereIn('code', SystemRoles::staffRoleCodes())->exists();
     }
 
     public function flushPermissionCache(): void

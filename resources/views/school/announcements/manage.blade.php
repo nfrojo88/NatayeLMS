@@ -1,0 +1,27 @@
+<x-layouts.app title="Manage announcements">
+    <p class="mb-6 flex gap-4 text-sm">
+        <a href="{{ route('school.announcements.index') }}" class="text-indigo-700 hover:underline">← Announcements</a>
+        <a href="{{ route('school.announcements.create') }}" class="text-indigo-700 hover:underline">New announcement</a>
+    </p>
+
+    @if ($announcements->isEmpty())
+        <x-empty-state title="Nothing yet">Announcements you write appear here, including drafts.</x-empty-state>
+    @else
+        <x-table :headers="['Title', 'Audience', 'Author', 'Published', 'Expires', 'Status']">
+            @foreach ($announcements as $announcement)
+                <tr>
+                    <td class="px-4 py-2">
+                        <a href="{{ $announcement->status->value === 'draft' ? route('school.announcements.edit', $announcement) : route('school.announcements.show', $announcement) }}"
+                           class="text-indigo-700 hover:underline">{{ $announcement->title }}</a>
+                    </td>
+                    <td class="px-4 py-2 text-slate-600">{{ $announcement->audience_type->label() }}</td>
+                    <td class="px-4 py-2 text-slate-600">{{ $announcement->createdBy?->name ?? '—' }}</td>
+                    <td class="px-4 py-2">{{ $announcement->published_at?->format('M j, Y') ?? '—' }}</td>
+                    <td class="px-4 py-2">{{ $announcement->expires_at?->format('M j, Y') ?? '—' }}</td>
+                    <td class="px-4 py-2"><x-badge :color="$announcement->status->color()">{{ $announcement->status->label() }}</x-badge></td>
+                </tr>
+            @endforeach
+        </x-table>
+        <div class="mt-4">{{ $announcements->links() }}</div>
+    @endif
+</x-layouts.app>

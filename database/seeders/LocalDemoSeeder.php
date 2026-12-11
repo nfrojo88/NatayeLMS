@@ -7,17 +7,28 @@ use App\Domains\Academics\Actions\CreateTerm;
 use App\Domains\Academics\Actions\SaveClassOffering;
 use App\Domains\Academics\Actions\SetCurrentAcademicYear;
 use App\Domains\Academics\Models\AcademicYear;
+use App\Domains\Academics\Models\ClassOffering;
+use App\Domains\Academics\Models\Enrollment;
 use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Attendance\Actions\RecordAttendance;
+use App\Domains\Communication\Enums\AnnouncementAudience;
+use App\Domains\Communication\Enums\AnnouncementStatus;
+use App\Domains\Communication\Models\Announcement;
+use App\Domains\Learning\Actions\CreateCourseForOffering;
+use App\Domains\Learning\Enums\CourseStatus;
+use App\Domains\Learning\Models\Course;
 use App\Domains\People\Actions\AdmitStudent;
+use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Enums\SchoolStatus;
 use App\Domains\Tenancy\Models\School;
 use App\Domains\Tenancy\Models\SchoolMembership;
+use App\Domains\Timetable\Actions\AddTimetableEntry;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -47,7 +58,78 @@ class LocalDemoSeeder extends Seeder
         $this->member($school, 'registrar@nataye.test', 'Demo Registrar', SystemRoles::REGISTRAR);
         $teacher = $this->member($school, 'teacher@nataye.test', 'Demo Teacher', SystemRoles::TEACHER);
 
-        app(CurrentSchool::class)->run($school, fn () => $this->academics($school, $teacher));
+        $admin = User::where('email', 'admin@nataye.test')->firstOrFail();
+
+        app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin) {
+            $this->academics($school, $teacher);
+            $this->classroom($school, $teacher, $admin);
+        });
+    }
+
+    /**
+     * A student and a parent account, a published course with lessons,
+     * yesterday's attendance and an announcement.
+     */
+    private function classroom(School $school, SchoolMembership $teacher, User $admin): void
+    {
+        if (Course::exists()) {
+            return;
+        }
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $studentMembership = $this->member($school, 'student@nataye.test', $abel->fullName(), SystemRoles::STUDENT);
+        $abel->update(['user_id' => $studentMembership->user_id]);
+
+        $parentMembership = $this->member($school, 'parent@nataye.test', 'Parent of Abel', SystemRoles::PARENT);
+        $link = $abel->guardianLinks()->firstOrFail();
+        $link->guardian->update(['email' => 'parent@nataye.test', 'user_id' => $parentMembership->user_id]);
+        $link->update(['verified_at' => now()]);
+
+        $math = ClassOffering::whereHas('subject', fn ($q) => $q->where('code', 'MATH'))->firstOrFail();
+        $course = app(CreateCourseForOffering::class)->handle($math)->course;
+        $course->update(['status' => CourseStatus::Published, 'description' => 'Numbers, counting and simple sums for Grade 1.']);
+
+        $unit = $course->modules()->create(['title' => 'Unit 1: Numbers to 20', 'sequence' => 1, 'is_published' => true]);
+        $lessons = [
+            ['Counting to 10', "# Counting to 10\n\nCount the objects around you: **pencils**, books and chairs.\n\n- Say each number out loud\n- Point to each object once"],
+            ['Counting to 20', "# Counting to 20\n\nAfter 10 come **11, 12, 13** … all the way to 20.\n\nPractise by counting your classmates."],
+            ['Adding small numbers', "# Adding\n\nIf you have 2 mangoes and get 3 more, you have **5 mangoes**.\n\n2 + 3 = 5"],
+        ];
+        foreach ($lessons as $i => [$title, $body]) {
+            $unit->lessons()->create([
+                'title' => $title, 'content_type' => 'text', 'content_body' => $body, 'sequence' => $i + 1,
+                'estimated_minutes' => 20, 'is_published' => true, 'published_at' => now(),
+            ]);
+        }
+        $course->modules()->create(['title' => 'Unit 2: Shapes', 'sequence' => 2, 'is_published' => false])
+            ->lessons()->create(['title' => 'Circles and squares', 'content_type' => 'text', 'content_body' => 'Draft lesson.', 'sequence' => 1]);
+
+        // A weekday timetable for Grade 1 A: four periods a day, subjects rotating.
+        $offerings = ClassOffering::where('section_id', $math->section_id)->orderBy('id')->get();
+        $periods = [['08:00', '08:40'], ['08:45', '09:25'], ['09:30', '10:10'], ['10:30', '11:10']];
+        foreach (range(1, 5) as $day) {
+            foreach ($periods as $p => [$start, $end]) {
+                app(AddTimetableEntry::class)->handle($offerings[($day + $p) % $offerings->count()], $day, $start, $end, '101');
+            }
+        }
+
+        $yesterday = $school->today()->subDay();
+        $year = $math->academicYear;
+
+        if ($yesterday->betweenIncluded($year->start_date, $year->end_date)) {
+            $marks = Enrollment::where('section_id', $math->section_id)->pluck('student_id')
+                ->mapWithKeys(fn ($id, $i) => [$id => ['status' => $i === 1 ? 'absent' : 'present']])
+                ->all();
+            app(RecordAttendance::class)->handle($math, $yesterday, $marks, true);
+        }
+
+        $announcement = Announcement::create([
+            'title' => 'Welcome to Nataye LMS',
+            'body' => "Students can now find their lessons under \"My learning\".\nParents will see school announcements here.",
+            'audience_type' => AnnouncementAudience::All,
+            'created_by_user_id' => $admin->id,
+        ]);
+        $announcement->update(['status' => AnnouncementStatus::Published, 'published_at' => now()]);
     }
 
     /**

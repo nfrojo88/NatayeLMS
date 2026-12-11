@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–2 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic years and terms, grades and sections, subjects and teacher assignments, students and guardians, enrollment and promotion, timetables, and CSV imports. Next: Phase 3 (classroom operations). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–3 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance with approval and correction history, courses and lessons with file uploads, student progress, announcements and notifications. Next: Phase 4 (assessment). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -95,7 +95,7 @@ Put the password in `DB_PASSWORD` in `.env`, then:
 ```bash
 php artisan migrate --seed
 php artisan serve
-php artisan queue:work   # in a second terminal; processes CSV imports and emails
+php artisan queue:work   # in a second terminal; processes imports, notifications and emails
 ```
 
 Open `http://localhost:8000`.
@@ -110,8 +110,10 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `admin@nataye.test` | School Admin, Nataye Demo School |
 | `registrar@nataye.test` | Registrar, Nataye Demo School |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
+| `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
+| `parent@nataye.test` | Parent of Abel (verified guardian) |
 
-The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, and four enrolled students with guardians.
+The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance and a welcome announcement.
 
 With `MAIL_MAILER=log`, invitation emails are written to `storage/logs/laravel.log`.
 
@@ -147,6 +149,9 @@ app/
 │   ├── Academics/   # Years, terms, levels, grades, sections, subjects, offerings, enrollment, promotion
 │   ├── Timetable/   # Section timetables with teacher/room/section clash checks
 │   ├── Imports/     # Queued CSV imports for students and staff
+│   ├── Attendance/  # Registers, marks, approval and correction history
+│   ├── Learning/    # Courses, modules, lessons, files, student progress
+│   ├── Communication/ # Announcements, audiences, in-app and email notifications
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
 ├── Http/            # Controllers (Platform/, School/) and form requests
 └── Models/User.php
@@ -156,7 +161,7 @@ database/
 └── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
 docs/                # Blueprint, Build Plan, Decision Log
 tests/
-├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports
+├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication
 └── Unit/
 ```
 
@@ -173,7 +178,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 0 | Project setup, CI ✅ |
 | 1 | Tenancy, authentication, roles, school onboarding ✅ |
 | 2 | Students, guardians, staff, academic structure, enrollment, timetables ✅ |
-| 3 | Attendance, courses and lessons, announcements |
+| 3 | Attendance, courses and lessons, announcements ✅ |
 | 4 | Assignments, exams, grading, report cards |
 | 5 | Parent portal, notifications, reports, pilot readiness |
 | 6 | EduTube integration, multilingual support, mobile API, AI tutor |

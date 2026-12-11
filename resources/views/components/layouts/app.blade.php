@@ -9,16 +9,28 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
             <a href="{{ route('dashboard') }}" class="font-semibold text-indigo-700">Nataye LMS</a>
 
             @isset($currentSchool)
                 <span class="text-sm text-slate-600">{{ $currentSchool->name }}</span>
             @endisset
 
-            <nav class="flex flex-1 flex-wrap items-center gap-4 text-sm">
+            <nav class="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 @isset($currentSchool)
                     <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
+                    @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::STUDENT))
+                        <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">My learning</a>
+                    @endif
+                    @if (Gate::any(\App\Http\Controllers\School\Classroom\ClassController::PERMISSIONS))
+                        <a href="{{ route('school.classes.index') }}" class="hover:text-indigo-700">Classes</a>
+                    @endif
+                    @if (Gate::any(['courses.manage', 'courses.manage_all']))
+                        <a href="{{ route('school.courses.index') }}" class="hover:text-indigo-700">Courses</a>
+                    @endif
+                    @if (Gate::any(['attendance.view_all', 'attendance.approve']))
+                        <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">Attendance</a>
+                    @endif
                     @can('students.view')
                         <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">Students</a>
                     @endcan
@@ -31,6 +43,7 @@
                     @if (Gate::any(['students.manage', 'staff.invite']))
                         <a href="{{ route('school.imports.index') }}" class="hover:text-indigo-700">Imports</a>
                     @endif
+                    <a href="{{ route('school.announcements.index') }}" class="hover:text-indigo-700">Announcements</a>
                     @can('school.settings.manage')
                         <a href="{{ route('school.settings.edit') }}" class="hover:text-indigo-700">Settings</a>
                     @endcan
@@ -41,6 +54,14 @@
             </nav>
 
             <div class="flex items-center gap-4 text-sm">
+                @isset($currentSchool)
+                    <a href="{{ route('notifications.index') }}" class="hover:text-indigo-700">
+                        Notifications
+                        @if ($unreadNotifications ?? 0)
+                            <span class="ml-1 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs font-medium text-white">{{ $unreadNotifications }}</span>
+                        @endif
+                    </a>
+                @endisset
                 @if ($switchableSchools ?? false)
                     <a href="{{ route('schools.select') }}" class="hover:text-indigo-700">Switch school</a>
                 @endif
