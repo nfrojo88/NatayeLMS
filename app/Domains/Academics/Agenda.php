@@ -2,8 +2,10 @@
 
 namespace App\Domains\Academics;
 
+use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
+use App\Domains\Academics\Models\Enrollment;
 use App\Domains\Assessments\Enums\AttemptStatus;
 use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assessments\Models\AssessmentAttempt;
@@ -12,6 +14,7 @@ use App\Domains\Assignments\Models\AssignmentSubmission;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Models\SchoolEvent;
+use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\Models\School;
 use App\Domains\Timetable\Models\TimetableEntry;
@@ -101,6 +104,35 @@ class Agenda
         return $assignments->concat($quizzes)
             ->sortBy(fn (array $item) => $item['due']?->getTimestamp() ?? PHP_INT_MAX)
             ->values();
+    }
+
+    /**
+     * Live lessons of the student's classes that have not ended (Decision #82).
+     *
+     * @return Collection<int, LiveLesson>
+     */
+    public function studentLive(Student $student): Collection
+    {
+        $sections = Enrollment::where('student_id', $student->id)->where('status', EnrollmentStatus::Active)->pluck('section_id');
+
+        return LiveLesson::upcoming(self::DAYS_AHEAD)
+            ->whereHas('offering', fn (Builder $q) => $q->whereIn('section_id', $sections))
+            ->with('offering.subject')
+            ->get();
+    }
+
+    /**
+     * Live lessons a teacher has coming up in their classes.
+     *
+     * @return Collection<int, LiveLesson>
+     */
+    public function teacherLive(int $membershipId): Collection
+    {
+        return LiveLesson::upcoming(self::DAYS_AHEAD)
+            ->whereNull('cancelled_at')
+            ->whereHas('offering', fn (Builder $q) => $q->where('teacher_membership_id', $membershipId))
+            ->with('offering.subject', 'offering.section.grade')
+            ->get();
     }
 
     /**

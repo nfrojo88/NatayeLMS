@@ -358,6 +358,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Teachers see "Absence reported" or "Absence note" next to the student on the register; accepted notes are pre-filled as excused and kept by "Mark everyone present"
 - [x] **Notes by phone or on paper**: the school records them itself, accepted at once
 
+### Phase 15 — Live lessons
+- [x] **Teachers schedule live lessons** on the class page (`teach` on the class: the class teacher with `courses.manage`, or `courses.manage_all`): title, start (school time), 10–240 minutes, online with an `https://` meeting link or in a room, and a note for students. Up to 90 days ahead; no two at the same time for one class. Cancelling with an optional reason
+- [x] **The class is told** when a lesson is scheduled or cancelled (in-app notification, "New lessons" preference)
+- [x] **Students** see "Live lessons" on the dashboard for the next 7 days; the **Join** button and link appear from 15 minutes before the start until the end. **Guardians** see the schedule on the child's page, never the link. Teachers see their coming lessons on the dashboard
+- [x] Mobile API: `live_lessons` in `GET /api/v1/student/agenda` and `GET /api/v1/children/{student}/agenda` (`join_url` only for the student, only when it is time)
+
 ---
 
 ## 10. Progress Tracker
@@ -379,3 +385,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 12 | Daily overview | Done — today's classes and work due for students and guardians, a to-do list for teachers (grading, marking, missing registers), agenda API; 229 tests passing |
 | 13 | Guardian management at scale | Done — guardians list with search and portal status, verify many links at once, edit guardian details and link permissions; 235 tests passing |
 | 14 | Absence notes | Done — guardians report absences (web and API), the school accepts or declines, accepted notes excuse absences and pre-fill registers; notes taken by phone; 242 tests passing |
+| 15 | Live lessons | Done — online or in-room lessons scheduled per class, class notified, join link shown to students only when it is time, schedule for guardians, agenda API; 247 tests passing |

@@ -17,6 +17,7 @@ use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Learning\Models\Lesson;
 use App\Domains\Learning\Models\LessonProgress;
+use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\School;
@@ -216,7 +217,7 @@ class StudentController extends Controller
     {
         $student = $this->student();
 
-        return response()->json(self::agendaJson($agenda, $this->currentSchool->require(), $student, true));
+        return response()->json(self::agendaJson($agenda, $this->currentSchool->require(), $student, true, join: true));
     }
 
     /**
@@ -225,7 +226,7 @@ class StudentController extends Controller
      *
      * @return array<string, mixed>
      */
-    public static function agendaJson(Agenda $agenda, School $school, Student $student, bool $withWork): array
+    public static function agendaJson(Agenda $agenda, School $school, Student $student, bool $withWork, bool $join = false): array
     {
         $today = $agenda->studentToday($school, $student);
 
@@ -246,6 +247,19 @@ class StudentController extends Controller
                 'due_at' => $item['due']?->toIso8601String(),
                 'overdue' => $item['overdue'],
             ])->values() : null,
+            // The meeting link only for the student, and only when it is time to join (Decision #82).
+            'live_lessons' => $agenda->studentLive($student)->map(fn (LiveLesson $lesson) => [
+                'id' => $lesson->id,
+                'title' => $lesson->title,
+                'subject' => $lesson->offering->subject->name,
+                'starts_at' => $lesson->starts_at->toIso8601String(),
+                'ends_at' => $lesson->ends_at->toIso8601String(),
+                'mode' => $lesson->mode->value,
+                'location' => $lesson->location,
+                'notes' => $lesson->notes,
+                'cancelled' => $lesson->isCancelled(),
+                'join_url' => $join && $lesson->canJoin() ? $lesson->meeting_url : null,
+            ])->values(),
         ]];
     }
 

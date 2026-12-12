@@ -81,6 +81,7 @@ class FamilyController extends Controller
             'school' => $this->currentSchool->require(),
             'today' => $agenda->studentToday($this->currentSchool->require(), $student),
             'due' => $academic ? $agenda->studentDue($student) : null,
+            'live' => $agenda->studentLive($student),
         ];
 
         if ($academic) {

@@ -77,6 +77,12 @@
             </x-panel>
         @endif
 
+        @if ($teacherLive->isNotEmpty())
+            <x-panel :title="__('Live lessons')">
+                @include('agenda._live', ['lessons' => $teacherLive, 'join' => true, 'withClass' => true])
+            </x-panel>
+        @endif
+
         @if ($todo && ($todo['toGrade']->isNotEmpty() || $todo['toMark']->isNotEmpty() || $todo['registers']->isNotEmpty()))
             <x-panel :title="__('To do')">
                 @foreach ($todo['registers']->take(8) as $missing)
@@ -118,6 +124,11 @@
                 @include('agenda._today', ['today' => $agenda['today']])
                 <a href="{{ route('timetable.mine') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('My timetable') }}</a>
             </x-panel>
+            @if ($agenda['live']->isNotEmpty())
+                <x-panel :title="__('Live lessons')">
+                    @include('agenda._live', ['lessons' => $agenda['live'], 'join' => true])
+                </x-panel>
+            @endif
             <x-panel :title="__('Due soon')">
                 @include('agenda._due', ['items' => $agenda['due'], 'links' => true])
                 <a href="{{ route('learn.assignments.index') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('All my work') }}</a>

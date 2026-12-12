@@ -37,7 +37,9 @@ use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Enums\CourseStatus;
+use App\Domains\Learning\Enums\LiveLessonMode;
 use App\Domains\Learning\Models\Course;
+use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
@@ -90,6 +92,7 @@ class LocalDemoSeeder extends Seeder
             $this->messaging($school, $teacher);
             $this->calendar($school);
             $this->absenceNotes($school);
+            $this->liveLessons($school, $teacher);
         });
     }
 
@@ -117,6 +120,30 @@ class LocalDemoSeeder extends Seeder
         $conversation->messages()->create(['sender_user_id' => $teacher->user_id, 'body' => 'Hello, Abel counted to 20 on his own today. Well done to him!', 'created_at' => now()->subHours(2)]);
         $conversation->messages()->create(['sender_user_id' => $parent->id, 'body' => 'Thank you, teacher. We practise at home every evening.']);
         $conversation->update(['last_message_at' => now()]);
+    }
+
+    /**
+     * An online live lesson tomorrow morning for the teacher's first class.
+     */
+    private function liveLessons(School $school, SchoolMembership $teacher): void
+    {
+        if (LiveLesson::exists()) {
+            return;
+        }
+
+        $offering = ClassOffering::where('teacher_membership_id', $teacher->id)->orderBy('id')->firstOrFail();
+        $start = $school->parseLocal($school->today()->addDay()->toDateString().' 10:00');
+
+        LiveLesson::create([
+            'class_offering_id' => $offering->id,
+            'title' => 'Revision before the test',
+            'mode' => LiveLessonMode::Online,
+            'meeting_url' => 'https://meet.example.com/nataye-demo',
+            'notes' => 'Bring your exercise book.',
+            'starts_at' => $start,
+            'ends_at' => $start->addMinutes(40),
+            'created_by_membership_id' => $teacher->id,
+        ]);
     }
 
     /**

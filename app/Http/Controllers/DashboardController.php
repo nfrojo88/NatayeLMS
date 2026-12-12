@@ -73,6 +73,7 @@ class DashboardController extends Controller
             'announcements' => $audience->visibleTo(Announcement::live(), $membership)->latest('published_at')->limit(5)->get(),
             'agenda' => $this->studentAgenda($membership, $agenda, $school),
             'todo' => $teaching !== null ? $agenda->teacherTodo($school, $membership->id) : null,
+            'teacherLive' => $teaching !== null ? $agenda->teacherLive($membership->id) : collect(),
             'upcoming' => SchoolEvent::visibleTo($membership)->between($school->today(), $school->today()->addDays(30))->limit(6)->get(),
         ]);
     }
@@ -151,6 +152,7 @@ class DashboardController extends Controller
         return $student === null ? null : [
             'today' => $agenda->studentToday($school, $student),
             'due' => $agenda->studentDue($student),
+            'live' => $agenda->studentLive($student),
         ];
     }
 }

@@ -10,6 +10,7 @@ use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Communication\Models\Announcement;
 use App\Domains\Learning\Models\Course;
+use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,6 +82,9 @@ class ClassController extends Controller
                 ->get(),
             'assignments' => Gate::allows('manageAssignments', $offering)
                 ? Assignment::where('class_offering_id', $offering->id)->withCount('submissions')->latest()->limit(10)->get()
+                : collect(),
+            'liveLessons' => Gate::allows('teach', $offering)
+                ? LiveLesson::where('class_offering_id', $offering->id)->where('ends_at', '>', now()->subDays(7))->orderBy('starts_at')->limit(20)->get()
                 : collect(),
             'assessments' => Gate::allows('manageAssessments', $offering)
                 ? Assessment::where('class_offering_id', $offering->id)->with('term')->latest()->limit(10)->get()

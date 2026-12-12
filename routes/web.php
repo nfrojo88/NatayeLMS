@@ -31,6 +31,7 @@ use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\ImportController;
 use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
+use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
 use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\ReportController;
@@ -199,6 +200,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{offering}/attendance', [AttendanceController::class, 'take'])->name('attendance');
             Route::post('/{offering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::post('/{offering}/course', [CourseController::class, 'storeForOffering'])->name('course.store');
+            Route::post('/{offering}/live-lessons', [LiveLessonController::class, 'store'])->middleware('throttle:20,1')->name('live-lessons.store');
             Route::get('/{offering}/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
             Route::post('/{offering}/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
             Route::get('/{offering}/assessments/create', [AssessmentController::class, 'create'])->name('assessments.create');
@@ -249,6 +251,8 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/grading/{scale}/default', [GradingScaleController::class, 'makeDefault'])->name('grading.default');
             });
         });
+
+        Route::post('/live-lessons/{lesson}/cancel', [LiveLessonController::class, 'cancel'])->name('school.live-lessons.cancel');
 
         // Absence notes (Phase 14).
         Route::prefix('absence-notes')->name('school.absence-notes.')->middleware('can:attendance.approve')->group(function () {

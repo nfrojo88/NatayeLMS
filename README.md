@@ -240,6 +240,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 12 | Daily overview ✅: today's classes and work due for students and parents, a to-do list for teachers |
 | 13 | Guardian management ✅: all guardians in one list, verify many links at once, edit details and what each guardian may do |
 | 14 | Absence notes ✅: parents report absences, the school accepts them, and the absences are marked excused |
+| 15 | Live lessons ✅: teachers schedule online or in-room lessons, students get a join button when it starts |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

@@ -22,6 +22,10 @@
     <div class="grid gap-6 lg:grid-cols-2">
         <x-panel :title="__('Today')">
             @include('agenda._today', ['today' => $today])
+            @if ($live->isNotEmpty())
+                <h3 class="mb-1 mt-4 text-sm font-medium">{{ __('Live lessons') }}</h3>
+                @include('agenda._live', ['lessons' => $live, 'join' => false])
+            @endif
         </x-panel>
 
         @if ($due !== null)

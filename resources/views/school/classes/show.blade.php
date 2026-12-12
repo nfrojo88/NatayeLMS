@@ -62,6 +62,55 @@
             </x-panel>
         @endcan
 
+        @can('teach', $offering)
+            <x-panel :title="__('Live lessons')">
+                @error('lesson') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
+                @forelse ($liveLessons as $lesson)
+                    <div class="border-t border-slate-100 py-2 text-sm first:border-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-xs">{{ $currentSchool->local($lesson->starts_at, 'D M j, H:i') }}</span>
+                            <span class="font-medium">{{ $lesson->title }}</span>
+                            <span class="text-xs text-slate-500">{{ $lesson->mode->label() }} · {{ trans_choice('{1} :count minute|[2,*] :count minutes', $lesson->minutes()) }}</span>
+                            @if ($lesson->isCancelled())
+                                <x-badge color="red">{{ __('Cancelled') }}</x-badge>
+                            @elseif ($lesson->ends_at->isPast())
+                                <x-badge>{{ __('Ended') }}</x-badge>
+                            @endif
+                        </div>
+                        @if (! $lesson->isCancelled() && ! $lesson->ends_at->isPast())
+                            <form method="POST" action="{{ route('school.live-lessons.cancel', $lesson) }}" class="mt-1 flex flex-wrap gap-2" data-confirm="{{ __('Cancel this live lesson? The class will be told.') }}">
+                                @csrf
+                                <input type="text" name="cancel_reason" maxlength="255" placeholder="{{ __('Reason (optional)') }}" class="rounded-md border border-slate-300 px-2 py-1 text-xs">
+                                <button class="text-xs text-red-700 hover:underline">{{ __('Cancel lesson') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">{{ __('No live lessons scheduled.') }}</p>
+                @endforelse
+
+                <form method="POST" action="{{ route('school.classes.live-lessons.store', $offering) }}" class="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                    @csrf
+                    <h3 class="text-sm font-medium">{{ __('Schedule a live lesson') }}</h3>
+                    <x-field :label="__('Title')" name="title" maxlength="150" required />
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <x-field :label="__('Starts')" name="starts_at" type="datetime-local" required />
+                        <x-field :label="__('Minutes')" name="minutes" type="number" min="10" max="240" :value="40" required />
+                    </div>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        @foreach (\App\Domains\Learning\Enums\LiveLessonMode::cases() as $mode)
+                            <label class="inline-flex items-center gap-1"><input type="radio" name="mode" value="{{ $mode->value }}" @checked(old('mode', 'online') === $mode->value)> {{ $mode->label() }}</label>
+                        @endforeach
+                    </div>
+                    <x-field :label="__('Meeting link (for online lessons)')" name="meeting_url" type="url" maxlength="500" placeholder="https://" />
+                    <x-field :label="__('Room or place')" name="location" maxlength="100" />
+                    <x-field :label="__('Note for students')" name="notes" maxlength="1000" />
+                    <p class="text-xs text-slate-500">{{ __('Students see the meeting link from :minutes minutes before the start. Times are in the school\'s time zone.', ['minutes' => \App\Domains\Learning\Models\LiveLesson::JOIN_EARLY_MINUTES]) }}</p>
+                    <x-button>{{ __('Schedule and tell the class') }}</x-button>
+                </form>
+            </x-panel>
+        @endcan
+
         @can('manageAssignments', $offering)
             <x-panel :title="__('Assignments')">
                 @forelse ($assignments as $assignment)
