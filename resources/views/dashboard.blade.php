@@ -140,11 +140,18 @@
             </x-panel>
         @endif
 
-        @if ($awaitingApproval)
+        @if ($awaitingApproval || $notesWaiting)
             <x-panel :title="__('Attendance')">
-                <a href="{{ route('school.attendance.index', ['status' => 'submitted']) }}" class="text-sm text-indigo-700 hover:underline">
-                    {{ trans_choice('{1} :count register awaiting approval|[2,*] :count registers awaiting approval', $awaitingApproval) }}
-                </a>
+                @if ($awaitingApproval)
+                    <a href="{{ route('school.attendance.index', ['status' => 'submitted']) }}" class="block text-sm text-indigo-700 hover:underline">
+                        {{ trans_choice('{1} :count register awaiting approval|[2,*] :count registers awaiting approval', $awaitingApproval) }}
+                    </a>
+                @endif
+                @if ($notesWaiting)
+                    <a href="{{ route('school.absence-notes.index') }}" class="block text-sm text-indigo-700 hover:underline">
+                        {{ trans_choice('{1} :count absence note waiting for an answer|[2,*] :count absence notes waiting for an answer', $notesWaiting) }}
+                    </a>
+                @endif
             </x-panel>
         @endif
 

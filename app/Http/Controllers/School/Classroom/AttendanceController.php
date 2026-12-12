@@ -8,6 +8,7 @@ use App\Domains\Attendance\Actions\CorrectAttendanceRecord;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
+use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Models\SchoolEvent;
@@ -51,6 +52,7 @@ class AttendanceController extends Controller
                 ->orderBy('last_name')->orderBy('first_name')
                 ->get(),
             'records' => $session?->records()->get()->keyBy('student_id') ?? collect(),
+            'notes' => AbsenceNote::onDay(RecordAttendance::roster($offering), $date),
         ]);
     }
 

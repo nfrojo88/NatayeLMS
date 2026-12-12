@@ -13,6 +13,7 @@
         <span>{{ $enrollment ? $enrollment->section->label().' · '.$enrollment->academicYear->name : __('Not currently enrolled') }}</span>
         <span>{{ __('Admission no. :number', ['number' => $student->admission_number]) }}</span>
         <a href="{{ route('family.timetable', $student) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
+        <a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Report an absence') }}</a>
         @if ($showMessages ?? false)
             <a href="{{ route('messages.create', ['student' => $student->id]) }}" class="text-indigo-700 hover:underline">{{ __('Message a teacher') }}</a>
         @endif
@@ -30,6 +31,7 @@
         @endif
 
         <x-panel :title="__('Attendance this year')">
+            <p class="mb-3 text-sm"><a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Will :name be away? Tell the school.', ['name' => $student->first_name]) }}</a></p>
             @if ($attendance['total'] === 0)
                 <p class="text-sm text-slate-500">{{ __('No attendance recorded yet.') }}</p>
             @else

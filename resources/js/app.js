@@ -57,7 +57,10 @@ document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
 // "Mark everyone present": check every radio button with that value.
 document.querySelectorAll('[data-check-all]').forEach((button) => {
     button.addEventListener('click', () => {
-        document.querySelectorAll(`input[type=radio][value="${button.dataset.checkAll}"]`).forEach((radio) => { radio.checked = true; });
+        // Rows marked data-keep-status (an accepted absence note) are left alone.
+        document.querySelectorAll(`input[type=radio][value="${button.dataset.checkAll}"]`).forEach((radio) => {
+            if (!radio.closest('[data-keep-status]')) radio.checked = true;
+        });
     });
 });
 

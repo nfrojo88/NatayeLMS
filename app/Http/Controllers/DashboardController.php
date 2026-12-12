@@ -9,7 +9,9 @@ use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Attendance\Enums\AbsenceNoteStatus;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
+use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
@@ -64,6 +66,9 @@ class DashboardController extends Controller
             'children' => $guardianAccess->isParent() ? $guardianAccess->links($membership->user) : null,
             'awaitingApproval' => Gate::allows('attendance.approve')
                 ? AttendanceSession::where('status', AttendanceSessionStatus::Submitted)->count()
+                : null,
+            'notesWaiting' => Gate::allows('attendance.approve')
+                ? AbsenceNote::where('status', AbsenceNoteStatus::Pending)->count()
                 : null,
             'announcements' => $audience->visibleTo(Announcement::live(), $membership)->latest('published_at')->limit(5)->get(),
             'agenda' => $this->studentAgenda($membership, $agenda, $school),

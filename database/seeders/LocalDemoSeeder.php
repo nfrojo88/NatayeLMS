@@ -23,6 +23,8 @@ use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assignments\Actions\SaveAssignment;
 use App\Domains\Assignments\Enums\AssignmentStatus;
 use App\Domains\Attendance\Actions\RecordAttendance;
+use App\Domains\Attendance\Enums\AbsenceReason;
+use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Calendar\Enums\EventAudience;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Models\SchoolEvent;
@@ -37,6 +39,7 @@ use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Models\Course;
 use App\Domains\People\Actions\AdmitStudent;
+use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
@@ -86,6 +89,7 @@ class LocalDemoSeeder extends Seeder
             $this->assessment($school);
             $this->messaging($school, $teacher);
             $this->calendar($school);
+            $this->absenceNotes($school);
         });
     }
 
@@ -113,6 +117,30 @@ class LocalDemoSeeder extends Seeder
         $conversation->messages()->create(['sender_user_id' => $teacher->user_id, 'body' => 'Hello, Abel counted to 20 on his own today. Well done to him!', 'created_at' => now()->subHours(2)]);
         $conversation->messages()->create(['sender_user_id' => $parent->id, 'body' => 'Thank you, teacher. We practise at home every evening.']);
         $conversation->update(['last_message_at' => now()]);
+    }
+
+    /**
+     * A waiting absence note from Abel's parent for tomorrow.
+     */
+    private function absenceNotes(School $school): void
+    {
+        if (AbsenceNote::exists()) {
+            return;
+        }
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $parent = User::where('email', 'parent@nataye.test')->firstOrFail();
+        $tomorrow = $school->today()->addDay()->toDateString();
+
+        AbsenceNote::create([
+            'student_id' => $abel->id,
+            'guardian_id' => Guardian::where('user_id', $parent->id)->value('id'),
+            'submitted_by_user_id' => $parent->id,
+            'starts_on' => $tomorrow,
+            'ends_on' => $tomorrow,
+            'reason' => AbsenceReason::Medical,
+            'details' => 'Dentist appointment in the morning.',
+        ]);
     }
 
     /**

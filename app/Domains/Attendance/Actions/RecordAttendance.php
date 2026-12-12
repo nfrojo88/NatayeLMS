@@ -5,8 +5,10 @@ namespace App\Domains\Attendance\Actions;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Enrollment;
+use App\Domains\Attendance\Enums\AbsenceNoteStatus;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
+use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Models\SchoolEvent;
@@ -62,6 +64,15 @@ class RecordAttendance
         }
 
         $rows = $this->validateMarks($roster, $marks);
+
+        // An accepted absence note makes "absent" on that day "excused" (Decision #81).
+        $notes = AbsenceNote::onDay($roster, $date)->where('status', AbsenceNoteStatus::Approved);
+        foreach ($notes as $studentId => $note) {
+            if (isset($rows[$studentId]) && $rows[$studentId]['status'] === AttendanceStatus::Absent) {
+                $rows[$studentId]['status'] = AttendanceStatus::Excused;
+                $rows[$studentId]['remarks'] ??= mb_substr(__('Absence note: :reason', ['reason' => $note->reason->label()]), 0, 255);
+            }
+        }
         $membershipId = $this->currentSchool->membership()?->id;
 
         $session = DB::transaction(function () use ($offering, $date, $rows, $submit, $membershipId) {

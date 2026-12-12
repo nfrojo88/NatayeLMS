@@ -31,11 +31,15 @@
             <x-table :headers="[__('Student'), __('Status'), __('Minutes late'), __('Remarks')]">
                 @foreach ($students as $student)
                     @php($record = $records->get($student->id))
-                    @php($current = old("marks.{$student->id}.status", $record?->status->value))
-                    <tr>
+                    @php($note = $notes->get($student->id))
+                    @php($current = old("marks.{$student->id}.status", $record?->status->value ?? ($note?->status === \App\Domains\Attendance\Enums\AbsenceNoteStatus::Approved ? 'excused' : null)))
+                    <tr @if ($note?->status === \App\Domains\Attendance\Enums\AbsenceNoteStatus::Approved) data-keep-status @endif>
                         <td class="px-4 py-2">
                             <span class="font-medium">{{ $student->fullName() }}</span>
                             <span class="block font-mono text-xs text-slate-500">{{ $student->admission_number }}</span>
+                            @if ($note)
+                                <x-badge :color="$note->status->color()">{{ $note->isPending() ? __('Absence reported: :reason', ['reason' => $note->reason->label()]) : __('Absence note: :reason', ['reason' => $note->reason->label()]) }}</x-badge>
+                            @endif
                         </td>
                         <td class="px-4 py-2">
                             <div class="flex flex-wrap gap-3">

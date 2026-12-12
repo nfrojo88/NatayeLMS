@@ -1,4 +1,7 @@
 <x-layouts.app :title="__('Attendance')">
+    @can('attendance.approve')
+        <p class="mb-2 text-sm"><a href="{{ route('school.absence-notes.index') }}" class="text-indigo-700 hover:underline">{{ __('Absence notes') }}</a></p>
+    @endcan
     @if ($awaitingApproval > 0)
         <p class="mb-4 text-sm">
             <a href="{{ route('school.attendance.index', ['status' => 'submitted']) }}" class="text-indigo-700 hover:underline">

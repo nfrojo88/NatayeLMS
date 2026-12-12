@@ -351,6 +351,13 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Guardian page**: correct name, phone, address and (until they have a portal account) email; adding an email to a verified guardian invites them. Per child: relationship, primary contact (only one per child), may pick up, academic access, notifications. Sign-in help when they have an account
 - [x] Guardian names on the student page link to the guardian page
 
+### Phase 14 — Absence notes
+- [x] **Guardians report absences** from the child's page ("Report an absence"): first and last day, reason (illness, medical appointment, family matter, religious observance, travel, other) and optional details. Any verified link may; waiting notes can be withdrawn. Mobile API `GET/POST /api/v1/children/{student}/absences`
+- [x] **The school answers** on the Absence notes page (`attendance.approve`, linked from Attendance and the dashboard): accept, or decline with a reply to the family. The family is notified either way
+- [x] **Accepting excuses absences**: "absent" marks on those days become "excused" (through the correction log for submitted registers); registers taken later on those days turn "absent" into "excused" automatically, and no absence notification is sent
+- [x] Teachers see "Absence reported" or "Absence note" next to the student on the register; accepted notes are pre-filled as excused and kept by "Mark everyone present"
+- [x] **Notes by phone or on paper**: the school records them itself, accepted at once
+
 ---
 
 ## 10. Progress Tracker
@@ -371,3 +378,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 11 | Timetables for everyone, stricter browser security | Done — weekly timetables for students, teachers and guardians (web and API), guardian account help, no inline JavaScript; 226 tests passing |
 | 12 | Daily overview | Done — today's classes and work due for students and guardians, a to-do list for teachers (grading, marking, missing registers), agenda API; 229 tests passing |
 | 13 | Guardian management at scale | Done — guardians list with search and portal status, verify many links at once, edit guardian details and link permissions; 235 tests passing |
+| 14 | Absence notes | Done — guardians report absences (web and API), the school accepts or declines, accepted notes excuse absences and pre-fill registers; notes taken by phone; 242 tests passing |

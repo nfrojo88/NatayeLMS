@@ -5,14 +5,17 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domains\Academics\Agenda;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Assignments\Models\Assignment;
+use App\Domains\Attendance\Actions\SubmitAbsenceNote;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
+use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Timetable\WeekTimetable;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Family\AbsenceNoteController;
 use App\Http\Controllers\Learn\WorkController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +47,42 @@ class FamilyController extends Controller
         $link = $this->access->link($request->user(), $student) ?? abort(404);
 
         return response()->json(StudentController::agendaJson($agenda, $currentSchool->require(), $student, (bool) $link->can_view_academic));
+    }
+
+    public function absences(Request $request, Student $student): JsonResponse
+    {
+        $this->access->link($request->user(), $student) ?? abort(404);
+
+        return response()->json(['data' => AbsenceNote::where('student_id', $student->id)
+            ->latest('starts_on')->latest('id')->limit(30)->get()
+            ->map(fn (AbsenceNote $note) => self::noteJson($note))->values()]);
+    }
+
+    public function reportAbsence(Request $request, Student $student, SubmitAbsenceNote $submit): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+
+        $note = $submit->handle($student, $request->user(), AbsenceNoteController::validated($request), $link->guardian_id);
+
+        return response()->json(['data' => self::noteJson($note->refresh())], 201);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function noteJson(AbsenceNote $note): array
+    {
+        return [
+            'id' => $note->id,
+            'starts_on' => $note->starts_on->toDateString(),
+            'ends_on' => $note->ends_on->toDateString(),
+            'reason' => $note->reason->value,
+            'reason_label' => $note->reason->label(),
+            'details' => $note->details,
+            'status' => $note->status->value,
+            'status_label' => $note->status->label(),
+            'reply' => $note->review_note,
+        ];
     }
 
     public function timetable(Request $request, Student $student, WeekTimetable $timetable, CurrentSchool $currentSchool): JsonResponse

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\SchoolController;
+use App\Http\Controllers\School\AbsenceNoteController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
 use App\Http\Controllers\School\Academics\OfferingController;
 use App\Http\Controllers\School\Academics\SectionController;
@@ -248,6 +250,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             });
         });
 
+        // Absence notes (Phase 14).
+        Route::prefix('absence-notes')->name('school.absence-notes.')->middleware('can:attendance.approve')->group(function () {
+            Route::get('/', [AbsenceNoteController::class, 'index'])->name('index');
+            Route::post('/', [AbsenceNoteController::class, 'store'])->name('store');
+            Route::post('/{note}/review', [AbsenceNoteController::class, 'review'])->name('review');
+        });
+
         Route::prefix('attendance')->name('school.attendance.')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('index');
             Route::get('/{session}', [AttendanceController::class, 'show'])->name('show');
@@ -357,6 +366,9 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/', [FamilyController::class, 'index'])->name('index');
             Route::get('/{student}', [FamilyController::class, 'show'])->name('show');
             Route::get('/{student}/timetable', [TimetableViewController::class, 'child'])->name('timetable');
+            Route::get('/{student}/absences', [FamilyAbsenceNoteController::class, 'index'])->name('absences.index');
+            Route::post('/{student}/absences', [FamilyAbsenceNoteController::class, 'store'])->middleware('throttle:10,1')->name('absences.store');
+            Route::post('/{student}/absences/{note}/withdraw', [FamilyAbsenceNoteController::class, 'withdraw'])->name('absences.withdraw');
         });
 
         // Messages between staff and guardians (Phase 8), checked in the controller.
