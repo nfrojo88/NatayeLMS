@@ -179,13 +179,17 @@ class LearnController extends Controller
 
     private function ensureEnrolled(Student $student, Course $course): void
     {
-        abort_unless($course->isPublished(), 404);
+        abort_unless(self::canStudy($student, $course), 404);
+    }
 
-        $enrolled = CourseEnrollment::where('student_id', $student->id)
+    /**
+     * Whether the course is published and the student actively enrolled.
+     */
+    public static function canStudy(Student $student, Course $course): bool
+    {
+        return $course->isPublished() && CourseEnrollment::where('student_id', $student->id)
             ->where('status', CourseEnrollment::ACTIVE)
             ->whereHas('courseSection', fn (Builder $q) => $q->where('course_id', $course->id))
             ->exists();
-
-        abort_unless($enrolled, 404);
     }
 }

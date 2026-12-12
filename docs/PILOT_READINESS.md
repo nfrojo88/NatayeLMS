@@ -121,6 +121,9 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 - [ ] `APP_URL` is the real HTTPS address (links in emails and signed download links use it)
 - [ ] `SESSION_SECURE_COOKIE=true`; sessions in the database or Redis
 - [ ] `QUEUE_CONNECTION=database` (or `redis`) with a **supervised worker** (`php artisan queue:work --tries=3`); without it, imports, notifications, emails and report cards never run
+- [ ] The **scheduler** runs every minute (`* * * * * php /path/to/artisan schedule:run`); it removes expired API tokens daily
+- [ ] PHP `upload_max_filesize` and `post_max_size` allow video uploads (e.g. `512M`), and the web server's body limit matches (nginx `client_max_body_size 512m`)
+- [ ] `/api/*` is served over **HTTPS only**; API tokens are bearer secrets
 - [ ] Real SMTP settings (`MAIL_MAILER=smtp`, sender address on the school's or platform's domain, SPF/DKIM set)
 - [ ] `storage/` and `bootstrap/cache/` writable by the web user only; `storage/app/private` **not** web-accessible
 - [ ] Deploy steps: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan db:seed --class=AccessSeeder --force`, `php artisan config:cache route:cache view:cache`, `php artisan queue:restart`

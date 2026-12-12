@@ -1,6 +1,8 @@
 <?php
 
+use App\Domains\Identity\Http\Middleware\EnsureApiUserIsActive;
 use App\Domains\Identity\Http\Middleware\EnsureUserIsActive;
+use App\Domains\Tenancy\Http\Middleware\ResolveApiSchool;
 use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -12,6 +14,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -19,12 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'school' => ResolveCurrentSchool::class,
             'active' => EnsureUserIsActive::class,
+            'api.school' => ResolveApiSchool::class,
+            'api.active' => EnsureApiUserIsActive::class,
         ]);
 
         // The current school must be known before route model binding runs,
         // so bound school-owned models are looked up inside that school only.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureUserIsActive::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, ResolveCurrentSchool::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, ResolveApiSchool::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));

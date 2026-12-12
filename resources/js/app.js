@@ -4,9 +4,9 @@ document.querySelectorAll('video[data-video-progress]').forEach((video) => {
     const start = Number(video.dataset.start || 0);
     let lastSent = -1;
 
-    const send = (completed = false) => {
+    const send = (completed = false, force = false) => {
         const position = Math.floor(video.currentTime);
-        if (!completed && Math.abs(position - lastSent) < 5) return;
+        if (!completed && (position === lastSent || (!force && Math.abs(position - lastSent) < 5))) return;
         lastSent = position;
 
         const body = new FormData();
@@ -24,7 +24,7 @@ document.querySelectorAll('video[data-video-progress]').forEach((video) => {
 
     let timer = null;
     video.addEventListener('play', () => { timer ??= setInterval(() => send(), 15000); });
-    video.addEventListener('pause', () => { clearInterval(timer); timer = null; send(); });
+    video.addEventListener('pause', () => { clearInterval(timer); timer = null; send(false, true); });
     video.addEventListener('ended', () => { clearInterval(timer); timer = null; send(true); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && !video.paused) send(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !video.paused) send(false, true); });
 });

@@ -31,6 +31,8 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 - **Parent portal:** verified guardians see only their own children's permitted records
 - **Communication:** school and class announcements, messages, in-app and email notifications
 - **Reports:** enrollment, attendance, performance, and audit
+- **Video library:** YouTube links or uploaded videos, by subject and grade, with moderation and watch progress; videos can be lessons
+- **Mobile API:** token-based REST API (`/api/v1`) for student and parent apps
 
 ## User Roles
 
@@ -114,9 +116,11 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
 | `parent@nataye.test` | Parent of Abel (verified guardian; sees Abel under "My children") |
 
-The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance, a welcome announcement, an A–F grading scale, a published Mathematics assignment, a graded test, an open online quiz and draft term results.
+The demo school has a current 2026/27 year, Grade 1 sections A and B, four subjects taught by the demo teacher, a weekday timetable, four enrolled students with guardians, a published Mathematics course with lessons, yesterday's attendance, a welcome announcement, an A–F grading scale, a published Mathematics assignment, a graded test, an open online quiz, draft term results and a short demo video (in the library and as a video lesson).
 
 After pulling a version that adds permissions, re-run `php artisan db:seed --class=AccessSeeder` so existing roles get them.
+
+Video uploads can be up to 500 MB. PHP's own limits are lower by default: raise `upload_max_filesize` and `post_max_size` in php.ini (for example to `512M`) to upload large videos.
 
 With `MAIL_MAILER=log`, invitation emails are written to `storage/logs/laravel.log`.
 
@@ -129,6 +133,19 @@ php artisan nataye:platform-admin you@example.com --name="Your Name"
 ```
 
 The command prints a link for choosing a password.
+
+### Mobile API
+
+```bash
+# Sign in: returns a token for this device (valid 30 days)
+curl -X POST http://localhost:8000/api/v1/auth/token -H "Accept: application/json" \
+     -d email=student@nataye.test -d password=password -d device_name="My phone"
+
+# Then send it with every request
+curl http://localhost:8000/api/v1/student/courses -H "Accept: application/json" -H "Authorization: Bearer <token>"
+```
+
+Users in more than one school add `X-School-Id: <id>` (the ids are in `GET /api/v1/me`). Routes are listed with `php artisan route:list --path=api`.
 
 ### Running tests and code style
 
@@ -160,8 +177,9 @@ app/
 │   ├── Grading/     # Grading scales, term results workflow, report cards (queued PDFs)
 │   ├── ParentPortal/ # Which verified children a parent may see
 │   ├── Reporting/   # School reports, shown on screen or exported as CSV/PDF
+│   ├── Video/       # EduTube video library: videos, metadata, reports, watch progress
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
-├── Http/            # Controllers (Platform/, School/) and form requests
+├── Http/            # Controllers (Platform/, School/, Learn/, Family/, Api/V1/)
 └── Models/User.php
 database/
 ├── migrations/      # Ordered by group, see Build Plan §5
@@ -169,7 +187,7 @@ database/
 └── seeders/         # AccessSeeder (always), LocalDemoSeeder (local only)
 docs/                # Blueprint, Build Plan, Decision Log, Pilot Readiness
 tests/
-├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication, Assessment, ParentPortal, Reporting
+├── Feature/         # Tenancy, Auth, Platform, School, Academics, Students, Imports, Classroom, Learning, Communication, Assessment, ParentPortal, Reporting, Api
 └── Unit/
 ```
 
@@ -189,7 +207,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 3 | Attendance, courses and lessons, announcements ✅ |
 | 4 | Assignments, exams, grading, report cards ✅ |
 | 5 | Parent portal, notifications, reports, pilot readiness ✅ |
-| 6 | EduTube integration, multilingual support, mobile API, AI tutor |
+| 6 | Video library ✅, mobile API ✅, multilingual support, SMS/push, AI tutor |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

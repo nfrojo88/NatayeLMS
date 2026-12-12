@@ -1,0 +1,46 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\FamilyController;
+use App\Http\Controllers\Api\V1\InboxController;
+use App\Http\Controllers\Api\V1\StudentController;
+use App\Http\Controllers\Api\V1\VideoController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Mobile app API, version 1. Sign in with POST /api/v1/auth/token and send
+| the token as "Authorization: Bearer …". School-scoped endpoints take the
+| school in the X-School-Id header (optional for users of one school).
+*/
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('/auth/token', [AuthController::class, 'token'])->middleware('throttle:6,1')->name('auth.token');
+
+    Route::middleware(['auth:sanctum', 'api.active', 'throttle:120,1'])->group(function () {
+        Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('/me', [AuthController::class, 'me'])->name('me');
+
+        Route::middleware('api.school')->group(function () {
+            Route::get('/notifications', [InboxController::class, 'notifications'])->name('notifications.index');
+            Route::post('/notifications/{notification}/read', [InboxController::class, 'markRead'])->name('notifications.read');
+            Route::get('/announcements', [InboxController::class, 'announcements'])->name('announcements.index');
+            Route::get('/resources/{resource}/download', [InboxController::class, 'download'])->name('resources.download');
+
+            Route::prefix('student')->name('student.')->group(function () {
+                Route::get('/courses', [StudentController::class, 'courses'])->name('courses.index');
+                Route::get('/courses/{course}', [StudentController::class, 'course'])->name('courses.show');
+                Route::get('/lessons/{lesson}', [StudentController::class, 'lesson'])->name('lessons.show');
+                Route::post('/lessons/{lesson}/complete', [StudentController::class, 'complete'])->name('lessons.complete');
+                Route::get('/assignments', [StudentController::class, 'assignments'])->name('assignments.index');
+                Route::get('/results', [StudentController::class, 'results'])->name('results');
+            });
+
+            Route::get('/children', [FamilyController::class, 'index'])->name('children.index');
+            Route::get('/children/{student}', [FamilyController::class, 'show'])->name('children.show');
+
+            Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
+            Route::get('/videos/{video}', [VideoController::class, 'show'])->name('videos.show');
+            Route::get('/videos/{video}/stream', [VideoController::class, 'stream'])->name('videos.stream');
+            Route::post('/videos/{video}/progress', [VideoController::class, 'progress'])->name('videos.progress');
+        });
+    });
+});

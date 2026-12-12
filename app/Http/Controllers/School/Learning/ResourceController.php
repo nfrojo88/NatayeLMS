@@ -8,6 +8,7 @@ use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Learning\Models\Lesson;
 use App\Domains\People\Models\Student;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,20 +31,23 @@ class ResourceController extends Controller
 
     public function download(Request $request, LearningResource $resource): StreamedResponse
     {
-        abort_unless($this->canDownload($request, $resource), 403);
+        abort_unless(self::allows($request->user(), $resource), 403);
 
         return Storage::disk(LearningResource::DISK)->download($resource->storage_key, $resource->original_name);
     }
 
-    private function canDownload(Request $request, LearningResource $resource): bool
+    /**
+     * Whether the user may see a lesson that uses the file.
+     */
+    public static function allows(User $user, LearningResource $resource): bool
     {
         $courses = Course::whereHas('lessons.resources', fn (Builder $q) => $q->whereKey($resource->id))->get();
 
-        if ($courses->contains(fn (Course $course) => Gate::allows('manage', $course))) {
+        if ($courses->contains(fn (Course $course) => Gate::forUser($user)->allows('manage', $course))) {
             return true;
         }
 
-        $student = Student::where('user_id', $request->user()->id)->first();
+        $student = Student::where('user_id', $user->id)->first();
 
         if ($student === null) {
             return false;

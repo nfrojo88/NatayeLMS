@@ -3,6 +3,7 @@
 use App\Domains\Access\Notifications\SchoolInvitation;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 use function Laravel\Prompts\text;
 
@@ -22,3 +23,6 @@ Artisan::command('nataye:platform-admin {email?} {--name=}', function (?string $
     $this->info("{$email} is a Platform Super Admin. Send them this link to choose a password (valid ".SchoolInvitation::LINK_VALID_DAYS.' days):');
     $this->line(SchoolInvitation::acceptUrl($user));
 })->purpose('Create or promote a Platform Super Admin');
+
+// Remove API tokens that expired more than a day ago.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

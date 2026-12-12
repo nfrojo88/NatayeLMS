@@ -15,7 +15,7 @@ This plan turns the blueprint into an ordered, buildable sequence for **Nataye L
 School onboarding, users and roles, student and guardian records, academic structure, enrollment, timetables, attendance, course content, assignments, exams and grading, report cards, parent portal, announcements, notifications, and reports.
 
 ### Deferred (Phase 6+)
-EduTube integration, AI tutor, multilingual UI beyond English, mobile apps, SMS/push, school fees, offline mode, exam proctoring.
+EduTube integration, AI tutor, multilingual UI beyond English, mobile apps, SMS/push, school fees, offline mode, exam proctoring. (Phase 6 has started: video library and mobile API are built.)
 
 ### Out of scope for this repository
 Nataye Tech (licensing, jewelry, supermarket), Nataye Budget, and standalone EduTube. They are separate products with their own databases (Blueprint §1, §8.9).
@@ -145,7 +145,7 @@ Migrations must run in dependency order. Prefix each group as shown.
 | 10 | Assessments | `assessments`, `assessment_questions`, `assessment_attempts`, `assessment_answers` |
 | 11 | Grading | `grading_scales`, `grading_scale_bands`, `student_subject_results`, `report_cards`, `report_card_items` |
 | 12 | Communication | `announcements`, `announcement_targets`, `messages`, `message_participants` |
-| 13 | (Phase 6) Video | `videos`, `video_categories`, `video_category_links`, `video_learning_metadata`, `video_watch_progress` |
+| 13 | (Phase 6) Video | `videos`, `video_learning_metadata`, `video_watch_progress`, `video_reports` (categories replaced by subject/grade metadata, Decision #52) |
 | 14 | (Phase 6) AI tutor | `ai_tutor_sessions`, `ai_tutor_messages` |
 
 \* Use Laravel's built-in `notifications` table, adding a nullable `school_id` column (Blueprint §6.9).
@@ -254,11 +254,11 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 **Exit:** ready for a pilot with one real school.
 
 ### Phase 6 — Extended Learning (after pilot)
-- [ ] EduTube video integration (group 13 migrations, lesson ↔ video link, watch progress)
-- [ ] Multilingual UI (Laravel localization; first additional language to be decided)
-- [ ] REST API via Sanctum for mobile apps
-- [ ] SMS / push notifications
-- [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11)
+- [x] EduTube video integration: school video library (YouTube links or uploaded MP4/WebM), subject/grade/topic metadata, draft → published, viewer reports and moderation (block/restore), watch progress, video lessons
+- [ ] Multilingual UI (Laravel localization). **Waiting for a decision:** the first additional language (Amharic?)
+- [x] REST API via Sanctum for mobile apps (`/api/v1`): device tokens, school chosen by header, student learning, results, notifications, announcements, parent child views, videos
+- [ ] SMS / push notifications. **Waiting for a decision:** the SMS provider (and push: Firebase or other)
+- [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11). **Waiting for** that review
 
 ---
 
@@ -317,4 +317,4 @@ From Blueprint §13. A module is done when:
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
 | 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging deferred; retention policy awaiting sign-off) |
-| 6 | Extended Learning | Not started |
+| 6 | Extended Learning | In progress — video library and API done, 175 tests passing; multilingual UI, SMS/push and AI tutor await decisions |

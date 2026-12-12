@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domains\Academics\Enums\EnrollmentStatus;
+use App\Domains\Assignments\Models\Assignment;
+use App\Domains\Attendance\Enums\AttendanceSessionStatus;
+use App\Domains\Attendance\Enums\AttendanceStatus;
+use App\Domains\Attendance\Models\AttendanceRecord;
+use App\Domains\ParentPortal\GuardianAccess;
+use App\Domains\People\Models\Student;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Learn\WorkController;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * The parent's view of their linked children, for the mobile app. Same
+ * rules as the web family pages: only verified links, and grades only
+ * where the link allows academic access.
+ */
+class FamilyController extends Controller
+{
+    public function __construct(private readonly GuardianAccess $access) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        abort_unless($this->access->isParent(), 403, 'Only parents can use this.');
+
+        return response()->json(['data' => $this->access->links($request->user())->map(fn ($link) => [
+            'id' => $link->student_id,
+            'name' => $link->student->fullName(),
+            'relationship' => $link->relationship,
+            'can_view_academic' => (bool) $link->can_view_academic,
+        ])->values()]);
+    }
+
+    public function show(Request $request, Student $student): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+
+        $enrollment = $student->enrollments()->where('status', EnrollmentStatus::Active)->with(['section.grade', 'academicYear'])->first();
+        $records = AttendanceRecord::where('student_id', $student->id)
+            ->whereHas('session', fn (Builder $q) => $q->where('status', '!=', AttendanceSessionStatus::Draft)
+                ->when($enrollment, fn (Builder $q) => $q->where('academic_year_id', $enrollment->academic_year_id)));
+        $counts = (clone $records)->selectRaw('status, count(*) as total')->groupBy('status')->toBase()->pluck('total', 'status');
+        $total = (int) $counts->sum();
+
+        $data = [
+            'id' => $student->id,
+            'name' => $student->fullName(),
+            'class' => $enrollment ? trim(($enrollment->section?->grade?->name ?? '').' '.($enrollment->section?->name ?? '')) : null,
+            'academic_year' => $enrollment?->academicYear?->name,
+            'can_view_academic' => (bool) $link->can_view_academic,
+            'attendance' => [
+                'counts' => $counts,
+                'total' => $total,
+                'rate' => $total > 0 ? round((($counts['present'] ?? 0) + ($counts['late'] ?? 0)) / $total * 100, 1) : null,
+                'recent' => (clone $records)->whereIn('status', [AttendanceStatus::Absent, AttendanceStatus::Late, AttendanceStatus::Excused])
+                    ->with('session.offering.subject')
+                    ->get()
+                    ->sortByDesc('session.attendance_date')
+                    ->take(10)
+                    ->map(fn (AttendanceRecord $r) => [
+                        'date' => $r->session->attendance_date?->toDateString(),
+                        'subject' => $r->session->offering?->subject?->name,
+                        'status' => $r->status->value,
+                    ])->values(),
+            ],
+        ];
+
+        if ($link->can_view_academic) {
+            $data['assignments'] = WorkController::assignmentsFor($student)
+                ->with(['offering.subject', 'submissions' => fn ($q) => $q->where('student_id', $student->id)->with('grade')])
+                ->latest('due_at')
+                ->limit(15)
+                ->get()
+                ->map(function (Assignment $a) {
+                    $latest = $a->submissions->sortByDesc('attempt_number')->first();
+
+                    return [
+                        'id' => $a->id,
+                        'title' => $a->title,
+                        'subject' => $a->offering?->subject?->name,
+                        'due_at' => $a->due_at?->toIso8601String(),
+                        'submitted' => $latest !== null,
+                        'score' => $latest?->grade?->released_at ? $latest->grade->score : null,
+                        'max_score' => $a->max_score,
+                    ];
+                })->values();
+            $data += StudentController::academicSummary($student);
+        }
+
+        return response()->json(['data' => $data]);
+    }
+}
