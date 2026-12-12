@@ -65,8 +65,16 @@ All permissions are enforced on the server through policies, not only hidden in 
 
 ## Getting Started
 
-### Prerequisites
-- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`, `xml` (dompdf needs `dom` for report cards)
+### Quick start with Docker
+
+```bash
+docker compose up        # first run builds the image, installs everything and seeds demo data
+```
+
+Open http://localhost:8000 (demo logins below). The stack runs the app, a queue worker, the scheduler and MySQL 8.4 (on host port 3307, user `nataye` / `secret`). The code is mounted, so edits show up at once. Run tests with `docker compose exec app php artisan test`. `docker compose down -v` deletes the database.
+
+### Prerequisites (without Docker)
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`, `xml`, `gd` (dompdf needs `dom` for report cards; `gd` resizes photos)
 - Composer 2
 - Node.js 22+ and npm
 - MySQL 8+
