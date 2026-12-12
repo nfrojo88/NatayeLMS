@@ -14,6 +14,13 @@
                     @endforeach
                 </x-select>
             @endif
+            @if ($campuses->isNotEmpty())
+                <x-select label="Campus" name="campus_id" placeholder="All">
+                    @foreach ($campuses as $campus)
+                        <option value="{{ $campus->id }}" @selected(($filters['campus_id'] ?? null) == $campus->id)>{{ $campus->name }}</option>
+                    @endforeach
+                </x-select>
+            @endif
             <x-button>Filter</x-button>
         </form>
         @can('students.manage')

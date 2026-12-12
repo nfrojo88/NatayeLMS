@@ -21,6 +21,9 @@
     <table class="header">
         <tr>
             <td>
+                @if ($school->logo_path && Storage::disk('local')->exists($school->logo_path))
+                    <img src="data:{{ str_ends_with($school->logo_path, '.png') ? 'image/png' : 'image/jpeg' }};base64,{{ base64_encode(Storage::disk('local')->get($school->logo_path)) }}" alt="" style="height: 48px; float: left; margin-right: 10px">
+                @endif
                 <h1>{{ $school->name }}</h1>
                 <div class="muted">{{ collect([$school->address, $school->city, $school->country])->filter()->implode(', ') }}</div>
             </td>

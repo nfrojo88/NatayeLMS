@@ -10,6 +10,13 @@
                 <x-field label="Middle name" name="middle_name" :value="$student->middle_name" />
                 <x-field label="Last name" name="last_name" :value="$student->last_name" required />
                 <x-field label="Gender" name="gender" :value="$student->gender" />
+                @if ($campuses->isNotEmpty())
+                    <x-select label="Campus" name="campus_id" placeholder="Not set">
+                        @foreach ($campuses as $campus)
+                            <option value="{{ $campus->id }}" @selected(old('campus_id', $student->campus_id) == $campus->id)>{{ $campus->name }}</option>
+                        @endforeach
+                    </x-select>
+                @endif
             </div>
             <div class="mt-6 flex items-center gap-4">
                 <x-button>Save</x-button>
@@ -17,4 +24,24 @@
             </div>
         </x-panel>
     </form>
+
+    <x-panel title="Photo" class="mt-6 max-w-3xl">
+        <div class="flex flex-wrap items-start gap-6">
+            @include('school.students._photo', ['student' => $student, 'size' => 'h-28 w-28'])
+            <div class="space-y-3">
+                <form method="POST" action="{{ route('school.students.photo.store', $student) }}" enctype="multipart/form-data" class="space-y-3">
+                    @csrf
+                    <x-field label="New photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+                    <p class="text-xs text-slate-500">JPG, PNG or WebP, up to {{ \App\Domains\Media\StoreImage::MAX_KILOBYTES / 1024 }} MB. Hidden data such as location is removed. Only staff, the student and verified guardians can see it.</p>
+                    <x-button>Upload photo</x-button>
+                </form>
+                @if ($student->photo_path)
+                    <form method="POST" action="{{ route('school.students.photo.destroy', $student) }}">
+                        @csrf @method('DELETE')
+                        <button class="text-sm text-red-700 hover:underline">Remove photo</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </x-panel>
 </x-layouts.app>

@@ -10,7 +10,12 @@
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
-            <a href="{{ route('dashboard') }}" class="font-semibold text-indigo-700">Nataye LMS</a>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-semibold text-indigo-700">
+                @if (isset($currentSchool) && $currentSchool->logo_path)
+                    <img src="{{ route('school.logo', ['v' => $currentSchool->updated_at?->timestamp]) }}" alt="" class="h-8 w-8 rounded object-contain">
+                @endif
+                Nataye LMS
+            </a>
 
             @isset($currentSchool)
                 <span class="hidden text-sm text-slate-600 sm:inline">{{ $currentSchool->name }}</span>

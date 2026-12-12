@@ -41,7 +41,7 @@
                                     {{ $import->summary_json['created'] }} added · {{ $import->summary_json['failed'] }} failed
                                 @else — @endif
                             </td>
-                            <td class="px-4 py-2 text-slate-500">{{ $import->created_at->format('M j, Y H:i') }} · {{ $import->createdBy?->name }}</td>
+                            <td class="px-4 py-2 text-slate-500">{{ $currentSchool->local($import->created_at, 'M j, Y H:i') }} · {{ $import->createdBy?->name }}</td>
                         </tr>
                     @endforeach
                 </x-table>

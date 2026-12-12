@@ -16,8 +16,8 @@
                     </td>
                     <td class="px-4 py-2 text-slate-600">{{ $announcement->audience_type->label() }}</td>
                     <td class="px-4 py-2 text-slate-600">{{ $announcement->createdBy?->name ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ $announcement->published_at?->format('M j, Y') ?? '—' }}</td>
-                    <td class="px-4 py-2">{{ $announcement->expires_at?->format('M j, Y') ?? '—' }}</td>
+                    <td class="px-4 py-2">{{ $currentSchool->local($announcement->published_at, 'M j, Y') ?: '—' }}</td>
+                    <td class="px-4 py-2">{{ $currentSchool->local($announcement->expires_at, 'M j, Y') ?: '—' }}</td>
                     <td class="px-4 py-2"><x-badge :color="$announcement->status->color()">{{ $announcement->status->label() }}</x-badge></td>
                 </tr>
             @endforeach

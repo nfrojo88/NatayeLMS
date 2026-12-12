@@ -19,6 +19,13 @@
                     @endforeach
                 </x-select>
                 <x-field label="Hire date" name="hire_date" type="date" :value="$profile?->hire_date?->toDateString()" />
+                @if ($campuses->isNotEmpty())
+                    <x-select label="Campus" name="campus_id" placeholder="Not set">
+                        @foreach ($campuses as $campus)
+                            <option value="{{ $campus->id }}" @selected(old('campus_id', $membership->campus_id) == $campus->id)>{{ $campus->name }}</option>
+                        @endforeach
+                    </x-select>
+                @endif
             </div>
             <div class="mt-4"><x-button>Save profile</x-button></div>
         </form>

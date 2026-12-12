@@ -3,9 +3,9 @@
         <a href="{{ route('school.classes.show', $session->offering) }}" class="text-indigo-700 hover:underline">← {{ $session->offering->label() }}</a>
         <span>{{ $session->attendance_date->format('l, F j, Y') }}</span>
         <x-badge :color="$session->status->color()">{{ $session->status->label() }}</x-badge>
-        <span>Recorded by {{ $session->recordedBy?->user->name ?? '—' }}{{ $session->submitted_at ? ', submitted '.$session->submitted_at->format('M j, H:i') : '' }}</span>
+        <span>Recorded by {{ $session->recordedBy?->user->name ?? '—' }}{{ $session->submitted_at ? ', submitted '.$currentSchool->local($session->submitted_at, 'M j, H:i') : '' }}</span>
         @if ($session->approved_at)
-            <span>Approved by {{ $session->approvedBy?->user->name ?? '—' }}, {{ $session->approved_at->format('M j, H:i') }}</span>
+            <span>Approved by {{ $session->approvedBy?->user->name ?? '—' }}, {{ $currentSchool->local($session->approved_at, 'M j, H:i') }}</span>
         @endif
         @can('attendance.approve')
             @if ($session->status === \App\Domains\Attendance\Enums\AttendanceSessionStatus::Submitted)
@@ -34,7 +34,7 @@
                 <td class="px-4 py-2 text-xs text-slate-600">
                     @foreach ($record->changeLogs as $log)
                         <p>{{ $log->old_status->label() }} → {{ $log->new_status->label() }} · {{ $log->reason }}
-                            <span class="text-slate-400">({{ $log->changedBy?->name ?? '—' }}, {{ $log->changed_at->format('M j, H:i') }})</span></p>
+                            <span class="text-slate-400">({{ $log->changedBy?->name ?? '—' }}, {{ $currentSchool->local($log->changed_at, 'M j, H:i') }})</span></p>
                     @endforeach
                     @can('attendance.approve')
                         @unless ($session->isDraft())

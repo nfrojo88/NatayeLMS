@@ -12,6 +12,7 @@ use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Tenancy\Rules\InSchool;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\School\Students\StudentController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -67,6 +68,7 @@ class StaffController extends Controller
             'membership' => $membership->load(['user', 'roles']),
             'roles' => $this->staffRoles(),
             'profile' => StaffProfile::firstWhere('user_id', $membership->user_id),
+            'campuses' => StudentController::campusChoices($membership->campus_id),
         ]);
     }
 
@@ -93,7 +95,13 @@ class StaffController extends Controller
             'job_title' => ['nullable', 'string', 'max:100'],
             'employment_status' => ['required', Rule::in(StaffProfile::EMPLOYMENT_STATUSES)],
             'hire_date' => ['nullable', 'date'],
+            'campus_id' => ['nullable', 'integer', InSchool::exists('campuses')],
         ]);
+
+        if (array_key_exists('campus_id', $data)) {
+            $membership->update(['campus_id' => $data['campus_id']]);
+            unset($data['campus_id']);
+        }
 
         StaffProfile::updateOrCreate(['user_id' => $membership->user_id], $data);
 

@@ -19,12 +19,14 @@ use App\Http\Controllers\School\Assessment\AssignmentController;
 use App\Http\Controllers\School\Assessment\GradingScaleController;
 use App\Http\Controllers\School\Assessment\ReportCardController;
 use App\Http\Controllers\School\Assessment\ResultController;
+use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\ImportController;
 use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
+use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
@@ -64,9 +66,17 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('school')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+        Route::get('/school/logo', [PictureController::class, 'logo'])->name('school.logo');
+
         Route::middleware('can:school.settings.manage')->group(function () {
             Route::get('/school/settings', [SettingsController::class, 'edit'])->name('school.settings.edit');
             Route::put('/school/settings', [SettingsController::class, 'update'])->name('school.settings.update');
+            Route::post('/school/logo', [PictureController::class, 'storeLogo'])->name('school.logo.store');
+            Route::get('/school/campuses', [CampusController::class, 'index'])->name('school.campuses.index');
+            Route::post('/school/campuses', [CampusController::class, 'store'])->name('school.campuses.store');
+            Route::put('/school/campuses/{campus}', [CampusController::class, 'update'])->name('school.campuses.update');
+            Route::delete('/school/campuses/{campus}', [CampusController::class, 'destroy'])->name('school.campuses.destroy');
+            Route::delete('/school/logo', [PictureController::class, 'destroyLogo'])->name('school.logo.destroy');
         });
 
         Route::prefix('staff')->name('school.staff.')->group(function () {
@@ -126,6 +136,8 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/promote', [PromotionController::class, 'store'])->name('promote.store');
                 Route::get('/{student}/edit', [StudentController::class, 'edit'])->name('edit');
                 Route::put('/{student}', [StudentController::class, 'update'])->name('update');
+                Route::post('/{student}/photo', [PictureController::class, 'storePhoto'])->name('photo.store');
+                Route::delete('/{student}/photo', [PictureController::class, 'destroyPhoto'])->name('photo.destroy');
                 Route::post('/{student}/enrollments', [EnrollmentController::class, 'store'])->name('enroll');
                 Route::post('/{student}/move', [EnrollmentController::class, 'move'])->name('move');
                 Route::post('/{student}/leave', [EnrollmentController::class, 'leave'])->name('leave');
@@ -136,6 +148,9 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/{student}/guardians/{link}/verify', [GuardianLinkController::class, 'verify'])->name('guardians.verify');
                 Route::delete('/{student}/guardians/{link}', [GuardianLinkController::class, 'destroy'])->name('guardians.destroy');
             });
+
+            // Shown to staff, the student and verified guardians (checked in the controller).
+            Route::get('/{student}/photo', [PictureController::class, 'photo'])->name('photo');
 
             Route::middleware('can:students.view')->group(function () {
                 Route::get('/', [StudentController::class, 'index'])->name('index');

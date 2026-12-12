@@ -13,7 +13,7 @@
             @foreach ($announcements as $announcement)
                 <x-panel>
                     <h2 class="font-semibold"><a href="{{ route('school.announcements.show', $announcement) }}" class="hover:text-indigo-700">{{ $announcement->title }}</a></h2>
-                    <p class="mb-2 text-xs text-slate-500">{{ $announcement->published_at->translatedFormat('M j, Y H:i') }} · {{ $announcement->audience_type->label() }}</p>
+                    <p class="mb-2 text-xs text-slate-500">{{ $currentSchool->local($announcement->published_at, 'M j, Y H:i') }} · {{ $announcement->audience_type->label() }}</p>
                     <p class="whitespace-pre-line text-sm text-slate-700">{{ Str::limit($announcement->body, 400) }}</p>
                 </x-panel>
             @endforeach

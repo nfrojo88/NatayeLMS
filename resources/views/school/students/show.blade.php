@@ -1,5 +1,6 @@
 <x-layouts.app :title="$student->fullName()">
     <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
+        @include('school.students._photo', ['student' => $student, 'size' => 'h-14 w-14'])
         <span class="font-mono">{{ $student->admission_number }}</span>
         @include('school.students._status', ['status' => $student->status])
         @if ($activeEnrollment)
@@ -16,9 +17,12 @@
     <div class="grid gap-6 lg:grid-cols-2">
         <x-panel title="Details">
             <dl class="grid grid-cols-3 gap-2 text-sm">
-                <dt class="text-slate-500">Date of birth</dt><dd class="col-span-2">{{ $student->date_of_birth?->format('M j, Y') ?? '—' }}</dd>
+                <dt class="text-slate-500">Date of birth</dt><dd class="col-span-2">{{ $student->date_of_birth?->format('M j, Y') ?: '—' }}</dd>
                 <dt class="text-slate-500">Gender</dt><dd class="col-span-2">{{ $student->gender ?? '—' }}</dd>
-                <dt class="text-slate-500">Admitted</dt><dd class="col-span-2">{{ $student->admission_date?->format('M j, Y') ?? '—' }}</dd>
+                @if ($student->campus)
+                    <dt class="text-slate-500">Campus</dt><dd class="col-span-2">{{ $student->campus->name }}</dd>
+                @endif
+                <dt class="text-slate-500">Admitted</dt><dd class="col-span-2">{{ $student->admission_date?->format('M j, Y') ?: '—' }}</dd>
             </dl>
         </x-panel>
 
@@ -100,7 +104,7 @@
                             </div>
                             <div class="text-xs text-slate-500">
                                 {{ collect([$link->guardian->phone, $link->guardian->email])->filter()->join(' · ') }}
-                                @if ($link->isVerified()) · verified {{ $link->verified_at->format('M j, Y') }}{{ $link->verifiedBy ? ' by '.$link->verifiedBy->name : '' }} @endif
+                                @if ($link->isVerified()) · verified {{ $currentSchool->local($link->verified_at, 'M j, Y') }}{{ $link->verifiedBy ? ' by '.$link->verifiedBy->name : '' }} @endif
                             </div>
                         </li>
                     @endforeach
@@ -153,7 +157,7 @@
                 @foreach ($student->statusChanges as $change)
                     <li class="py-1.5">
                         <span class="font-medium">{{ $change->to_status->label() }}</span>
-                        <span class="text-slate-500">· {{ $change->changed_at->format('M j, Y') }}{{ $change->changedBy ? ' · '.$change->changedBy->name : '' }}</span>
+                        <span class="text-slate-500">· {{ $currentSchool->local($change->changed_at, 'M j, Y') }}{{ $change->changedBy ? ' · '.$change->changedBy->name : '' }}</span>
                         @if ($change->reason) <div class="text-xs text-slate-500">{{ $change->reason }}</div> @endif
                     </li>
                 @endforeach

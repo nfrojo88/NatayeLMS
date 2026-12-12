@@ -10,6 +10,8 @@ use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
+use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Tenancy\Models\Campus;
 use App\Domains\Tenancy\Rules\InSchool;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +29,7 @@ class StudentController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(StudentStatus::class)],
             'section_id' => ['nullable', 'integer'],
+            'campus_id' => ['nullable', 'integer'],
         ]);
 
         $students = Student::query()
@@ -37,7 +40,8 @@ class StudentController extends Controller
             ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
             ->when($filters['section_id'] ?? null, fn (Builder $q, int $sectionId) => $q
                 ->whereHas('activeEnrollment', fn (Builder $q) => $q->where('section_id', $sectionId)))
-            ->with('activeEnrollment.section.grade')
+            ->when($filters['campus_id'] ?? null, fn (Builder $q, int $campusId) => $q->where('campus_id', $campusId))
+            ->with(['activeEnrollment.section.grade', 'campus'])
             ->orderBy('last_name')->orderBy('first_name')
             ->paginate(25)
             ->withQueryString();
@@ -46,7 +50,23 @@ class StudentController extends Controller
             'students' => $students,
             'filters' => $filters,
             'sections' => $this->currentYearSections(),
+            'campuses' => self::campusChoices(null),
         ]);
+    }
+
+    /**
+     * Active campuses (plus the current one), or none when campuses are off.
+     *
+     * @return Collection<int, Campus>
+     */
+    public static function campusChoices(?int $currentId): Collection
+    {
+        if (! app(CurrentSchool::class)->require()->setting('campuses_enabled')) {
+            return collect();
+        }
+
+        return Campus::where(fn ($q) => $q->where('status', Campus::ACTIVE)->when($currentId, fn ($q) => $q->orWhere('id', $currentId)))
+            ->orderBy('name')->get();
     }
 
     public function create(): View
@@ -119,7 +139,7 @@ class StudentController extends Controller
 
     public function edit(Student $student): View
     {
-        return view('school.students.edit', ['student' => $student]);
+        return view('school.students.edit', ['student' => $student, 'campuses' => self::campusChoices($student->campus_id)]);
     }
 
     public function update(Request $request, Student $student): RedirectResponse
@@ -132,7 +152,12 @@ class StudentController extends Controller
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', 'string', 'max:20'],
             'admission_date' => ['nullable', 'date'],
+            'campus_id' => ['nullable', 'integer', InSchool::exists('campuses')],
         ]);
+
+        if (! array_key_exists('campus_id', $data)) {
+            unset($data['campus_id']); // campuses turned off: keep the current one
+        }
 
         $student->update($data);
 

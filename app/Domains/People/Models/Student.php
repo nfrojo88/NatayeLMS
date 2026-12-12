@@ -7,6 +7,7 @@ use App\Domains\Academics\Models\Enrollment;
 use App\Domains\Audit\Concerns\Auditable;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\Tenancy\Concerns\BelongsToSchool;
+use App\Domains\Tenancy\Models\Campus;
 use App\Models\User;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -41,6 +42,14 @@ class Student extends Model
     public function fullName(): string
     {
         return collect([$this->first_name, $this->middle_name, $this->last_name])->filter()->join(' ');
+    }
+
+    /**
+     * @return BelongsTo<Campus, $this>
+     */
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
     }
 
     /**

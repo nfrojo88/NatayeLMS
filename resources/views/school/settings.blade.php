@@ -36,6 +36,7 @@
                 <input type="checkbox" name="settings[campuses_enabled]" value="1" @checked(old('settings.campuses_enabled', $school->setting('campuses_enabled'))) class="rounded border-slate-300">
                 This school has more than one campus
             </label>
+            <p class="ml-6 text-xs"><a href="{{ route('school.campuses.index') }}" class="text-indigo-700 hover:underline">Manage campuses</a></p>
             <input type="hidden" name="settings[allow_late_submissions]" value="0">
             <label class="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="settings[allow_late_submissions]" value="1" @checked(old('settings.allow_late_submissions', $school->setting('allow_late_submissions'))) class="rounded border-slate-300">
@@ -45,4 +46,27 @@
 
         <x-button>Save settings</x-button>
     </form>
+
+    <section class="mt-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
+        <h2 class="mb-4 font-semibold">Logo</h2>
+        <div class="flex flex-wrap items-start gap-6">
+            @if ($school->logo_path)
+                <img src="{{ route('school.logo', ['v' => $school->updated_at?->timestamp]) }}" alt="School logo" class="h-20 w-20 rounded border border-slate-200 object-contain">
+            @endif
+            <div class="space-y-3">
+                <form method="POST" action="{{ route('school.logo.store') }}" enctype="multipart/form-data" class="space-y-3">
+                    @csrf
+                    <x-field label="Logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" required />
+                    <p class="text-xs text-slate-500">Shown in the header and on report cards. PNG with a transparent background works best.</p>
+                    <x-button>Upload logo</x-button>
+                </form>
+                @if ($school->logo_path)
+                    <form method="POST" action="{{ route('school.logo.destroy') }}">
+                        @csrf @method('DELETE')
+                        <button class="text-sm text-red-700 hover:underline">Remove logo</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </section>
 </x-layouts.app>
