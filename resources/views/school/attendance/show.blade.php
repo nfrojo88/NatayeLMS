@@ -1,27 +1,27 @@
-<x-layouts.app :title="'Attendance · '.$session->offering->label()">
+<x-layouts.app :title="__('Attendance').' · '.$session->offering->label()">
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
         <a href="{{ route('school.classes.show', $session->offering) }}" class="text-indigo-700 hover:underline">← {{ $session->offering->label() }}</a>
-        <span>{{ $session->attendance_date->format('l, F j, Y') }}</span>
+        <span>{{ $session->attendance_date->translatedFormat('l, F j, Y') }}</span>
         <x-badge :color="$session->status->color()">{{ $session->status->label() }}</x-badge>
-        <span>Recorded by {{ $session->recordedBy?->user->name ?? '—' }}{{ $session->submitted_at ? ', submitted '.$currentSchool->local($session->submitted_at, 'M j, H:i') : '' }}</span>
+        <span>{{ __('Recorded by :name', ['name' => $session->recordedBy?->user->name ?? '—']) }}{{ $session->submitted_at ? ', '.__('submitted :time', ['time' => $currentSchool->local($session->submitted_at, 'M j, H:i')]) : '' }}</span>
         @if ($session->approved_at)
-            <span>Approved by {{ $session->approvedBy?->user->name ?? '—' }}, {{ $currentSchool->local($session->approved_at, 'M j, H:i') }}</span>
+            <span>{{ __('Approved by :name', ['name' => $session->approvedBy?->user->name ?? '—']) }}, {{ $currentSchool->local($session->approved_at, 'M j, H:i') }}</span>
         @endif
         @can('attendance.approve')
             @if ($session->status === \App\Domains\Attendance\Enums\AttendanceSessionStatus::Submitted)
                 <form method="POST" action="{{ route('school.attendance.approve', $session) }}">
                     @csrf
-                    <x-button>Approve</x-button>
+                    <x-button>{{ __('Approve') }}</x-button>
                 </form>
             @endif
         @endcan
     </div>
 
     @if ($session->isDraft())
-        <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">This register is still a draft and has not been submitted.</p>
+        <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('This register is still a draft and has not been submitted.') }}</p>
     @endif
 
-    <x-table :headers="['Student', 'Status', 'Minutes late', 'Remarks', 'History']">
+    <x-table :headers="[__('Student'), __('Status'), __('Minutes late'), __('Remarks'), __('History')]">
         @foreach ($records as $record)
             <tr class="align-top">
                 <td class="px-4 py-2">
@@ -39,7 +39,7 @@
                     @can('attendance.approve')
                         @unless ($session->isDraft())
                             <details class="mt-1">
-                                <summary class="cursor-pointer text-indigo-700">Correct</summary>
+                                <summary class="cursor-pointer text-indigo-700">{{ __('Correct') }}</summary>
                                 <form method="POST" action="{{ route('school.attendance.correct', $record) }}" class="mt-2 space-y-2">
                                     @csrf @method('PUT')
                                     <select name="status" class="rounded-md border border-slate-300 px-2 py-1 text-sm">
@@ -47,10 +47,10 @@
                                             <option value="{{ $status->value }}" @selected($record->status === $status)>{{ $status->label() }}</option>
                                         @endforeach
                                     </select>
-                                    <input type="number" name="minutes_late" min="0" max="600" value="{{ $record->minutes_late }}" placeholder="Minutes late" class="w-28 rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <input type="text" name="remarks" maxlength="255" value="{{ $record->remarks }}" placeholder="Remarks" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <input type="text" name="reason" maxlength="255" required placeholder="Reason for the change (required)" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <button class="rounded-md bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700">Save correction</button>
+                                    <input type="number" name="minutes_late" min="0" max="600" value="{{ $record->minutes_late }}" placeholder="{{ __('Minutes late') }}" class="w-28 rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <input type="text" name="remarks" maxlength="255" value="{{ $record->remarks }}" placeholder="{{ __('Remarks') }}" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <input type="text" name="reason" maxlength="255" required placeholder="{{ __('Reason for the change (required)') }}" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <button class="rounded-md bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700">{{ __('Save correction') }}</button>
                                 </form>
                             </details>
                         @endunless

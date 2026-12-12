@@ -70,6 +70,13 @@ Record each approved product or technical decision here. Use one row per decisio
 | 60 | 2026-12-12 | Dates use the **Gregorian calendar** with Amharic month and day names. The **Ethiopian calendar** is not supported yet | Proposed | — | Needs a calendar conversion library and a decision on which dates to show in it | Localization |
 | 61 | 2026-12-12 | The Amharic text was written by the developer and **must be reviewed by a native speaker** (ideally a teacher) before the pilot | Proposed | — | Wording for children and parents must be natural and correct | Localization |
 
+| 62 | 2026-12-12 | A **route sweep test** calls every route with another school's records, signed in as that school's admin; any answer other than 403/404 fails. New routes are covered automatically; a route with a parameter the test does not know fails until it is added | Proposed (in use) | — | Catches a missing tenant check on new pages | Tenancy |
+| 63 | 2026-12-12 | Decision #35 completed: all staff and student pages show times in the **school's time zone** | Proposed (in use) | — | Replaces the open point in #35 | All |
+| 64 | 2026-12-12 | Student photos and the school logo are **re-encoded** (JPEG/PNG/WebP in, JPEG or PNG out, max 40 MP and 5 MB) so camera data such as GPS location is removed; stored on the private disk. Photos are visible to staff with `students.view`, the student, verified guardians and teachers of the student's current section | Proposed (in use) | — | Children's photos are personal data; teachers need to recognise their students | Students, Media |
+| 65 | 2026-12-12 | Campuses are managed in school settings (`school.settings.manage`). A campus with students or staff placed on it cannot be deleted, only deactivated. Campus fields show only when the school's campuses setting is on | Proposed (in use) | — | Multi-campus schools without changing single-campus ones | Tenancy |
+| 66 | 2026-12-12 | **Docker Compose** is for local development only (`php artisan serve`, MySQL 8.4 on port 3307). Production stays on the deployment checklist in PILOT_READINESS.md. The image build downloads Debian packages; it was tested with a reduced image in the build sandbox, not end to end | Proposed | — | One command to try the system on any computer | Setup |
+| 67 | 2026-12-12 | Amharic second pass: **teacher pages** are translated. Admin setup pages and the short status messages after saving are still English; they come next if schools want them | Proposed (in use) | — | Teachers use the system daily; setup is done by a few admins | Localization |
+
 ## Template
 
 ```

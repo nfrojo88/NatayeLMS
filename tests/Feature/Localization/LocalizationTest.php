@@ -107,6 +107,26 @@ class LocalizationTest extends TestCase
      * Every phrase passed to __() or trans_choice() has an Amharic
      * translation with the same :placeholders.
      */
+    public function test_teacher_pages_show_in_amharic(): void
+    {
+        $teacher = $this->teacher;
+        $teacher->forceFill(['locale' => 'am'])->save();
+
+        $pages = [
+            route('school.classes.index') => 'ክፍሎቼ',
+            route('school.classes.show', $this->offering) => 'ኮርስ አዘጋጅ',
+            route('school.classes.attendance', $this->offering) => 'ሁሉንም እንደተገኙ ምልክት አድርግ',
+            route('school.classes.assignments.create', $this->offering) => 'አዲስ የቤት ሥራ',
+            route('school.classes.assessments.create', $this->offering) => 'አዲስ ምዘና',
+            route('school.classes.results', $this->offering) => 'የውጤት መዝገብ',
+        ];
+
+        foreach ($pages as $url => $phrase) {
+            $this->actingInSchool($teacher, $this->school)->get($url)
+                ->assertOk()->assertSee($phrase, false)->assertDontSee('>Save draft<', false);
+        }
+    }
+
     public function test_every_translatable_phrase_has_an_amharic_translation(): void
     {
         $amharic = json_decode(File::get(lang_path('am.json')), true, flags: JSON_THROW_ON_ERROR);

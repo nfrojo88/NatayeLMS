@@ -255,7 +255,7 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 
 ### Phase 6 — Extended Learning (after pilot)
 - [x] EduTube video integration: school video library (YouTube links or uploaded MP4/WebM), subject/grade/topic metadata, draft → published, viewer reports and moderation (block/restore), watch progress, video lessons
-- [x] Multilingual UI: **Amharic** (`lang/am.json`, `lang/am/*.php`), language switcher, per-user and per-school default, API `Accept-Language`. Student and parent pages, menus and sign-in are translated; staff/admin pages still English (Decision #59)
+- [x] Multilingual UI: **Amharic** (`lang/am.json`, `lang/am/*.php`), language switcher, per-user and per-school default, API `Accept-Language`. Student and parent pages, menus and sign-in are translated; teacher pages added in Phase 7; admin pages still English (Decisions #59, #67)
 - [x] REST API via Sanctum for mobile apps (`/api/v1`): device tokens, school chosen by header, student learning, results, notifications, announcements, parent child views, videos
 - [ ] SMS / push notifications. **Postponed** by the product owner (2026-12-12)
 - [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11). **Postponed** by the product owner (2026-12-12)
@@ -305,16 +305,27 @@ From Blueprint §13. A module is done when:
 - **Schema changes:** update the blueprint's database section and this plan in the same PR as the migration.
 - **Releases:** tag at the end of each phase (`v0.1.0` = Phase 1, …, `v1.0.0` = Phase 5 pilot-ready).
 
+### Phase 7 — Pilot completion
+Items deferred from earlier phases that needed no outside decision.
+
+- [x] Cross-school isolation sweep: a test signs in as another school's admin and calls **every** route with the demo school's records (web and API); each must answer 403 or 404
+- [x] All times shown in the **school's time zone** (attendance, imports, student profile, announcements)
+- [x] **Student photos** and **school logo**: re-encoded on upload (removes location data), private disk, shown to staff with `students.view`, the student, their verified guardians and the student's teachers. The logo appears in the header, settings and report cards
+- [x] **Campuses**: create, edit, deactivate, delete when empty; place students and staff on a campus; filter students by campus
+- [x] **Docker Compose** for local development: app, queue worker, scheduler, MySQL 8.4
+- [x] **Amharic for teacher pages**: classes, attendance, courses, lessons, assignments, assessments, gradebook, announcements, video form and moderation. Admin setup pages (academics, staff, imports, settings, report cards, grading, reports, platform) and staff status messages are still English
+
 ---
 
 ## 10. Progress Tracker
 
 | Phase | Name | Status |
 |-------|------|--------|
-| 0 | Project Setup | Done (Docker setup and error tracking still open) |
+| 0 | Project Setup | Done (Docker added in Phase 7; error tracking still open) |
 | 1 | Foundation | Done — 62 tests passing |
-| 2 | School Operations | Done — 99 tests passing (student photos and campus UI deferred) |
+| 2 | School Operations | Done — 99 tests passing (student photos and campuses added in Phase 7) |
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
 | 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging deferred; retention policy awaiting sign-off) |
 | 6 | Extended Learning | Done for now — video library, mobile API and Amharic, 184 tests passing; SMS/push and AI tutor postponed |
+| 7 | Pilot completion | Done — isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages; 193 tests passing |

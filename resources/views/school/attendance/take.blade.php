@@ -1,14 +1,14 @@
-<x-layouts.app :title="'Attendance · '.$offering->label()">
+<x-layouts.app :title="__('Attendance').' · '.$offering->label()">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <p class="text-sm"><a href="{{ route('school.classes.show', $offering) }}" class="text-indigo-700 hover:underline">← {{ $offering->label() }}</a></p>
         <form method="GET" class="flex items-end gap-2">
-            <x-field label="Date" name="date" type="date" :value="$date->toDateString()" :max="$today->toDateString()" />
-            <button class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">Change</button>
+            <x-field :label="__('Date')" name="date" type="date" :value="$date->toDateString()" :max="$today->toDateString()" />
+            <button class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">{{ __('Change') }}</button>
         </form>
     </div>
 
     @if ($students->isEmpty())
-        <x-empty-state title="No students">No students are enrolled in {{ $offering->section->label() }}.</x-empty-state>
+        <x-empty-state :title="__('No students')">{{ __('No students are enrolled in :section.', ['section' => $offering->section->label()]) }}</x-empty-state>
     @else
         <form method="POST" action="{{ route('school.classes.attendance.store', $offering) }}">
             @csrf
@@ -17,16 +17,16 @@
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p class="text-slate-600">
                     {{ $date->format('l, F j, Y') }} ·
-                    {{ $session ? 'Draft saved '.$session->updated_at->diffForHumans() : 'Not started' }}
+                    {{ $session ? __('Draft saved :time', ['time' => $session->updated_at->diffForHumans()]) : __('Not started') }}
                 </p>
                 <button type="button" class="text-indigo-700 hover:underline"
-                    onclick="document.querySelectorAll('input[type=radio][value=present]').forEach(r => r.checked = true)">Mark everyone present</button>
+                    onclick="document.querySelectorAll('input[type=radio][value=present]').forEach(r => r.checked = true)">{{ __('Mark everyone present') }}</button>
             </div>
 
             @error('attendance_date') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
             @error('marks') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
 
-            <x-table :headers="['Student', 'Status', 'Minutes late', 'Remarks']">
+            <x-table :headers="[__('Student'), __('Status'), __('Minutes late'), __('Remarks')]">
                 @foreach ($students as $student)
                     @php($record = $records->get($student->id))
                     @php($current = old("marks.{$student->id}.status", $record?->status->value))
@@ -62,9 +62,9 @@
             </x-table>
 
             <div class="mt-4 flex flex-wrap items-center gap-3">
-                <x-button name="action" value="submit">Submit attendance</x-button>
-                <button type="submit" name="action" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">Save draft</button>
-                <span class="text-xs text-slate-500">After submitting, changes need an approver and a reason.</span>
+                <x-button name="action" value="submit">{{ __('Submit attendance') }}</x-button>
+                <button type="submit" name="action" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Save draft') }}</button>
+                <span class="text-xs text-slate-500">{{ __('After submitting, changes need an approver and a reason.') }}</span>
             </div>
         </form>
     @endif

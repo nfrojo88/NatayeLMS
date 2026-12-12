@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)), then Phase 6. See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Phases 6–7 added the video library, a mobile API, Amharic, student photos, campuses and Docker. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -22,8 +22,8 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 ## Key Capabilities
 
 - **Multiple schools on one platform**, with strict data isolation between schools
-- **School setup:** academic years, terms, grades, sections, subjects, campuses
-- **Student information:** admissions, enrollment, guardians, status history
+- **School setup:** academic years, terms, grades, sections, subjects, campuses, school logo
+- **Student information:** admissions, enrollment, guardians, status history, photos
 - **Teaching & learning:** courses, modules, lessons, resources, progress tracking
 - **Attendance:** per class session, with an audited correction workflow
 - **Assignments:** submissions, grading, feedback, release controls
@@ -33,7 +33,7 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 - **Reports:** enrollment, attendance, performance, and audit
 - **Video library:** YouTube links or uploaded videos, by subject and grade, with moderation and watch progress; videos can be lessons
 - **Mobile API:** token-based REST API (`/api/v1`) for student and parent apps
-- **Languages:** English and Amharic (አማርኛ), chosen per user with a school-wide default
+- **Languages:** English and Amharic (አማርኛ), chosen per user with a school-wide default (student, parent and teacher pages)
 
 ## User Roles
 
@@ -222,6 +222,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 4 | Assignments, exams, grading, report cards ✅ |
 | 5 | Parent portal, notifications, reports, pilot readiness ✅ |
 | 6 | Video library ✅, mobile API ✅, Amharic ✅ (SMS/push and AI tutor postponed) |
+| 7 | Pilot completion ✅: isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

@@ -1,11 +1,11 @@
-<x-layouts.app title="Courses">
-    <p class="mb-4 text-sm text-slate-600">A course is created from a class page, so its students come from that class. Several sections of a grade can share one course.</p>
+<x-layouts.app :title="__('Courses')">
+    <p class="mb-4 text-sm text-slate-600">{{ __('A course is created from a class page, so its students come from that class. Several sections of a grade can share one course.') }}</p>
     @if ($courses->isEmpty())
-        <x-empty-state title="No courses yet">
-            Open one of your <a href="{{ route('school.classes.index') }}" class="text-indigo-700 hover:underline">classes</a> and choose “Set up course”.
+        <x-empty-state :title="__('No courses yet')">
+            {!! __('Open one of your :classes and choose “Set up course”.', ['classes' => '<a href="'.e(route('school.classes.index')).'" class="text-indigo-700 hover:underline">'.e(__('classes')).'</a>']) !!}
         </x-empty-state>
     @else
-        <x-table :headers="['Course', 'Subject / grade', 'Taught to', 'Modules', 'Lessons', 'Status']">
+        <x-table :headers="[__('Course'), __('Subject / grade'), __('Taught to'), __('Modules'), __('Lessons'), __('Status')]">
             @foreach ($courses as $course)
                 <tr>
                     <td class="px-4 py-2"><a href="{{ route('school.courses.show', $course) }}" class="font-medium text-indigo-700 hover:underline">{{ $course->title }}</a></td>

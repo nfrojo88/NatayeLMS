@@ -1,13 +1,13 @@
-<x-layouts.app title="Manage announcements">
+<x-layouts.app :title="__('Manage announcements')">
     <p class="mb-6 flex gap-4 text-sm">
-        <a href="{{ route('school.announcements.index') }}" class="text-indigo-700 hover:underline">← Announcements</a>
-        <a href="{{ route('school.announcements.create') }}" class="text-indigo-700 hover:underline">New announcement</a>
+        <a href="{{ route('school.announcements.index') }}" class="text-indigo-700 hover:underline">← {{ __('Announcements') }}</a>
+        <a href="{{ route('school.announcements.create') }}" class="text-indigo-700 hover:underline">{{ __('New announcement') }}</a>
     </p>
 
     @if ($announcements->isEmpty())
-        <x-empty-state title="Nothing yet">Announcements you write appear here, including drafts.</x-empty-state>
+        <x-empty-state :title="__('Nothing yet')">{{ __('Announcements you write appear here, including drafts.') }}</x-empty-state>
     @else
-        <x-table :headers="['Title', 'Audience', 'Author', 'Published', 'Expires', 'Status']">
+        <x-table :headers="[__('Title'), __('Audience'), __('Author'), __('Published'), __('Expires'), __('Status')]">
             @foreach ($announcements as $announcement)
                 <tr>
                     <td class="px-4 py-2">
