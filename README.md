@@ -238,6 +238,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 10 | School calendar and account help ✅: holidays that stop attendance, "Coming up" on the dashboard, correcting emails and resetting two-step sign-in |
 | 11 | Timetables and stricter security ✅: weekly timetables for students, teachers and parents, guardian account help, no inline JavaScript |
 | 12 | Daily overview ✅: today's classes and work due for students and parents, a to-do list for teachers |
+| 13 | Guardian management ✅: all guardians in one list, verify many links at once, edit details and what each guardian may do |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

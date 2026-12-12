@@ -75,6 +75,9 @@
                     @can('students.view')
                         <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">{{ __('Students') }}</a>
                     @endcan
+                    @can('guardians.manage')
+                        <a href="{{ route('school.guardians.index') }}" class="hover:text-indigo-700">{{ __('Guardians') }}</a>
+                    @endcan
                     @can('academics.view')
                         <a href="{{ route('school.academics.years.index') }}" class="hover:text-indigo-700">{{ __('Academics') }}</a>
                     @endcan

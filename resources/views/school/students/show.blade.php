@@ -85,7 +85,7 @@
                         <li class="py-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span>
-                                    <span class="font-medium">{{ $link->guardian->full_name }}</span>
+                                    @can('guardians.manage')<a href="{{ route('school.guardians.show', $link->guardian) }}" class="font-medium text-indigo-700 hover:underline">{{ $link->guardian->full_name }}</a>@else<span class="font-medium">{{ $link->guardian->full_name }}</span>@endcan
                                     <span class="text-slate-500">· {{ $link->relationship }}</span>
                                     @if ($link->is_primary) <x-badge color="indigo">{{ __('Primary') }}</x-badge> @endif
                                     @if ($link->isVerified())

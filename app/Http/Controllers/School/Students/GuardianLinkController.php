@@ -37,8 +37,8 @@ class GuardianLinkController extends Controller
         $verify->handle($link);
 
         return back()->with('status', $link->guardian->email
-            ? 'Guardian verified and invited to the parent portal.'
-            : 'Guardian verified. Add an email address to give them portal access.');
+            ? __('Guardian verified and invited to the parent portal.')
+            : __('Guardian verified. Add an email address to give them portal access.'));
     }
 
     public function destroy(Student $student, StudentGuardian $link): RedirectResponse

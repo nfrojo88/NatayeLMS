@@ -35,6 +35,7 @@ use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\EnrollmentController;
+use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
@@ -137,6 +138,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::middleware('can:timetable.manage')->group(function () {
             Route::post('/timetable/sections/{section}', [TimetableController::class, 'store'])->name('school.timetable.store');
             Route::delete('/timetable/sections/{section}/{entry}', [TimetableController::class, 'destroy'])->name('school.timetable.destroy');
+        });
+
+        // All guardians of the school (Phase 13).
+        Route::prefix('guardians')->name('school.guardians.')->middleware('can:guardians.manage')->group(function () {
+            Route::get('/', [GuardianController::class, 'index'])->name('index');
+            Route::post('/verify', [GuardianController::class, 'verifyMany'])->middleware('throttle:20,1')->name('verify');
+            Route::get('/{guardian}', [GuardianController::class, 'show'])->name('show');
+            Route::put('/{guardian}', [GuardianController::class, 'update'])->name('update');
+            Route::put('/{guardian}/links/{link}', [GuardianController::class, 'updateLink'])->name('links.update');
         });
 
         // Students, guardians and enrollment (Phase 2).

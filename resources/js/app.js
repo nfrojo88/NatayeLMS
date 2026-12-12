@@ -68,3 +68,10 @@ document.querySelectorAll('[data-source-switch]').forEach((input) => {
         document.querySelectorAll('[data-source]').forEach((el) => { el.hidden = el.dataset.source !== input.value; });
     });
 });
+
+// "Select all": tick every checkbox matching the selector.
+document.querySelectorAll('[data-check-boxes]').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.querySelectorAll(button.dataset.checkBoxes).forEach((box) => { box.checked = true; });
+    });
+});

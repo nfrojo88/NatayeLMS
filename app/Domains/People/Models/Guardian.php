@@ -30,4 +30,37 @@ class Guardian extends Model
     {
         return $this->hasMany(StudentGuardian::class);
     }
+
+    /**
+     * Where this guardian stands with the parent portal (Decision #80).
+     */
+    public function portalStatus(): string
+    {
+        return match (true) {
+            $this->user_id !== null && $this->user?->hasAcceptedInvitation() => 'active',
+            $this->user_id !== null => 'invited',
+            $this->email === null => 'no_email',
+            default => 'not_invited',
+        };
+    }
+
+    public static function portalStatusLabel(string $status): string
+    {
+        return match ($status) {
+            'active' => __('Using the portal'),
+            'invited' => __('Invited, not signed in yet'),
+            'no_email' => __('No email: cannot use the portal'),
+            default => __('Invited once a link is verified'),
+        };
+    }
+
+    public static function portalStatusColor(string $status): string
+    {
+        return match ($status) {
+            'active' => 'green',
+            'invited' => 'indigo',
+            'no_email' => 'slate',
+            default => 'amber',
+        };
+    }
 }

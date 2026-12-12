@@ -345,6 +345,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Teachers**: a "To do" panel: hand-ins waiting for a grade (latest attempt per student), quiz attempts waiting for marking, and registers missing or left as drafts for timetabled classes in the last 7 days (holidays and closures skipped), each linking to the page that resolves it
 - [x] Mobile API: `GET /api/v1/student/agenda` and `GET /api/v1/children/{student}/agenda` (work left out without academic access)
 
+### Phase 13 — Guardian management at scale
+- [x] **Guardians page** (`guardians.manage`): every guardian of the school with their children, search by guardian, phone, email or student, and filters by portal status; counts at the top (guardians, links waiting, using the portal, invited, no email)
+- [x] **Verify many links at once**: tick the waiting links (or "select all on this page") and verify them together; guardians with an email are invited to the parent portal
+- [x] **Guardian page**: correct name, phone, address and (until they have a portal account) email; adding an email to a verified guardian invites them. Per child: relationship, primary contact (only one per child), may pick up, academic access, notifications. Sign-in help when they have an account
+- [x] Guardian names on the student page link to the guardian page
+
 ---
 
 ## 10. Progress Tracker
@@ -364,3 +370,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 10 | School calendar and account help | Done — calendar with holidays that stop attendance, dashboard "Coming up", calendar API; correcting emails, resending invitations, resetting two-step sign-in; 218 tests passing |
 | 11 | Timetables for everyone, stricter browser security | Done — weekly timetables for students, teachers and guardians (web and API), guardian account help, no inline JavaScript; 226 tests passing |
 | 12 | Daily overview | Done — today's classes and work due for students and guardians, a to-do list for teachers (grading, marking, missing registers), agenda API; 229 tests passing |
+| 13 | Guardian management at scale | Done — guardians list with search and portal status, verify many links at once, edit guardian details and link permissions; 235 tests passing |
