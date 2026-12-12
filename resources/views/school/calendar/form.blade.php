@@ -32,7 +32,7 @@
         </form>
 
         @if ($event->exists)
-            <form method="POST" action="{{ route('school.calendar.destroy', $event) }}" class="mt-6 border-t border-slate-100 pt-4" onsubmit="return confirm(@js(__('Remove this event from the calendar?')))">
+            <form method="POST" action="{{ route('school.calendar.destroy', $event) }}" class="mt-6 border-t border-slate-100 pt-4" data-confirm="{{ __('Remove this event from the calendar?') }}">
                 @csrf @method('DELETE')
                 <button class="text-sm text-red-700 hover:underline">{{ __('Remove from the calendar') }}</button>
             </form>

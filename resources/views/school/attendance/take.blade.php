@@ -22,7 +22,7 @@
                     {{ $session ? __('Draft saved :time', ['time' => $session->updated_at->diffForHumans()]) : __('Not started') }}
                 </p>
                 <button type="button" class="text-indigo-700 hover:underline"
-                    onclick="document.querySelectorAll('input[type=radio][value=present]').forEach(r => r.checked = true)">{{ __('Mark everyone present') }}</button>
+                    data-check-all="present">{{ __('Mark everyone present') }}</button>
             </div>
 
             @error('attendance_date') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror

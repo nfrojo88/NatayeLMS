@@ -102,6 +102,9 @@
                                                 <button class="text-xs text-indigo-700 hover:underline">{{ __('Verify') }}</button>
                                             </form>
                                         @endunless
+                                        @if ($guardianMemberships->has($link->guardian->user_id))
+                                            <a href="{{ route('school.members.account.show', $guardianMemberships[$link->guardian->user_id]) }}" class="text-xs text-indigo-700 hover:underline">{{ __('Sign-in help') }}</a>
+                                        @endif
                                         <form method="POST" action="{{ route('school.students.guardians.destroy', [$student, $link]) }}">
                                             @csrf @method('DELETE')
                                             <button class="text-xs text-red-700 hover:underline">{{ __('Unlink') }}</button>

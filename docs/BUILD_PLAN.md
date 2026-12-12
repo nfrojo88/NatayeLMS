@@ -333,6 +333,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Account help** on the staff page and the student page: correct the sign-in email (both addresses are told; a pending invitation is sent again to the corrected address), send an invitation again, turn off two-step sign-in for someone who lost their phone. Only for people who belong to this school alone; audited
 - [x] **Invitation links are tied to the address** they were sent to: after a correction, the old link stops working
 
+### Phase 11 — Timetables for everyone and stricter browser security
+- [x] **My timetable** for students (their section) and teachers (their own periods, with sections), and a **timetable per child** for verified guardians (on every verified link, academic access not needed). This week's dates, today highlighted, holidays and closures marked; at the weekend the coming week is shown. Day names follow the chosen language (also on the admin timetable page)
+- [x] Mobile API: `GET /api/v1/student/timetable` and `GET /api/v1/children/{student}/timetable`
+- [x] **Account help for guardians**: a "Sign-in help" link next to each guardian with an account on the student page (`guardians.manage`)
+- [x] **No inline JavaScript**: confirm dialogs, the phone menu, filters that submit on change, "mark everyone present" and the video source switch moved to `resources/js/app.js` with data attributes; the Content-Security-Policy now refuses inline scripts. A test fails if a view adds an inline script or `on…=` handler
+
 ---
 
 ## 10. Progress Tracker
@@ -350,3 +356,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 8 | Messaging and full Amharic | Done — teacher–parent messages with reporting, Amharic admin pages and messages; 199 tests passing |
 | 9 | Security and data care | Done — My account, two-step sign-in (school can require it for staff), security headers, retention command, student data download; 209 tests passing |
 | 10 | School calendar and account help | Done — calendar with holidays that stop attendance, dashboard "Coming up", calendar API; correcting emails, resending invitations, resetting two-step sign-in; 218 tests passing |
+| 11 | Timetables for everyone, stricter browser security | Done — weekly timetables for students, teachers and guardians (web and API), guardian account help, no inline JavaScript; 226 tests passing |

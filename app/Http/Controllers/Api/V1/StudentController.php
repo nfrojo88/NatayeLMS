@@ -18,6 +18,9 @@ use App\Domains\Learning\Models\Lesson;
 use App\Domains\Learning\Models\LessonProgress;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Tenancy\Models\School;
+use App\Domains\Timetable\Models\TimetableEntry;
+use App\Domains\Timetable\WeekTimetable;
 use App\Domains\Video\Models\VideoWatchProgress;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Learn\LearnController;
@@ -205,6 +208,37 @@ class StudentController extends Controller
                     'term' => $c->term?->name,
                     'published_at' => $c->published_at?->toIso8601String(),
                 ])->values(),
+        ];
+    }
+
+    public function timetable(WeekTimetable $timetable): JsonResponse
+    {
+        return response()->json(self::timetableJson($timetable, $this->currentSchool->require(), $timetable->forStudent($this->student())));
+    }
+
+    /**
+     * This week's timetable as JSON, shared with the family endpoint.
+     *
+     * @param  Collection<int, TimetableEntry>  $entries
+     * @return array<string, mixed>
+     */
+    public static function timetableJson(WeekTimetable $timetable, School $school, Collection $entries): array
+    {
+        return [
+            'data' => collect($timetable->week($school, $entries))->map(fn (array $day) => [
+                'day_of_week' => $day['day'],
+                'day' => $day['name'],
+                'date' => $day['date']->toDateString(),
+                'today' => $day['today'],
+                'no_classes' => $day['noClasses']?->title,
+                'periods' => $day['periods']->map(fn ($p) => [
+                    'starts_at' => substr((string) $p->starts_at, 0, 5),
+                    'ends_at' => substr((string) $p->ends_at, 0, 5),
+                    'subject' => $p->subject->name,
+                    'teacher' => $p->teacher?->user->name,
+                    'room' => $p->room,
+                ])->values(),
+            ])->values(),
         ];
     }
 

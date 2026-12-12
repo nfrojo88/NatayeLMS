@@ -3,7 +3,7 @@
         <p class="text-sm text-slate-600">{{ $year?->name ?? __('No current academic year') }}</p>
         @if ($terms->isNotEmpty())
             <form method="GET" class="flex items-end gap-2">
-                <x-select :label="__('Term')" name="term_id" onchange="this.form.submit()">
+                <x-select :label="__('Term')" name="term_id" data-auto-submit>
                     @foreach ($terms as $t)
                         <option value="{{ $t->id }}" @selected($term?->id === $t->id)>{{ $t->name }}</option>
                     @endforeach

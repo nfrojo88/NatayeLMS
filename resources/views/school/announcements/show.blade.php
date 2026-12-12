@@ -17,7 +17,7 @@
                 <a href="{{ route('school.announcements.edit', $announcement) }}" class="text-indigo-700 hover:underline">Edit draft</a>
             @endif
             @if ($announcement->status->value !== 'archived')
-                <form method="POST" action="{{ route('school.announcements.archive', $announcement) }}" onsubmit="return confirm('Archive this announcement? It will no longer be shown.')">
+                <form method="POST" action="{{ route('school.announcements.archive', $announcement) }}" data-confirm="{{ __('Archive this announcement? It will no longer be shown.') }}">
                     @csrf
                     <button class="text-red-700 hover:underline">Archive</button>
                 </form>

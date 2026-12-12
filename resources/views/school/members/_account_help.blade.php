@@ -36,7 +36,7 @@
                 </form>
             @endunless
             @if ($accountUser->two_factor_secret)
-                <form method="POST" action="{{ route('school.members.account.two-factor', $membership) }}" onsubmit="return confirm(@js(__('Turn off two-step sign-in for :name? Do this only after checking it is really them asking.', ['name' => $accountUser->name])))">
+                <form method="POST" action="{{ route('school.members.account.two-factor', $membership) }}" data-confirm="{{ __('Turn off two-step sign-in for :name? Do this only after checking it is really them asking.', ['name' => $accountUser->name]) }}">
                     @csrf @method('DELETE')
                     <button class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50">{{ __('Turn off two-step sign-in') }}</button>
                 </form>

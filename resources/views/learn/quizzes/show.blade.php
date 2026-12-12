@@ -40,7 +40,7 @@
                     @endif
                 </x-panel>
             @endforeach
-            <x-button onclick="return confirm(@js(__('Submit your answers? You cannot change them afterwards.')))">{{ __('Submit answers') }}</x-button>
+            <x-button data-confirm="{{ __('Submit your answers? You cannot change them afterwards.') }}">{{ __('Submit answers') }}</x-button>
         </form>
     @else
         <x-panel class="max-w-3xl">

@@ -127,6 +127,9 @@ class StudentController extends Controller
 
         return view('school.students.show', [
             'student' => $student,
+            // Guardians' sign-ins, for account help (Decision #76).
+            'guardianMemberships' => $request->user()->cannot('guardians.manage') ? collect()
+                : SchoolMembership::whereIn('user_id', $student->guardianLinks->pluck('guardian.user_id')->filter())->get()->keyBy('user_id'),
             // The student's own sign-in, for account help (Decision #76).
             'accountMembership' => $student->user_id === null || $request->user()->cannot('students.manage') ? null
                 : SchoolMembership::where('user_id', $student->user_id)->with('user')->first(),

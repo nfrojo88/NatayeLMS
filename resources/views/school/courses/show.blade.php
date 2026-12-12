@@ -53,7 +53,7 @@
                             </form>
                         </details>
                         @if ($module->lessons->isEmpty())
-                            <form method="POST" action="{{ route('school.modules.destroy', $module) }}" onsubmit="return confirm(@js(__('Remove this module?')))">
+                            <form method="POST" action="{{ route('school.modules.destroy', $module) }}" data-confirm="{{ __('Remove this module?') }}">
                                 @csrf @method('DELETE')
                                 <button class="text-red-700 hover:underline">{{ __('Remove') }}</button>
                             </form>

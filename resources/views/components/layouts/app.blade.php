@@ -27,7 +27,7 @@
                     <a href="{{ route('notifications.index') }}" class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white" aria-label="{{ __(':count unread notifications', ['count' => $unreadNotifications]) }}">{{ $unreadNotifications }}</a>
                 @endif
                 <button type="button" aria-controls="main-menu" aria-expanded="false"
-                        onclick="const m = document.getElementById('main-menu'); m.classList.toggle('hidden'); this.setAttribute('aria-expanded', !m.classList.contains('hidden'));"
+                        data-menu-toggle="main-menu"
                         class="rounded-md border border-slate-300 px-3 py-1.5 font-medium">{{ __('Menu') }}</button>
             </div>
 
@@ -45,10 +45,14 @@
                         <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">{{ __('My learning') }}</a>
                         <a href="{{ route('learn.assignments.index') }}" class="hover:text-indigo-700">{{ __('My work') }}</a>
                         <a href="{{ route('learn.results') }}" class="hover:text-indigo-700">{{ __('My results') }}</a>
+                        <a href="{{ route('timetable.mine') }}" class="hover:text-indigo-700">{{ __('My timetable') }}</a>
                     @endif
                     @if (Gate::any(\App\Http\Controllers\School\Classroom\ClassController::PERMISSIONS))
                         <a href="{{ route('school.classes.index') }}" class="hover:text-indigo-700">{{ __('Classes') }}</a>
                     @endif
+                    @can('attendance.record')
+                        <a href="{{ route('timetable.mine') }}" class="hover:text-indigo-700">{{ __('My timetable') }}</a>
+                    @endcan
                     @if (Gate::any(['courses.manage', 'courses.manage_all']))
                         <a href="{{ route('school.courses.index') }}" class="hover:text-indigo-700">{{ __('Courses') }}</a>
                     @endif

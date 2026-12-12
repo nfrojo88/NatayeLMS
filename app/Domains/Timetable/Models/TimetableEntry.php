@@ -8,6 +8,7 @@ use App\Domains\Academics\Models\Subject;
 use App\Domains\Audit\Concerns\Auditable;
 use App\Domains\Tenancy\Concerns\BelongsToSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,6 +24,19 @@ class TimetableEntry extends Model
         'school_id', 'academic_year_id', 'section_id', 'class_offering_id', 'day_of_week',
         'starts_at', 'ends_at', 'subject_id', 'teacher_membership_id', 'room',
     ];
+
+    /**
+     * The day's name in the current language (1 = Monday).
+     */
+    public static function dayName(int $day): string
+    {
+        return CarbonImmutable::create(2024, 1, $day)->translatedFormat('l'); // 2024-01-01 was a Monday
+    }
+
+    public function timeRange(): string
+    {
+        return substr((string) $this->starts_at, 0, 5).'–'.substr((string) $this->ends_at, 0, 5);
+    }
 
     protected function casts(): array
     {

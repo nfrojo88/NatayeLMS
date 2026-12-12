@@ -8,9 +8,9 @@
             @if ($entries->isEmpty())
                 <x-empty-state :title="__('No periods yet')">{{ __('Add lesson periods for this section\'s subjects.') }}</x-empty-state>
             @else
-                @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $dayName)
+                @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $englishName)
                     @continue(! $entries->has($day))
-                    <x-panel :title="$dayName">
+                    <x-panel :title="\App\Domains\Timetable\Models\TimetableEntry::dayName($day)">
                         <ul class="divide-y divide-slate-100 text-sm">
                             @foreach ($entries[$day] as $entry)
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -41,12 +41,12 @@
                         @csrf
                         <x-select :label="__('Subject')" name="class_offering_id" required>
                             @foreach ($offerings as $offering)
-                                <option value="{{ $offering->id }}" @selected(old('class_offering_id') == $offering->id)>{{ $offering->subject->name }} — {{ $offering->teacher?->user->name ?? 'no teacher' }}</option>
+                                <option value="{{ $offering->id }}" @selected(old('class_offering_id') == $offering->id)>{{ $offering->subject->name }} — {{ $offering->teacher?->user->name ?? __('No teacher') }}</option>
                             @endforeach
                         </x-select>
                         <x-select :label="__('Day')" name="day_of_week" required>
-                            @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $dayName)
-                                <option value="{{ $day }}" @selected(old('day_of_week') == $day)>{{ $dayName }}</option>
+                            @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $englishName)
+                                <option value="{{ $day }}" @selected(old('day_of_week') == $day)>{{ \App\Domains\Timetable\Models\TimetableEntry::dayName($day) }}</option>
                             @endforeach
                         </x-select>
                         <div class="grid grid-cols-2 gap-3">

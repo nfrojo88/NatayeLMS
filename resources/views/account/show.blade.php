@@ -50,7 +50,7 @@
                         @csrf
                         <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('New recovery codes') }}</button>
                     </form>
-                    <form method="POST" action="{{ route('two-factor.disable') }}" onsubmit="return confirm(@js(__('Turn off two-step sign-in?')))">
+                    <form method="POST" action="{{ route('two-factor.disable') }}" data-confirm="{{ __('Turn off two-step sign-in?') }}">
                         @csrf @method('DELETE')
                         <button class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50">{{ __('Turn off') }}</button>
                     </form>

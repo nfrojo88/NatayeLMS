@@ -8,6 +8,7 @@ use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 /**
  * Account help for a member of the current school (Decision #76). The
@@ -19,6 +20,16 @@ class AccountHelpController extends Controller
         private readonly CurrentSchool $currentSchool,
         private readonly HelpWithAccount $help,
     ) {}
+
+    /**
+     * A page of its own, for members without one (guardians).
+     */
+    public function show(SchoolMembership $membership): View
+    {
+        $this->authorizeFor($membership);
+
+        return view('school.members.account', ['membership' => $membership->load('user')]);
+    }
 
     public function email(Request $request, SchoolMembership $membership): RedirectResponse
     {

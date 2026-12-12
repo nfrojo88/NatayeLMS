@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Phases 6–10 added the video library, a mobile API, Amharic, student photos, campuses, Docker, teacher–parent messages, two-step sign-in, data retention tools, a school calendar and account help for admins. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Phases 6–11 added the video library, a mobile API, Amharic, student photos, campuses, Docker, teacher–parent messages, two-step sign-in, data retention tools, a school calendar, account help for admins, and weekly timetables for students, teachers and parents. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -236,6 +236,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 8 | Messaging and full Amharic ✅: teacher–parent messages with reporting, Amharic admin pages and messages |
 | 9 | Security and data care ✅: My account, two-step sign-in, security headers, retention command, student data download |
 | 10 | School calendar and account help ✅: holidays that stop attendance, "Coming up" on the dashboard, correcting emails and resetting two-step sign-in |
+| 11 | Timetables and stricter security ✅: weekly timetables for students, teachers and parents, guardian account help, no inline JavaScript |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

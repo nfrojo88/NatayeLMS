@@ -19,7 +19,7 @@
                     @foreach (\App\Domains\Video\Enums\VideoProvider::cases() as $case)
                         <label class="flex items-center gap-2">
                             <input type="radio" name="video_provider" value="{{ $case->value }}" @checked($provider === $case->value)
-                                onchange="document.querySelectorAll('[data-source]').forEach(el => el.hidden = el.dataset.source !== this.value)">
+                                data-source-switch>
                             {{ $case === \App\Domains\Video\Enums\VideoProvider::YouTube ? __('YouTube link') : __('Upload a file') }}
                         </label>
                     @endforeach

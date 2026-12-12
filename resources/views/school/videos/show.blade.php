@@ -46,7 +46,7 @@
                             @endforeach
                         </ul>
                     @else
-                        <form method="POST" action="{{ route('school.videos.destroy', $video) }}" class="mt-4" onsubmit="return confirm('Remove this video?')">
+                        <form method="POST" action="{{ route('school.videos.destroy', $video) }}" class="mt-4" data-confirm="{{ __('Remove this video?') }}">
                             @csrf @method('DELETE')
                             <button class="text-sm text-red-700 hover:underline">Remove video</button>
                         </form>

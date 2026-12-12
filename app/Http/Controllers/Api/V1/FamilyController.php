@@ -9,6 +9,8 @@ use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
+use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Timetable\WeekTimetable;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Learn\WorkController;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,6 +36,13 @@ class FamilyController extends Controller
             'relationship' => $link->relationship,
             'can_view_academic' => (bool) $link->can_view_academic,
         ])->values()]);
+    }
+
+    public function timetable(Request $request, Student $student, WeekTimetable $timetable, CurrentSchool $currentSchool): JsonResponse
+    {
+        $this->access->link($request->user(), $student) ?? abort(404);
+
+        return response()->json(StudentController::timetableJson($timetable, $currentSchool->require(), $timetable->forStudent($student)));
     }
 
     public function show(Request $request, Student $student): JsonResponse

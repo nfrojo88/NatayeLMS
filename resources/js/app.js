@@ -28,3 +28,43 @@ document.querySelectorAll('video[data-video-progress]').forEach((video) => {
     video.addEventListener('ended', () => { clearInterval(timer); timer = null; send(true); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && !video.paused) send(false, true); });
 });
+
+// Small page behaviours, set with data attributes instead of inline scripts so
+// the Content-Security-Policy can refuse inline JavaScript (Decision #78).
+
+// Ask before a destructive action: on a form (data-confirm) or a submit button.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    const button = event.submitter;
+    const message = button?.dataset.confirm ?? form.dataset.confirm;
+    if (message && !window.confirm(message)) event.preventDefault();
+}, true);
+
+// Selects that submit their form when changed (filters).
+document.querySelectorAll('select[data-auto-submit]').forEach((select) => {
+    select.addEventListener('change', () => select.form?.requestSubmit());
+});
+
+// The menu button on small screens.
+document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
+    const menu = document.getElementById(button.dataset.menuToggle);
+    button.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+        button.setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+    });
+});
+
+// "Mark everyone present": check every radio button with that value.
+document.querySelectorAll('[data-check-all]').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.querySelectorAll(`input[type=radio][value="${button.dataset.checkAll}"]`).forEach((radio) => { radio.checked = true; });
+    });
+});
+
+// Show only the fields for the chosen option (video source).
+document.querySelectorAll('[data-source-switch]').forEach((input) => {
+    input.addEventListener('change', () => {
+        if (input.type === 'radio' && !input.checked) return;
+        document.querySelectorAll('[data-source]').forEach((el) => { el.hidden = el.dataset.source !== input.value; });
+    });
+});

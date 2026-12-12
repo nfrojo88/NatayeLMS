@@ -6,7 +6,7 @@
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <a href="{{ route('school.classes.show', $offering) }}" class="text-sm text-indigo-700 hover:underline">← {{ $offering->label() }}</a>
         <form method="GET" class="flex items-end gap-2">
-            <x-select :label="__('Term')" name="term_id" onchange="this.form.submit()">
+            <x-select :label="__('Term')" name="term_id" data-auto-submit>
                 @foreach ($terms as $t)
                     <option value="{{ $t->id }}" @selected($term?->id === $t->id)>{{ $t->name }}</option>
                 @endforeach

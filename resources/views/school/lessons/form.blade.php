@@ -80,7 +80,7 @@
                 </x-panel>
 
                 <x-panel :title="__('Remove lesson')">
-                    <form method="POST" action="{{ route('school.lessons.destroy', $lesson) }}" onsubmit="return confirm(@js(__('Remove this lesson and its student progress?')))">
+                    <form method="POST" action="{{ route('school.lessons.destroy', $lesson) }}" data-confirm="{{ __('Remove this lesson and its student progress?') }}">
                         @csrf @method('DELETE')
                         <x-button variant="danger">{{ __('Remove lesson') }}</x-button>
                     </form>

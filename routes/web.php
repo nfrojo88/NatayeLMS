@@ -41,6 +41,7 @@ use App\Http\Controllers\School\Students\StudentController;
 use App\Http\Controllers\School\TimetableController;
 use App\Http\Controllers\School\VideoController;
 use App\Http\Controllers\SchoolSelectionController;
+use App\Http\Controllers\TimetableViewController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -315,11 +316,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 
         // Account help for a member (Phase 10): permission checked per member.
+        Route::get('/members/{membership}/account', [AccountHelpController::class, 'show'])->name('school.members.account.show');
         Route::prefix('members/{membership}/account')->name('school.members.account.')->middleware('throttle:10,1')->group(function () {
             Route::put('/email', [AccountHelpController::class, 'email'])->name('email');
             Route::post('/invitation', [AccountHelpController::class, 'invitation'])->name('invitation');
             Route::delete('/two-factor', [AccountHelpController::class, 'twoFactor'])->name('two-factor');
         });
+
+        // Weekly timetables for students and teachers (Phase 11).
+        Route::get('/my-timetable', [TimetableViewController::class, 'mine'])->name('timetable.mine');
 
         // School calendar (Phase 10): everyone reads; staff-only events are filtered.
         Route::prefix('calendar')->name('school.calendar.')->group(function () {
@@ -341,6 +346,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::prefix('family')->name('family.')->group(function () {
             Route::get('/', [FamilyController::class, 'index'])->name('index');
             Route::get('/{student}', [FamilyController::class, 'show'])->name('show');
+            Route::get('/{student}/timetable', [TimetableViewController::class, 'child'])->name('timetable');
         });
 
         // Messages between staff and guardians (Phase 8), checked in the controller.

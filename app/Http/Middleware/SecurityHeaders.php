@@ -12,12 +12,14 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Scripts and styles come only from this site; videos can be embedded only
  * from youtube-nocookie.com; no other site may show these pages in a
- * frame. Inline handlers (confirm dialogs, the menu button) still need
- * 'unsafe-inline'. While the Vite dev server runs, the policy is left off.
+ * frame. Inline JavaScript is refused: page behaviours live in
+ * resources/js/app.js and are switched on with data attributes (Decision
+ * #78). Inline styles are still allowed. While the Vite dev server runs,
+ * the policy is left off.
  */
 class SecurityHeaders
 {
-    public const CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    public const CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         ."img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; "
         ."frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 

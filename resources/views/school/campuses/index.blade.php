@@ -28,7 +28,7 @@
                         </div>
                     </form>
                     @if ($campus->students_count === 0 && $campus->memberships_count === 0)
-                        <form method="POST" action="{{ route('school.campuses.destroy', $campus) }}" class="mt-3" onsubmit="return confirm(@js(__('Remove this campus?')))">
+                        <form method="POST" action="{{ route('school.campuses.destroy', $campus) }}" class="mt-3" data-confirm="{{ __('Remove this campus?') }}">
                             @csrf @method('DELETE')
                             <button class="text-sm text-red-700 hover:underline">{{ __('Remove campus') }}</button>
                         </form>
