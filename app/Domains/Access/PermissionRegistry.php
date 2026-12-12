@@ -45,6 +45,8 @@ final class PermissionRegistry
         'learning' => [
             'courses.manage' => 'Create and publish course content for assigned classes',
             'courses.manage_all' => 'Manage course content for all classes',
+            'videos.manage' => 'Add videos to the school video library',
+            'videos.moderate' => 'Review video reports and block or restore videos',
         ],
         'assessment' => [
             'assignments.manage' => 'Create and grade assignments for assigned classes',

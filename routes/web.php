@@ -32,6 +32,7 @@ use App\Http\Controllers\School\Students\GuardianLinkController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
 use App\Http\Controllers\School\TimetableController;
+use App\Http\Controllers\School\VideoController;
 use App\Http\Controllers\SchoolSelectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -235,6 +236,25 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::delete('/lessons/{lesson}/resources/{resource}', [LessonController::class, 'destroyResource'])->name('lessons.resources.destroy');
             Route::get('/resources/{resource}/download', [ResourceController::class, 'download'])
                 ->middleware('signed')->name('resources.download');
+        });
+
+        // EduTube: the school's video library.
+        Route::prefix('videos')->name('school.videos.')->group(function () {
+            Route::get('/', [VideoController::class, 'index'])->name('index');
+            Route::get('/create', [VideoController::class, 'create'])->name('create');
+            Route::post('/', [VideoController::class, 'store'])->name('store');
+            Route::get('/moderation', [VideoController::class, 'moderation'])->name('moderation');
+            Route::post('/reports/{report}/dismiss', [VideoController::class, 'dismiss'])->name('reports.dismiss');
+            Route::get('/{video}', [VideoController::class, 'show'])->name('show');
+            Route::get('/{video}/edit', [VideoController::class, 'edit'])->name('edit');
+            Route::put('/{video}', [VideoController::class, 'update'])->name('update');
+            Route::delete('/{video}', [VideoController::class, 'destroy'])->name('destroy');
+            Route::post('/{video}/publish', [VideoController::class, 'publish'])->name('publish');
+            Route::post('/{video}/report', [VideoController::class, 'report'])->middleware('throttle:10,1')->name('report');
+            Route::post('/{video}/progress', [VideoController::class, 'progress'])->middleware('throttle:60,1')->name('progress');
+            Route::post('/{video}/block', [VideoController::class, 'block'])->name('block');
+            Route::post('/{video}/restore', [VideoController::class, 'restore'])->name('restore');
+            Route::get('/{video}/stream', [VideoController::class, 'stream'])->middleware('signed')->name('stream');
         });
 
         // The student's own learning area.

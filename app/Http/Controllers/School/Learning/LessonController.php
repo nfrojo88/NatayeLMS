@@ -8,12 +8,17 @@ use App\Domains\Learning\Enums\LessonContentType;
 use App\Domains\Learning\Models\CourseModule;
 use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Learning\Models\Lesson;
+use App\Domains\Video\Enums\VideoStatus;
+use App\Domains\Video\Models\Video;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\School\VideoController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LessonController extends Controller
@@ -22,7 +27,7 @@ class LessonController extends Controller
     {
         $this->authorize('manage', $module->course);
 
-        return view('school.lessons.form', ['module' => $module->load('course'), 'lesson' => new Lesson]);
+        return view('school.lessons.form', ['module' => $module->load('course'), 'lesson' => new Lesson, 'videos' => $this->videoChoices(null)]);
     }
 
     public function store(Request $request, CourseModule $module): RedirectResponse
@@ -42,7 +47,8 @@ class LessonController extends Controller
 
         return view('school.lessons.form', [
             'module' => $lesson->module->load('course'),
-            'lesson' => $lesson->load('resources'),
+            'lesson' => $lesson->load(['resources', 'video']),
+            'videos' => $this->videoChoices($lesson->video_id),
         ]);
     }
 
@@ -110,6 +116,7 @@ class LessonController extends Controller
     private function validated(Request $request): array
     {
         $data = $request->validate([
+            'video_id' => ['nullable', 'required_if:content_type,video', 'integer'],
             'title' => ['required', 'string', 'max:255'],
             'content_type' => ['required', Rule::enum(LessonContentType::class)],
             'content_body' => ['nullable', 'string', 'max:100000'],
@@ -117,7 +124,31 @@ class LessonController extends Controller
             'estimated_minutes' => ['nullable', 'integer', 'min:1', 'max:600'],
         ]);
 
-        return $data + ['content_body' => null, 'external_url' => null, 'estimated_minutes' => null];
+        if (filled($data['video_id'] ?? null)) {
+            $usable = VideoController::libraryQuery($request->user())
+                ->where('status', VideoStatus::Published)
+                ->whereKey($data['video_id'])
+                ->exists();
+
+            if (! $usable) {
+                throw ValidationException::withMessages(['video_id' => 'Choose a published video from your school library.']);
+            }
+        }
+
+        return $data + ['content_body' => null, 'external_url' => null, 'estimated_minutes' => null, 'video_id' => null];
+    }
+
+    /**
+     * Published videos the teacher may add to a lesson, plus the one already chosen.
+     *
+     * @return Collection<int, Video>
+     */
+    private function videoChoices(?int $currentId): Collection
+    {
+        return VideoController::libraryQuery(request()->user())
+            ->where(fn ($q) => $q->where('status', VideoStatus::Published)->when($currentId, fn ($q) => $q->orWhere('id', $currentId)))
+            ->orderBy('title')
+            ->get(['id', 'title', 'status', 'video_provider']);
     }
 
     private function deleteIfUnused(LearningResource $resource): void

@@ -4,6 +4,7 @@ namespace App\Domains\Learning\Models;
 
 use App\Domains\Learning\Enums\LessonContentType;
 use App\Domains\Tenancy\Concerns\BelongsToSchool;
+use App\Domains\Video\Models\Video;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,5 +80,13 @@ class Lesson extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    /**
+     * @return BelongsTo<Video, $this>
+     */
+    public function video(): BelongsTo
+    {
+        return $this->belongsTo(Video::class);
     }
 }

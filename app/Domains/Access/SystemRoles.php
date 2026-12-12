@@ -46,7 +46,7 @@ final class SystemRoles
                 'permissions' => [
                     'staff.view', 'academics.view', 'academics.manage', 'students.view',
                     'timetable.view', 'timetable.manage', 'attendance.approve', 'attendance.view_all',
-                    'courses.manage_all', 'results.approve', 'grading.manage', 'report_cards.manage',
+                    'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage',
                     'announcements.manage', 'reports.view',
                 ],
             ],
@@ -54,7 +54,7 @@ final class SystemRoles
                 'name' => 'Teacher',
                 'description' => 'Teaches assigned classes: lessons, attendance, assignments and grading.',
                 'permissions' => [
-                    'academics.view', 'timetable.view', 'attendance.record', 'courses.manage',
+                    'academics.view', 'timetable.view', 'attendance.record', 'courses.manage', 'videos.manage',
                     'assignments.manage', 'assessments.manage', 'announcements.class',
                 ],
             ],

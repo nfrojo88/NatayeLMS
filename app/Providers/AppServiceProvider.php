@@ -13,6 +13,8 @@ use App\Domains\Learning\Policies\CoursePolicy;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
+use App\Domains\Video\Models\Video;
+use App\Domains\Video\Policies\VideoPolicy;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
@@ -67,5 +69,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SchoolMembership::class, SchoolMembershipPolicy::class);
         Gate::policy(ClassOffering::class, ClassOfferingPolicy::class);
         Gate::policy(Course::class, CoursePolicy::class);
+        Gate::policy(Video::class, VideoPolicy::class);
     }
 }

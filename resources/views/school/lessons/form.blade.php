@@ -21,6 +21,12 @@
                         <x-field label="Order" name="sequence" type="number" min="1" :value="$lesson->sequence" required />
                     @endif
                 </div>
+                <x-select label="Video (required for video lessons)" name="video_id" placeholder="No video">
+                    @foreach ($videos as $choice)
+                        <option value="{{ $choice->id }}" @selected(old('video_id', $lesson->video_id) == $choice->id)>{{ $choice->title }}@unless ($choice->isPublished()) ({{ $choice->status->label() }})@endunless</option>
+                    @endforeach
+                </x-select>
+                <p class="-mt-2 text-xs text-slate-500">Choose from published videos in the <a href="{{ route('school.videos.index') }}" class="text-indigo-700 hover:underline">school video library</a>@can('videos.manage'), or <a href="{{ route('school.videos.create') }}" class="text-indigo-700 hover:underline">add a new one</a>@endcan.</p>
                 <x-textarea label="Lesson text" name="content_body" :value="$lesson->content_body" rows="14"
                     hint="Markdown: # heading, **bold**, *italic*, - list items, [link text](https://…). HTML is removed." />
                 <x-field label="Link (for link lessons, or extra reading)" name="external_url" type="url" :value="$lesson->external_url" placeholder="https://" />

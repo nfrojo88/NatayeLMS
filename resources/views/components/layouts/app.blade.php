@@ -47,6 +47,7 @@
                     @if (Gate::any(['courses.manage', 'courses.manage_all']))
                         <a href="{{ route('school.courses.index') }}" class="hover:text-indigo-700">Courses</a>
                     @endif
+                    <a href="{{ route('school.videos.index') }}" class="hover:text-indigo-700">Videos</a>
                     @if (Gate::any(['attendance.view_all', 'attendance.approve']))
                         <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">Attendance</a>
                     @endif

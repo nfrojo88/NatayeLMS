@@ -39,9 +39,14 @@ use App\Domains\Tenancy\Enums\SchoolStatus;
 use App\Domains\Tenancy\Models\School;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Timetable\Actions\AddTimetableEntry;
+use App\Domains\Video\Enums\VideoProvider;
+use App\Domains\Video\Enums\VideoStatus;
+use App\Domains\Video\Enums\VideoVisibility;
+use App\Domains\Video\Models\Video;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Local development accounts. All passwords are "password".
@@ -112,6 +117,29 @@ class LocalDemoSeeder extends Seeder
                 'estimated_minutes' => 20, 'is_published' => true, 'published_at' => now(),
             ]);
         }
+        // EduTube: a short demo clip in the school library, used by a video lesson.
+        $video = Video::create([
+            'title' => 'Counting with pictures (demo clip)',
+            'description' => 'A 12-second demo video. Replace it with your own lessons.',
+            'video_provider' => VideoProvider::Upload,
+            'storage_key' => Storage::disk(Video::DISK)->putFileAs("schools/{$school->id}/videos", database_path('seeders/files/demo-counting.mp4'), 'demo-counting.mp4'),
+            'original_filename' => 'demo-counting.mp4',
+            'mime_type' => 'video/mp4',
+            'file_size' => filesize(database_path('seeders/files/demo-counting.mp4')),
+            'duration_seconds' => 12,
+            'language_code' => 'en',
+            'visibility' => VideoVisibility::School,
+            'status' => VideoStatus::Published,
+            'published_at' => now(),
+            'created_by_user_id' => $teacher->user_id,
+        ]);
+        $video->metadata()->create(['subject_id' => $math->subject_id, 'grade_id' => $math->section->grade_id, 'topic' => 'Counting']);
+        $unit->lessons()->create([
+            'title' => 'Watch: counting with pictures', 'content_type' => 'video', 'video_id' => $video->id,
+            'content_body' => 'Watch the clip, then count five things on your desk.', 'sequence' => count($lessons) + 1,
+            'estimated_minutes' => 5, 'is_published' => true, 'published_at' => now(),
+        ]);
+
         $course->modules()->create(['title' => 'Unit 2: Shapes', 'sequence' => 2, 'is_published' => false])
             ->lessons()->create(['title' => 'Circles and squares', 'content_type' => 'text', 'content_body' => 'Draft lesson.', 'sequence' => 1]);
 

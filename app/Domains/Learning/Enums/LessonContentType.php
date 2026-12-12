@@ -3,7 +3,7 @@
 namespace App\Domains\Learning\Enums;
 
 /**
- * "video" is reserved for the EduTube integration (Phase 6).
+ * "video" lessons play a video from the school video library.
  */
 enum LessonContentType: string
 {
@@ -11,6 +11,7 @@ enum LessonContentType: string
     case File = 'file';
     case Link = 'link';
     case Mixed = 'mixed';
+    case Video = 'video';
 
     public function label(): string
     {
@@ -19,6 +20,7 @@ enum LessonContentType: string
             self::File => 'File',
             self::Link => 'Link',
             self::Mixed => 'Text, files and links',
+            self::Video => 'Video',
         };
     }
 }

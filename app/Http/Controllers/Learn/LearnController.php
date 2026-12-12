@@ -11,6 +11,7 @@ use App\Domains\Learning\Models\Lesson;
 use App\Domains\Learning\Models\LessonProgress;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Video\Models\VideoWatchProgress;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -64,8 +65,11 @@ class LearnController extends Controller
 
         return view('learn.lesson', [
             'course' => $course,
-            'lesson' => $lesson->load('resources'),
+            'lesson' => $lesson->load(['resources', 'video']),
             'progress' => $progress,
+            'videoProgress' => $lesson->video_id
+                ? VideoWatchProgress::where('video_id', $lesson->video_id)->where('user_id', $student->user_id)->first()
+                : null,
             'previous' => $lessons->get($position - 1),
             'next' => $lessons->get($position + 1),
             'position' => $position + 1,
