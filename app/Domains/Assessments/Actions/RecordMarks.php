@@ -24,11 +24,11 @@ class RecordMarks
     public function handle(Assessment $assessment, array $rows): int
     {
         if ($assessment->status->isFinal()) {
-            throw ValidationException::withMessages(['marks' => 'Marks are final. Reopen the assessment, or ask for a correction.']);
+            throw ValidationException::withMessages(['marks' => __('Marks are final. Reopen the assessment, or ask for a correction.')]);
         }
 
         if (ResultsLock::isLocked($assessment->class_offering_id, $assessment->term_id)) {
-            throw ValidationException::withMessages(['marks' => 'Results for this term are already approved.']);
+            throw ValidationException::withMessages(['marks' => __('Results for this term are already approved.')]);
         }
 
         $roster = RecordAttendance::roster($assessment->offering)->flip();

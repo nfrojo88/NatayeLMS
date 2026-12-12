@@ -10,7 +10,7 @@ enum VideoProvider: string
     public function label(): string
     {
         return match ($this) {
-            self::Upload => 'Uploaded file',
+            self::Upload => __('Uploaded file'),
             self::YouTube => 'YouTube',
         };
     }

@@ -29,17 +29,17 @@ class CalculateResults
     public function handle(ClassOffering $offering, Term $term): array
     {
         if (ResultsLock::isLocked($offering->id, $term->id)) {
-            throw ValidationException::withMessages(['results' => 'These results are approved; return them to draft first.']);
+            throw ValidationException::withMessages(['results' => __('These results are approved; return them to draft first.')]);
         }
 
         $assessments = $this->finalAssessments($offering->id, $term->id);
 
         if ($assessments->isEmpty()) {
-            throw ValidationException::withMessages(['results' => 'There are no graded assessments for this class in this term.']);
+            throw ValidationException::withMessages(['results' => __('There are no graded assessments for this class in this term.')]);
         }
 
         if ((float) $assessments->sum('weight') <= 0) {
-            throw ValidationException::withMessages(['results' => 'The assessments have no weight.']);
+            throw ValidationException::withMessages(['results' => __('The assessments have no weight.')]);
         }
 
         $roster = RecordAttendance::roster($offering);

@@ -50,7 +50,7 @@ class AssignmentController extends Controller
 
         $assignment = $save->handle($offering, $this->validated($request), $this->studentIds($request));
 
-        return redirect()->route('school.assignments.show', $assignment)->with('status', 'Assignment saved as a draft.');
+        return redirect()->route('school.assignments.show', $assignment)->with('status', __('Assignment saved as a draft.'));
     }
 
     public function edit(Assignment $assignment): View
@@ -66,7 +66,7 @@ class AssignmentController extends Controller
 
         $save->handle($assignment->offering, $this->validated($request), $this->studentIds($request), $assignment);
 
-        return redirect()->route('school.assignments.show', $assignment)->with('status', 'Assignment updated.');
+        return redirect()->route('school.assignments.show', $assignment)->with('status', __('Assignment updated.'));
     }
 
     public function show(Assignment $assignment): View
@@ -92,7 +92,7 @@ class AssignmentController extends Controller
         $this->authorize('manageAssignments', $assignment->offering);
         $publish->handle($assignment);
 
-        return back()->with('status', 'Assignment published. Students have been notified.');
+        return back()->with('status', __('Assignment published. Students have been notified.'));
     }
 
     public function close(Assignment $assignment, PublishAssignment $publish): RedirectResponse
@@ -100,7 +100,7 @@ class AssignmentController extends Controller
         $this->authorize('manageAssignments', $assignment->offering);
         $publish->close($assignment);
 
-        return back()->with('status', 'Assignment closed to new submissions.');
+        return back()->with('status', __('Assignment closed to new submissions.'));
     }
 
     public function release(Assignment $assignment, GradeSubmission $grade): RedirectResponse
@@ -108,7 +108,7 @@ class AssignmentController extends Controller
         $this->authorize('manageAssignments', $assignment->offering);
         $count = $grade->releaseAll($assignment);
 
-        return back()->with('status', "{$count} ".str('grade')->plural($count).' released to students.');
+        return back()->with('status', trans_choice(':count grade released to students.|:count grades released to students.', $count));
     }
 
     public function grade(Request $request, AssignmentSubmission $submission, GradeSubmission $grade): RedirectResponse
@@ -123,7 +123,7 @@ class AssignmentController extends Controller
 
         $grade->handle($submission, (float) $data['score'], $data['feedback'] ?? null, $request->boolean('release'));
 
-        return back()->with('status', 'Grade saved.');
+        return back()->with('status', __('Grade saved.'));
     }
 
     public function download(Request $request, SubmissionFile $file): StreamedResponse

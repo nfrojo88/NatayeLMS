@@ -30,6 +30,7 @@ class UpdateSchoolSettingsRequest extends FormRequest
             'settings' => ['array'],
             'settings.campuses_enabled' => ['boolean'],
             'settings.allow_late_submissions' => ['boolean'],
+            'settings.messaging_enabled' => ['boolean'],
             'settings.default_locale' => ['nullable', Rule::in(array_keys(Locales::SUPPORTED))],
         ];
     }

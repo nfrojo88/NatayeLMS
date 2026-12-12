@@ -6,6 +6,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
@@ -310,6 +311,18 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::prefix('family')->name('family.')->group(function () {
             Route::get('/', [FamilyController::class, 'index'])->name('index');
             Route::get('/{student}', [FamilyController::class, 'show'])->name('show');
+        });
+
+        // Messages between staff and guardians (Phase 8), checked in the controller.
+        Route::prefix('messages')->name('messages.')->group(function () {
+            Route::get('/', [MessageController::class, 'index'])->name('index');
+            Route::get('/new', [MessageController::class, 'create'])->name('create');
+            Route::post('/', [MessageController::class, 'store'])->middleware('throttle:20,1')->name('store');
+            Route::get('/reports', [MessageController::class, 'reports'])->name('reports');
+            Route::post('/reports/{report}', [MessageController::class, 'resolve'])->name('reports.resolve');
+            Route::get('/{conversation}', [MessageController::class, 'show'])->name('show');
+            Route::post('/{conversation}', [MessageController::class, 'reply'])->middleware('throttle:20,1')->name('reply');
+            Route::post('/{conversation}/{message}/report', [MessageController::class, 'report'])->middleware('throttle:10,1')->name('report');
         });
 
         Route::prefix('notifications')->name('notifications.')->group(function () {

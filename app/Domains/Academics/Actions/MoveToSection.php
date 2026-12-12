@@ -18,11 +18,11 @@ class MoveToSection
     public function handle(Enrollment $enrollment, Section $target): void
     {
         if ($enrollment->status !== EnrollmentStatus::Active) {
-            throw ValidationException::withMessages(['section_id' => 'Only an active enrollment can be moved.']);
+            throw ValidationException::withMessages(['section_id' => __('Only an active enrollment can be moved.')]);
         }
 
         if ($target->academic_year_id !== $enrollment->academic_year_id || $target->grade_id !== $enrollment->grade_id) {
-            throw ValidationException::withMessages(['section_id' => 'Choose a section of the same grade and year. Use promotion to change grade.']);
+            throw ValidationException::withMessages(['section_id' => __('Choose a section of the same grade and year. Use promotion to change grade.')]);
         }
 
         if ($target->id === $enrollment->section_id) {
@@ -30,7 +30,7 @@ class MoveToSection
         }
 
         if ($target->capacity !== null && $target->activeEnrollments()->count() >= $target->capacity) {
-            throw ValidationException::withMessages(['section_id' => "{$target->label()} is full."]);
+            throw ValidationException::withMessages(['section_id' => __(':target is full.', ['target' => $target->label()])]);
         }
 
         $from = $enrollment->section_id;

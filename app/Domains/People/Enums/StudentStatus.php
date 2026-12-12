@@ -12,7 +12,13 @@ enum StudentStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Applicant => __('Applicant'),
+            self::Active => __('Active'),
+            self::Transferred => __('Transferred'),
+            self::Graduated => __('Graduated'),
+            self::Withdrawn => __('Withdrawn'),
+        };
     }
 
     /**

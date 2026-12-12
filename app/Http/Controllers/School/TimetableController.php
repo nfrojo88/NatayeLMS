@@ -48,7 +48,7 @@ class TimetableController extends Controller
             $data['room'] ?? $section->room,
         );
 
-        return back()->with('status', 'Period added.');
+        return back()->with('status', __('Period added.'));
     }
 
     public function destroy(Section $section, TimetableEntry $entry): RedirectResponse
@@ -57,6 +57,6 @@ class TimetableController extends Controller
 
         $entry->delete();
 
-        return back()->with('status', 'Period removed.');
+        return back()->with('status', __('Period removed.'));
     }
 }

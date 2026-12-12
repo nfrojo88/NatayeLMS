@@ -25,18 +25,18 @@ class SaveAssignment
     public function handle(ClassOffering $offering, array $data, array $studentIds = [], ?Assignment $assignment = null): Assignment
     {
         if ($assignment !== null && $assignment->status === AssignmentStatus::Closed) {
-            throw ValidationException::withMessages(['title' => 'A closed assignment cannot be changed.']);
+            throw ValidationException::withMessages(['title' => __('A closed assignment cannot be changed.')]);
         }
 
         if (isset($data['available_at'], $data['due_at']) && $data['due_at'] <= $data['available_at']) {
-            throw ValidationException::withMessages(['due_at' => 'The due date must be after the date it becomes available.']);
+            throw ValidationException::withMessages(['due_at' => __('The due date must be after the date it becomes available.')]);
         }
 
         $roster = RecordAttendance::roster($offering);
         $outside = collect($studentIds)->diff($roster);
 
         if ($outside->isNotEmpty()) {
-            throw ValidationException::withMessages(['student_ids' => 'Selected students must be enrolled in this class.']);
+            throw ValidationException::withMessages(['student_ids' => __('Selected students must be enrolled in this class.')]);
         }
 
         return DB::transaction(function () use ($offering, $data, $studentIds, $assignment) {

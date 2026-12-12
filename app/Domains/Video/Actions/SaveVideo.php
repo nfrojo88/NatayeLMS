@@ -70,7 +70,7 @@ class SaveVideo
     public function delete(Video $video): void
     {
         if ($video->lessons()->exists()) {
-            throw ValidationException::withMessages(['video' => 'This video is used in lessons. Remove it from those lessons first.']);
+            throw ValidationException::withMessages(['video' => __('This video is used in lessons. Remove it from those lessons first.')]);
         }
 
         $key = $video->storage_key;
@@ -105,7 +105,7 @@ class SaveVideo
     {
         if ($provider === VideoProvider::YouTube) {
             $id = self::youtubeId($data['youtube_url'] ?? null)
-                ?? throw ValidationException::withMessages(['youtube_url' => 'Enter a YouTube video address, for example https://www.youtube.com/watch?v=…']);
+                ?? throw ValidationException::withMessages(['youtube_url' => __('Enter a YouTube video address, for example https://www.youtube.com/watch?v=…')]);
 
             return ['provider_video_id' => $id, 'storage_key' => null, 'original_filename' => null, 'mime_type' => null, 'file_size' => null,
                 'duration_seconds' => $video?->provider_video_id === $id ? $video->duration_seconds : null];
@@ -116,7 +116,7 @@ class SaveVideo
                 return ['provider_video_id' => null];
             }
 
-            throw ValidationException::withMessages(['file' => 'Choose a video file to upload.']);
+            throw ValidationException::withMessages(['file' => __('Choose a video file to upload.')]);
         }
 
         $extension = strtolower($file->getClientOriginalExtension());
@@ -124,7 +124,7 @@ class SaveVideo
         $mime = (string) $file->getMimeType();
 
         if (! in_array($extension, self::EXTENSIONS, true) || ! (str_starts_with($mime, 'video/') || $mime === 'application/mp4')) {
-            throw ValidationException::withMessages(['file' => 'Upload an MP4 or WebM video.']);
+            throw ValidationException::withMessages(['file' => __('Upload an MP4 or WebM video.')]);
         }
 
         $school = $this->currentSchool->require();

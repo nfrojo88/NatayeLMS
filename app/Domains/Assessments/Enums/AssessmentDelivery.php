@@ -9,7 +9,10 @@ enum AssessmentDelivery: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Paper => __('Paper'),
+            self::Online => __('Online'),
+        };
     }
 
     public function description(): string

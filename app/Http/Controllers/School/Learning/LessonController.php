@@ -38,7 +38,7 @@ class LessonController extends Controller
             'sequence' => (int) $module->lessons()->max('sequence') + 1,
         ]);
 
-        return redirect()->route('school.lessons.edit', $lesson)->with('status', 'Lesson saved as a draft. Attach files or publish it.');
+        return redirect()->route('school.lessons.edit', $lesson)->with('status', __('Lesson saved as a draft. Attach files or publish it.'));
     }
 
     public function edit(Lesson $lesson): View
@@ -60,7 +60,7 @@ class LessonController extends Controller
             'sequence' => ['required', 'integer', 'min:1', 'max:1000'],
         ]));
 
-        return back()->with('status', 'Lesson saved.');
+        return back()->with('status', __('Lesson saved.'));
     }
 
     public function publish(Request $request, Lesson $lesson, PublishLesson $publishLesson): RedirectResponse
@@ -83,7 +83,7 @@ class LessonController extends Controller
             $resources->each(fn (LearningResource $r) => $this->deleteIfUnused($r));
         });
 
-        return redirect()->route('school.courses.show', $course)->with('status', 'Lesson removed.');
+        return redirect()->route('school.courses.show', $course)->with('status', __('Lesson removed.'));
     }
 
     public function storeResource(Request $request, Lesson $lesson, StoreLearningResource $store): RedirectResponse
@@ -97,7 +97,7 @@ class LessonController extends Controller
 
         $lesson->resources()->attach($store->handle($data['file'], $data['resource_title'] ?? null));
 
-        return back()->with('status', 'File attached.');
+        return back()->with('status', __('File attached.'));
     }
 
     public function destroyResource(Lesson $lesson, LearningResource $resource): RedirectResponse
@@ -107,7 +107,7 @@ class LessonController extends Controller
         $lesson->resources()->detach($resource);
         $this->deleteIfUnused($resource);
 
-        return back()->with('status', 'File removed.');
+        return back()->with('status', __('File removed.'));
     }
 
     /**
@@ -131,7 +131,7 @@ class LessonController extends Controller
                 ->exists();
 
             if (! $usable) {
-                throw ValidationException::withMessages(['video_id' => 'Choose a published video from your school library.']);
+                throw ValidationException::withMessages(['video_id' => __('Choose a published video from your school library.')]);
             }
         }
 

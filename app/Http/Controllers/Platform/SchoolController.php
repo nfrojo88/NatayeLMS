@@ -36,7 +36,7 @@ class SchoolController extends Controller
         $school = $onboardSchool->handle($request->validated());
 
         return redirect()->route('platform.schools.show', $school)
-            ->with('status', 'School created. An invitation was sent to the School Admin.');
+            ->with('status', __('School created. An invitation was sent to the School Admin.'));
     }
 
     public function show(School $school): View
@@ -57,6 +57,6 @@ class SchoolController extends Controller
 
         $changeStatus->handle($school, SchoolStatus::from($validated['status']));
 
-        return back()->with('status', 'School status updated.');
+        return back()->with('status', __('School status updated.'));
     }
 }

@@ -10,7 +10,11 @@ enum SubmissionType: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Text => __('Text'),
+            self::File => __('File'),
+            self::TextAndFile => __('Text and file'),
+        };
     }
 
     public function allowsText(): bool

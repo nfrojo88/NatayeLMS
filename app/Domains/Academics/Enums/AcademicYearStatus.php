@@ -11,7 +11,12 @@ enum AcademicYearStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Planned => __('Planned'),
+            self::Active => __('Active'),
+            self::Completed => __('Completed'),
+            self::Archived => __('Archived'),
+        };
     }
 
     /**

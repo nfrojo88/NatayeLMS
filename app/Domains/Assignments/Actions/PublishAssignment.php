@@ -15,7 +15,7 @@ class PublishAssignment
     public function handle(Assignment $assignment): Assignment
     {
         if ($assignment->status !== AssignmentStatus::Draft) {
-            throw ValidationException::withMessages(['status' => 'Only drafts can be published.']);
+            throw ValidationException::withMessages(['status' => __('Only drafts can be published.')]);
         }
 
         $assignment->update(['status' => AssignmentStatus::Published, 'published_at' => now()]);
@@ -36,7 +36,7 @@ class PublishAssignment
     public function close(Assignment $assignment): Assignment
     {
         if ($assignment->status !== AssignmentStatus::Published) {
-            throw ValidationException::withMessages(['status' => 'Only published assignments can be closed.']);
+            throw ValidationException::withMessages(['status' => __('Only published assignments can be closed.')]);
         }
 
         $assignment->update(['status' => AssignmentStatus::Closed]);

@@ -16,7 +16,7 @@
 
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p class="text-slate-600">
-                    {{ $date->format('l, F j, Y') }} ·
+                    {{ $date->translatedFormat('l, F j, Y') }} ·
                     {{ $session ? __('Draft saved :time', ['time' => $session->updated_at->diffForHumans()]) : __('Not started') }}
                 </p>
                 <button type="button" class="text-indigo-700 hover:underline"

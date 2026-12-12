@@ -12,6 +12,9 @@
         @include('school.students._photo', ['student' => $student, 'size' => 'h-14 w-14'])
         <span>{{ $enrollment ? $enrollment->section->label().' · '.$enrollment->academicYear->name : __('Not currently enrolled') }}</span>
         <span>{{ __('Admission no. :number', ['number' => $student->admission_number]) }}</span>
+        @if ($showMessages ?? false)
+            <a href="{{ route('messages.create', ['student' => $student->id]) }}" class="text-indigo-700 hover:underline">{{ __('Message a teacher') }}</a>
+        @endif
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">

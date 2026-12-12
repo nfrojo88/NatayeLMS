@@ -35,7 +35,7 @@ class AttendanceController extends Controller
 
         if ($session !== null && ! $session->isDraft()) {
             return redirect()->route('school.attendance.show', $session)
-                ->with('status', 'Attendance for this date has been submitted.');
+                ->with('status', __('Attendance for this date has been submitted.'));
         }
 
         $offering->load(['subject', 'section.grade', 'academicYear']);
@@ -69,12 +69,12 @@ class AttendanceController extends Controller
         $session = $recordAttendance->handle($offering, CarbonImmutable::parse($data['attendance_date']), $data['marks'], $submit);
 
         if ($submit) {
-            return redirect()->route('school.classes.show', $offering)->with('status', 'Attendance submitted.');
+            return redirect()->route('school.classes.show', $offering)->with('status', __('Attendance submitted.'));
         }
 
         return redirect()
             ->route('school.classes.attendance', [$offering, 'date' => $session->attendance_date->toDateString()])
-            ->with('status', 'Draft saved. Submit it when the register is complete.');
+            ->with('status', __('Draft saved. Submit it when the register is complete.'));
     }
 
     /**
@@ -132,7 +132,7 @@ class AttendanceController extends Controller
     {
         $approve->handle($session);
 
-        return back()->with('status', 'Attendance approved.');
+        return back()->with('status', __('Attendance approved.'));
     }
 
     public function correct(Request $request, AttendanceRecord $record, CorrectAttendanceRecord $correct): RedirectResponse
@@ -152,7 +152,7 @@ class AttendanceController extends Controller
             $data['remarks'] ?? null,
         );
 
-        return back()->with('status', "Attendance for {$record->student->fullName()} corrected.");
+        return back()->with('status', __('Attendance for :record corrected.', ['record' => $record->student->fullName()]));
     }
 
     private function date(Request $request, CurrentSchool $currentSchool): CarbonImmutable

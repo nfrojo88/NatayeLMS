@@ -30,7 +30,7 @@ class GradingScaleController extends Controller
         $data = $this->validated($request);
         $save->handle($data['name'], $data['bands']);
 
-        return redirect()->route('school.grading.index')->with('status', 'Grading scale saved.');
+        return redirect()->route('school.grading.index')->with('status', __('Grading scale saved.'));
     }
 
     public function edit(GradingScale $scale): View
@@ -43,14 +43,14 @@ class GradingScaleController extends Controller
         $data = $this->validated($request, $scale);
         $save->handle($data['name'], $data['bands'], $scale);
 
-        return redirect()->route('school.grading.index')->with('status', 'Grading scale updated. Recalculate draft results to apply it.');
+        return redirect()->route('school.grading.index')->with('status', __('Grading scale updated. Recalculate draft results to apply it.'));
     }
 
     public function makeDefault(GradingScale $scale, SaveGradingScale $save): RedirectResponse
     {
         $save->makeDefault($scale);
 
-        return back()->with('status', "“{$scale->name}” is now the default scale.");
+        return back()->with('status', __('“:scale” is now the default scale.', ['scale' => $scale->name]));
     }
 
     /**

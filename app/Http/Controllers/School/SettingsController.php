@@ -27,10 +27,11 @@ class SettingsController extends Controller
         $school->settings_json = array_merge($school->settings_json ?? [], [
             'campuses_enabled' => $request->boolean('settings.campuses_enabled'),
             'allow_late_submissions' => $request->boolean('settings.allow_late_submissions'),
+            'messaging_enabled' => $request->boolean('settings.messaging_enabled'),
             'default_locale' => $data['settings']['default_locale'] ?? $school->setting('default_locale'),
         ]);
         $school->save();
 
-        return redirect()->route('school.settings.edit')->with('status', 'School settings saved.');
+        return redirect()->route('school.settings.edit')->with('status', __('School settings saved.'));
     }
 }

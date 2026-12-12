@@ -26,6 +26,8 @@ use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\Communication\Models\Conversation;
+use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
@@ -79,7 +81,34 @@ class LocalDemoSeeder extends Seeder
             $this->academics($school, $teacher);
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
+            $this->messaging($school, $teacher);
         });
+    }
+
+    /**
+     * Messaging switched on, with one conversation between the teacher and
+     * Abel's parent.
+     */
+    private function messaging(School $school, SchoolMembership $teacher): void
+    {
+        if (Conversation::exists()) {
+            return;
+        }
+
+        $school->update(['settings_json' => array_merge($school->settings_json ?? [], ['messaging_enabled' => true])]);
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $parent = User::where('email', 'parent@nataye.test')->firstOrFail();
+
+        // Written directly, so the demo sends no notifications or email.
+        $conversation = Conversation::create(['student_id' => $abel->id, 'created_by_user_id' => $teacher->user_id]);
+        $conversation->participants()->createMany([
+            ['user_id' => $teacher->user_id, 'role' => ConversationParticipant::STAFF, 'last_read_at' => now()],
+            ['user_id' => $parent->id, 'role' => ConversationParticipant::GUARDIAN, 'last_read_at' => now()->subHour()],
+        ]);
+        $conversation->messages()->create(['sender_user_id' => $teacher->user_id, 'body' => 'Hello, Abel counted to 20 on his own today. Well done to him!', 'created_at' => now()->subHours(2)]);
+        $conversation->messages()->create(['sender_user_id' => $parent->id, 'body' => 'Thank you, teacher. We practise at home every evening.']);
+        $conversation->update(['last_message_at' => now()]);
     }
 
     /**

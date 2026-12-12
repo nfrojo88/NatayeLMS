@@ -76,7 +76,7 @@ class ResultController extends Controller
 
         $workflow->updateRemarks($offering, $this->term($request, $offering), (array) $request->input('remarks', []));
 
-        return back()->with('status', 'Remarks saved.');
+        return back()->with('status', __('Remarks saved.'));
     }
 
     public function transition(Request $request, ClassOffering $offering, ResultWorkflow $workflow): RedirectResponse
@@ -92,9 +92,13 @@ class ResultController extends Controller
             'publish' => $workflow->publish($offering, $term),
         };
 
-        $done = ['approve' => 'approved', 'return' => 'returned to draft', 'publish' => 'published'][$data['action']];
+        $message = [
+            'approve' => ':count result approved.|:count results approved.',
+            'return' => ':count result returned to draft.|:count results returned to draft.',
+            'publish' => ':count result published.|:count results published.',
+        ][$data['action']];
 
-        return back()->with('status', "{$count} ".str('result')->plural($count)." {$done}.");
+        return back()->with('status', trans_choice($message, $count));
     }
 
     /**

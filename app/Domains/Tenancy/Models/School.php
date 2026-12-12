@@ -29,6 +29,7 @@ class School extends Model
         'campuses_enabled' => false,
         'allow_late_submissions' => true,
         'default_locale' => 'en',
+        'messaging_enabled' => false,
     ];
 
     protected $fillable = [

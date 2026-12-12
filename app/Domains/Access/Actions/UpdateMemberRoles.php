@@ -22,7 +22,7 @@ class UpdateMemberRoles
             $roles = Role::availableTo($membership->school)->whereIn('code', $roleCodes)->get();
 
             if ($roles->isEmpty() || $roles->count() !== count(array_unique($roleCodes))) {
-                throw ValidationException::withMessages(['roles' => 'Choose at least one valid role.']);
+                throw ValidationException::withMessages(['roles' => __('Choose at least one valid role.')]);
             }
 
             $before = $membership->roles()->pluck('code')->sort()->values()->all();
@@ -31,7 +31,7 @@ class UpdateMemberRoles
             if (in_array(SystemRoles::SCHOOL_ADMIN, $before, true)
                 && ! in_array(SystemRoles::SCHOOL_ADMIN, $after, true)
                 && LastSchoolAdmin::is($membership)) {
-                throw ValidationException::withMessages(['roles' => 'A school must keep at least one active School Admin.']);
+                throw ValidationException::withMessages(['roles' => __('A school must keep at least one active School Admin.')]);
             }
 
             $membership->roles()->sync($roles->pluck('id'));

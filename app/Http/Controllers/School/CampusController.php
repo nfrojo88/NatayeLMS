@@ -30,7 +30,7 @@ class CampusController extends Controller
     {
         Campus::create($this->validated($request));
 
-        return back()->with('status', 'Campus added.');
+        return back()->with('status', __('Campus added.'));
     }
 
     public function update(Request $request, Campus $campus): RedirectResponse
@@ -39,18 +39,18 @@ class CampusController extends Controller
             'status' => ['required', Rule::in([Campus::ACTIVE, Campus::INACTIVE])],
         ]));
 
-        return back()->with('status', 'Campus saved.');
+        return back()->with('status', __('Campus saved.'));
     }
 
     public function destroy(Campus $campus): RedirectResponse
     {
         if ($campus->students()->exists() || $campus->memberships()->exists()) {
-            throw ValidationException::withMessages(['campus' => 'Students or staff are placed on this campus. Move them or mark the campus inactive instead.']);
+            throw ValidationException::withMessages(['campus' => __('Students or staff are placed on this campus. Move them or mark the campus inactive instead.')]);
         }
 
         $campus->delete();
 
-        return back()->with('status', 'Campus removed.');
+        return back()->with('status', __('Campus removed.'));
     }
 
     /**

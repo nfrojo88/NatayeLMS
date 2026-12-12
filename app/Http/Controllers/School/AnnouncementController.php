@@ -102,10 +102,10 @@ class AnnouncementController extends Controller
         if ($request->input('action') === 'publish') {
             $publish->handle($announcement->load('targets'));
 
-            return redirect()->route('school.announcements.show', $announcement)->with('status', 'Announcement published.');
+            return redirect()->route('school.announcements.show', $announcement)->with('status', __('Announcement published.'));
         }
 
-        return redirect()->route('school.announcements.edit', $announcement)->with('status', 'Draft saved.');
+        return redirect()->route('school.announcements.edit', $announcement)->with('status', __('Draft saved.'));
     }
 
     public function edit(Announcement $announcement): View
@@ -134,10 +134,10 @@ class AnnouncementController extends Controller
         if ($request->input('action') === 'publish') {
             $publish->handle($announcement->load('targets'));
 
-            return redirect()->route('school.announcements.show', $announcement)->with('status', 'Announcement published.');
+            return redirect()->route('school.announcements.show', $announcement)->with('status', __('Announcement published.'));
         }
 
-        return back()->with('status', 'Draft saved.');
+        return back()->with('status', __('Draft saved.'));
     }
 
     public function archive(Announcement $announcement): RedirectResponse
@@ -146,7 +146,7 @@ class AnnouncementController extends Controller
 
         $announcement->update(['status' => AnnouncementStatus::Archived]);
 
-        return redirect()->route('school.announcements.manage')->with('status', 'Announcement archived.');
+        return redirect()->route('school.announcements.manage')->with('status', __('Announcement archived.'));
     }
 
     /**
@@ -176,7 +176,7 @@ class AnnouncementController extends Controller
             : null;
 
         if ($expiresAt?->isPast()) {
-            throw ValidationException::withMessages(['expires_at' => 'Choose a time in the future.']);
+            throw ValidationException::withMessages(['expires_at' => __('Choose a time in the future.')]);
         }
 
         return [[

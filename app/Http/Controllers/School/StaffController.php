@@ -57,7 +57,7 @@ class StaffController extends Controller
 
         $inviteMember->handle($this->currentSchool->require(), $validated['name'], $validated['email'], $validated['roles']);
 
-        return redirect()->route('school.staff.index')->with('status', "Invitation sent to {$validated['email']}.");
+        return redirect()->route('school.staff.index')->with('status', __('Invitation sent to :email.', ['email' => $validated['email']]));
     }
 
     public function edit(SchoolMembership $membership): View
@@ -83,7 +83,7 @@ class StaffController extends Controller
 
         $updateRoles->handle($membership, $validated['roles']);
 
-        return redirect()->route('school.staff.index')->with('status', 'Roles updated.');
+        return redirect()->route('school.staff.index')->with('status', __('Roles updated.'));
     }
 
     public function updateProfile(Request $request, SchoolMembership $membership): RedirectResponse
@@ -105,7 +105,7 @@ class StaffController extends Controller
 
         StaffProfile::updateOrCreate(['user_id' => $membership->user_id], $data);
 
-        return back()->with('status', 'Staff profile saved.');
+        return back()->with('status', __('Staff profile saved.'));
     }
 
     public function suspend(Request $request, SchoolMembership $membership, SetMembershipStatus $setStatus): RedirectResponse
@@ -114,7 +114,7 @@ class StaffController extends Controller
 
         $setStatus->suspend($membership, $request->user());
 
-        return back()->with('status', 'Access suspended.');
+        return back()->with('status', __('Access suspended.'));
     }
 
     public function reactivate(SchoolMembership $membership, SetMembershipStatus $setStatus): RedirectResponse
@@ -123,7 +123,7 @@ class StaffController extends Controller
 
         $setStatus->reactivate($membership);
 
-        return back()->with('status', 'Access restored.');
+        return back()->with('status', __('Access restored.'));
     }
 
     /**

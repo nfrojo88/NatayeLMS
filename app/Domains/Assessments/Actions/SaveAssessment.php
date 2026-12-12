@@ -27,35 +27,35 @@ class SaveAssessment
         $term = Term::findOrFail($data['term_id']);
 
         if ($term->academic_year_id !== $offering->academic_year_id) {
-            throw ValidationException::withMessages(['term_id' => 'Choose a term of the class\'s academic year.']);
+            throw ValidationException::withMessages(['term_id' => __('Choose a term of the class\'s academic year.')]);
         }
 
         if ($offering->term_id !== null && $offering->term_id !== $term->id) {
-            throw ValidationException::withMessages(['term_id' => 'This class runs in another term.']);
+            throw ValidationException::withMessages(['term_id' => __('This class runs in another term.')]);
         }
 
         if ($assessment !== null && $assessment->status->isFinal()) {
-            throw ValidationException::withMessages(['title' => 'Marks are final; reopen the assessment to change it.']);
+            throw ValidationException::withMessages(['title' => __('Marks are final; reopen the assessment to change it.')]);
         }
 
         if (ResultsLock::isLocked($offering->id, $term->id) || ($assessment && ResultsLock::isLocked($offering->id, $assessment->term_id))) {
-            throw ValidationException::withMessages(['term_id' => 'Results for this term are already approved.']);
+            throw ValidationException::withMessages(['term_id' => __('Results for this term are already approved.')]);
         }
 
         if (isset($data['scheduled_at'], $data['closes_at']) && $data['closes_at'] <= $data['scheduled_at']) {
-            throw ValidationException::withMessages(['closes_at' => 'The closing time must be after the start time.']);
+            throw ValidationException::withMessages(['closes_at' => __('The closing time must be after the start time.')]);
         }
 
         $delivery = AssessmentDelivery::from($data['delivery']);
 
         if ($assessment !== null && $assessment->status !== AssessmentStatus::Draft && $assessment->delivery !== $delivery) {
-            throw ValidationException::withMessages(['delivery' => 'The delivery can only be changed while the assessment is a draft.']);
+            throw ValidationException::withMessages(['delivery' => __('The delivery can only be changed while the assessment is a draft.')]);
         }
 
         if ($delivery === AssessmentDelivery::Online) {
             $data['max_score'] = $assessment !== null ? (float) $assessment->questions()->sum('points') : 0;
         } elseif (! isset($data['max_score']) || (float) $data['max_score'] <= 0) {
-            throw ValidationException::withMessages(['max_score' => 'Enter the maximum score.']);
+            throw ValidationException::withMessages(['max_score' => __('Enter the maximum score.')]);
         }
 
         $assessment ??= new Assessment([

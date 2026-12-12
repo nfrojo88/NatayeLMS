@@ -54,13 +54,13 @@ class StudentImporter implements RowImporter
 
         if (! empty($data['grade'])) {
             $year = AcademicYear::where('is_current', true)->first()
-                ?? throw ValidationException::withMessages(['grade' => 'Set a current academic year before importing class placements.']);
+                ?? throw ValidationException::withMessages(['grade' => __('Set a current academic year before importing class placements.')]);
 
             $grade = Grade::where('name', $data['grade'])->first()
-                ?? throw ValidationException::withMessages(['grade' => "Unknown grade \"{$data['grade']}\"."]);
+                ?? throw ValidationException::withMessages(['grade' => __('Unknown grade ":grade".', ['grade' => $data['grade']])]);
 
             $section = Section::where('academic_year_id', $year->id)->where('grade_id', $grade->id)->where('name', $data['section'])->first()
-                ?? throw ValidationException::withMessages(['section' => "No section \"{$data['section']}\" in {$grade->name} for {$year->name}."]);
+                ?? throw ValidationException::withMessages(['section' => __('No section ":section" in :grade for :year.', ['section' => $data['section'], 'grade' => $grade->name, 'year' => $year->name])]);
         }
 
         $guardian = empty($data['guardian_name']) ? null : [

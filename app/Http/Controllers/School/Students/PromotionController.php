@@ -43,6 +43,6 @@ class PromotionController extends Controller
         );
 
         return redirect()->route('school.academics.sections.show', $data['to_section_id'])
-            ->with('status', "{$count} student(s) promoted.");
+            ->with('status', trans_choice(':count student promoted.|:count students promoted.', $count));
     }
 }

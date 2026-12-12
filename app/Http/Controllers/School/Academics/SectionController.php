@@ -32,7 +32,7 @@ class SectionController extends Controller
 
         $section = Section::create($data);
 
-        return redirect()->route('school.academics.sections.show', $section)->with('status', 'Section created.');
+        return redirect()->route('school.academics.sections.show', $section)->with('status', __('Section created.'));
     }
 
     public function show(Section $section): View

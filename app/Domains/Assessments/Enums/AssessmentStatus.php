@@ -16,7 +16,13 @@ enum AssessmentStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Scheduled => __('Scheduled'),
+            self::Completed => __('Completed'),
+            self::Graded => __('Graded'),
+            self::Published => __('Published'),
+        };
     }
 
     public function color(): string

@@ -14,7 +14,7 @@ class ApproveAttendanceSession
     public function handle(AttendanceSession $session): AttendanceSession
     {
         if ($session->status !== AttendanceSessionStatus::Submitted) {
-            throw ValidationException::withMessages(['status' => 'Only submitted attendance can be approved.']);
+            throw ValidationException::withMessages(['status' => __('Only submitted attendance can be approved.')]);
         }
 
         $session->update([

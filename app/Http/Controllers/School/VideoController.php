@@ -115,7 +115,7 @@ class VideoController extends Controller
 
         $video = $save->handle($this->validated($request), $request->file('file'));
 
-        return redirect()->route('school.videos.show', $video)->with('status', 'Video saved as a draft. Watch it once, then publish it.');
+        return redirect()->route('school.videos.show', $video)->with('status', __('Video saved as a draft. Watch it once, then publish it.'));
     }
 
     public function show(Request $request, Video $video): View
@@ -146,7 +146,7 @@ class VideoController extends Controller
 
         $save->handle($this->validated($request, $video), $request->file('file'), $video);
 
-        return redirect()->route('school.videos.show', $video)->with('status', 'Video saved.');
+        return redirect()->route('school.videos.show', $video)->with('status', __('Video saved.'));
     }
 
     public function destroy(Video $video, SaveVideo $save): RedirectResponse
@@ -155,7 +155,7 @@ class VideoController extends Controller
 
         $save->delete($video);
 
-        return redirect()->route('school.videos.index')->with('status', 'Video removed.');
+        return redirect()->route('school.videos.index')->with('status', __('Video removed.'));
     }
 
     public function publish(Request $request, Video $video, ModerateVideo $moderate): RedirectResponse
@@ -233,7 +233,7 @@ class VideoController extends Controller
         $data = $request->validate(['blocked_reason' => ['required', 'string', 'max:500']]);
         $moderate->block($video, $request->user(), $data['blocked_reason']);
 
-        return back()->with('status', 'Video blocked. It is hidden from the library and lessons.');
+        return back()->with('status', __('Video blocked. It is hidden from the library and lessons.'));
     }
 
     public function restore(Video $video, ModerateVideo $moderate): RedirectResponse
@@ -242,7 +242,7 @@ class VideoController extends Controller
 
         $moderate->restore($video);
 
-        return back()->with('status', 'Video restored.');
+        return back()->with('status', __('Video restored.'));
     }
 
     public function dismiss(Request $request, VideoReport $report, ModerateVideo $moderate): RedirectResponse
@@ -252,7 +252,7 @@ class VideoController extends Controller
         $data = $request->validate(['resolution_note' => ['nullable', 'string', 'max:255']]);
         $moderate->dismiss($report, $request->user(), $data['resolution_note'] ?? null);
 
-        return back()->with('status', 'Report dismissed.');
+        return back()->with('status', __('Report dismissed.'));
     }
 
     /**

@@ -25,7 +25,7 @@ class EnrollmentController extends Controller
 
         $enrollStudent->handle($student, Section::findOrFail($data['section_id']));
 
-        return back()->with('status', 'Student enrolled.');
+        return back()->with('status', __('Student enrolled.'));
     }
 
     public function move(Request $request, Student $student, MoveToSection $moveToSection): RedirectResponse
@@ -33,11 +33,11 @@ class EnrollmentController extends Controller
         $data = $request->validate(['section_id' => ['required', 'integer', InSchool::exists('sections')]]);
 
         $enrollment = $student->enrollments()->where('status', EnrollmentStatus::Active)->first()
-            ?? throw ValidationException::withMessages(['section_id' => 'This student has no active enrollment.']);
+            ?? throw ValidationException::withMessages(['section_id' => __('This student has no active enrollment.')]);
 
         $moveToSection->handle($enrollment, Section::findOrFail($data['section_id']));
 
-        return back()->with('status', 'Student moved to another section.');
+        return back()->with('status', __('Student moved to another section.'));
     }
 
     public function leave(Request $request, Student $student, RecordStudentLeaving $recordLeaving): RedirectResponse
@@ -55,6 +55,6 @@ class EnrollmentController extends Controller
             isset($data['date']) ? Carbon::parse($data['date']) : null,
         );
 
-        return back()->with('status', "Student marked as {$data['status']}.");
+        return back()->with('status', __('Student marked as :status.', ['status' => StudentStatus::from($data['status'])->label()]));
     }
 }

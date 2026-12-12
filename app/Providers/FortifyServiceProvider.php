@@ -35,7 +35,7 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             if (! $user->isActive()) {
-                throw ValidationException::withMessages([Fortify::username() => 'Your account has been suspended.']);
+                throw ValidationException::withMessages([Fortify::username() => __('Your account has been suspended.')]);
             }
 
             $user->forceFill(['last_login_at' => now()])->save();

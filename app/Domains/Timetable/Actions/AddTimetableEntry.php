@@ -19,7 +19,7 @@ class AddTimetableEntry
         $room = $room !== null && trim($room) !== '' ? trim($room) : null;
 
         if ($endsAt <= $startsAt) {
-            throw ValidationException::withMessages(['ends_at' => 'The period must end after it starts.']);
+            throw ValidationException::withMessages(['ends_at' => __('The period must end after it starts.')]);
         }
 
         $overlapping = fn () => TimetableEntry::query()
@@ -29,19 +29,19 @@ class AddTimetableEntry
             ->where('ends_at', '>', $startsAt);
 
         if ($overlapping()->where('section_id', $offering->section_id)->exists()) {
-            throw ValidationException::withMessages(['starts_at' => 'This section already has a lesson at that time.']);
+            throw ValidationException::withMessages(['starts_at' => __('This section already has a lesson at that time.')]);
         }
 
         if ($offering->teacher_membership_id !== null) {
             $clash = $overlapping()->where('teacher_membership_id', $offering->teacher_membership_id)->with('section.grade')->first();
 
             if ($clash !== null) {
-                throw ValidationException::withMessages(['starts_at' => "The teacher is already teaching {$clash->section->label()} at that time."]);
+                throw ValidationException::withMessages(['starts_at' => __('The teacher is already teaching :clash at that time.', ['clash' => $clash->section->label()])]);
             }
         }
 
         if ($room !== null && $overlapping()->where('room', $room)->exists()) {
-            throw ValidationException::withMessages(['room' => "Room {$room} is already in use at that time."]);
+            throw ValidationException::withMessages(['room' => __('Room :room is already in use at that time.', ['room' => $room])]);
         }
 
         return TimetableEntry::create([

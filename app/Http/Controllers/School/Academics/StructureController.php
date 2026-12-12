@@ -28,10 +28,10 @@ class StructureController extends Controller
     public function applyTemplate(ApplyStructureTemplate $applyTemplate, CurrentSchool $currentSchool): RedirectResponse
     {
         if (! $applyTemplate->handle($currentSchool->require())) {
-            throw ValidationException::withMessages(['template' => 'The template can only be added when the school has no education levels.']);
+            throw ValidationException::withMessages(['template' => __('The template can only be added when the school has no education levels.')]);
         }
 
-        return back()->with('status', 'Primary (Grades 1–8) and Secondary (Grades 9–12) were added. Rename or extend them as needed.');
+        return back()->with('status', __('Primary (Grades 1–8) and Secondary (Grades 9–12) were added. Rename or extend them as needed.'));
     }
 
     public function storeLevel(Request $request): RedirectResponse
@@ -43,7 +43,7 @@ class StructureController extends Controller
 
         EducationLevel::create($data + ['sequence' => (int) EducationLevel::max('sequence') + 1]);
 
-        return back()->with('status', 'Education level added.');
+        return back()->with('status', __('Education level added.'));
     }
 
     public function storeGrade(Request $request): RedirectResponse
@@ -56,7 +56,7 @@ class StructureController extends Controller
 
         Grade::create($data + ['sequence' => (int) Grade::max('sequence') + 1]);
 
-        return back()->with('status', 'Grade added.');
+        return back()->with('status', __('Grade added.'));
     }
 
     public function updateGrade(Request $request, Grade $grade): RedirectResponse
@@ -67,6 +67,6 @@ class StructureController extends Controller
 
         $grade->update($data);
 
-        return back()->with('status', 'Grade renamed.');
+        return back()->with('status', __('Grade renamed.'));
     }
 }

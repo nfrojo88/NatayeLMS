@@ -10,7 +10,11 @@ enum AssignmentStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Published => __('Published'),
+            self::Closed => __('Closed'),
+        };
     }
 
     public function color(): string

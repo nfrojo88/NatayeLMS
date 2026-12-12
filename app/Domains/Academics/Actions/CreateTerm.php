@@ -12,7 +12,7 @@ class CreateTerm
     public function handle(AcademicYear $year, string $name, Carbon $start, Carbon $end): Term
     {
         if ($start->lt($year->start_date) || $end->gt($year->end_date)) {
-            throw ValidationException::withMessages(['start_date' => 'A term must fall within its academic year.']);
+            throw ValidationException::withMessages(['start_date' => __('A term must fall within its academic year.')]);
         }
 
         $overlaps = $year->terms()
@@ -21,7 +21,7 @@ class CreateTerm
             ->exists();
 
         if ($overlaps) {
-            throw ValidationException::withMessages(['start_date' => 'Terms in the same year cannot overlap.']);
+            throw ValidationException::withMessages(['start_date' => __('Terms in the same year cannot overlap.')]);
         }
 
         return Term::create([

@@ -11,7 +11,12 @@ enum ReportCardStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Generating => __('Generating'),
+            self::Ready => __('Ready'),
+            self::Published => __('Published'),
+            self::Failed => __('Failed'),
+        };
     }
 
     public function color(): string

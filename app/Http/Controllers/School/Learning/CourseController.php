@@ -52,7 +52,7 @@ class CourseController extends Controller
         $course = isset($data['course_id']) ? Course::findOrFail($data['course_id']) : null;
         $courseSection = $create->handle($offering, $course, $data['title'] ?? null);
 
-        return redirect()->route('school.courses.show', $courseSection->course_id)->with('status', 'Course ready. Add modules and lessons.');
+        return redirect()->route('school.courses.show', $courseSection->course_id)->with('status', __('Course ready. Add modules and lessons.'));
     }
 
     public function show(Course $course): View
@@ -78,7 +78,7 @@ class CourseController extends Controller
             'status' => ['required', Rule::enum(CourseStatus::class)],
         ]));
 
-        return back()->with('status', 'Course updated.');
+        return back()->with('status', __('Course updated.'));
     }
 
     public function storeModule(Request $request, Course $course): RedirectResponse
@@ -92,7 +92,7 @@ class CourseController extends Controller
 
         $course->modules()->create($data + ['sequence' => (int) $course->modules()->max('sequence') + 1]);
 
-        return back()->with('status', 'Module added.');
+        return back()->with('status', __('Module added.'));
     }
 
     public function updateModule(Request $request, CourseModule $module): RedirectResponse
@@ -108,7 +108,7 @@ class CourseController extends Controller
 
         $module->update($data + ['is_published' => $request->boolean('is_published')]);
 
-        return back()->with('status', 'Module saved.');
+        return back()->with('status', __('Module saved.'));
     }
 
     public function destroyModule(CourseModule $module): RedirectResponse
@@ -119,6 +119,6 @@ class CourseController extends Controller
 
         $module->delete();
 
-        return back()->with('status', 'Module removed.');
+        return back()->with('status', __('Module removed.'));
     }
 }

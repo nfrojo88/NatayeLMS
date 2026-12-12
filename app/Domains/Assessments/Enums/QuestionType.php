@@ -10,6 +10,10 @@ enum QuestionType: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::MultipleChoice => __('Multiple choice'),
+            self::TrueFalse => __('True false'),
+            self::ShortAnswer => __('Short answer'),
+        };
     }
 }

@@ -67,7 +67,7 @@ class ImportController extends Controller
 
         ProcessImport::dispatch($import->id, $school->id);
 
-        return redirect()->route('school.imports.show', $import)->with('status', 'File uploaded. Rows are being imported.');
+        return redirect()->route('school.imports.show', $import)->with('status', __('File uploaded. Rows are being imported.'));
     }
 
     public function show(Import $import): View

@@ -127,6 +127,32 @@ class LocalizationTest extends TestCase
         }
     }
 
+    public function test_admin_pages_show_in_amharic(): void
+    {
+        $this->admin->forceFill(['locale' => 'am'])->save();
+
+        $pages = [
+            route('school.settings.edit') => 'የትምህርት ቤቱ ስም',
+            route('school.students.index') => 'ተማሪ መዝግብ',
+            route('school.students.show', $this->student) => 'አሳዳጊዎች',
+            route('school.staff.index') => 'ሚናዎች',
+            route('school.academics.years.index') => 'አዲስ የትምህርት ዘመን',
+            route('school.campuses.index') => 'ቅርንጫፍ ጨምር',
+            route('school.imports.index') => 'የCSV ፋይል ስቀል',
+            route('school.grading.index') => 'የውጤት መለኪያዎች',
+            route('school.report-cards.index') => 'የውጤት ካርዶች',
+        ];
+
+        foreach ($pages as $url => $phrase) {
+            $this->actingInSchool($this->admin, $this->school)->get($url)
+                ->assertOk()->assertSee($phrase, false)->assertDontSee('>Save settings<', false);
+        }
+
+        // Status messages after saving are translated too.
+        $this->actingInSchool($this->admin, $this->school)->post(route('school.campuses.store'), ['name' => 'Bole', 'code' => 'BOLE'])
+            ->assertSessionHas('status', 'ቅርንጫፉ ተጨምሯል።');
+    }
+
     public function test_every_translatable_phrase_has_an_amharic_translation(): void
     {
         $amharic = json_decode(File::get(lang_path('am.json')), true, flags: JSON_THROW_ON_ERROR);

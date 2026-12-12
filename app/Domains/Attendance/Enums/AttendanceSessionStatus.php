@@ -14,7 +14,11 @@ enum AttendanceSessionStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Submitted => __('Submitted'),
+            self::Approved => __('Approved'),
+        };
     }
 
     public function color(): string

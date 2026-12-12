@@ -40,12 +40,12 @@ class AcademicYearController extends Controller
             ->exists();
 
         if ($overlaps) {
-            throw ValidationException::withMessages(['start_date' => 'Academic years cannot overlap.']);
+            throw ValidationException::withMessages(['start_date' => __('Academic years cannot overlap.')]);
         }
 
         $year = AcademicYear::create($data);
 
-        return redirect()->route('school.academics.years.show', $year)->with('status', "{$year->name} created. Add its terms below.");
+        return redirect()->route('school.academics.years.show', $year)->with('status', __(':year created. Add its terms below.', ['year' => $year->name]));
     }
 
     public function show(AcademicYear $year): View
@@ -62,7 +62,7 @@ class AcademicYearController extends Controller
     {
         $setCurrent->handle($year);
 
-        return back()->with('status', "{$year->name} is now the current academic year.");
+        return back()->with('status', __(':year is now the current academic year.', ['year' => $year->name]));
     }
 
     public function updateStatus(Request $request, AcademicYear $year): RedirectResponse
@@ -71,12 +71,12 @@ class AcademicYearController extends Controller
         $status = AcademicYearStatus::from($data['status']);
 
         if ($year->is_current && $status === AcademicYearStatus::Archived) {
-            throw ValidationException::withMessages(['status' => 'Make another year current before archiving this one.']);
+            throw ValidationException::withMessages(['status' => __('Make another year current before archiving this one.')]);
         }
 
         $year->update(['status' => $status]);
 
-        return back()->with('status', 'Academic year status updated.');
+        return back()->with('status', __('Academic year status updated.'));
     }
 
     public function storeTerm(Request $request, AcademicYear $year, CreateTerm $createTerm): RedirectResponse
@@ -89,7 +89,7 @@ class AcademicYearController extends Controller
 
         $createTerm->handle($year, $data['name'], Carbon::parse($data['start_date']), Carbon::parse($data['end_date']));
 
-        return back()->with('status', 'Term added.');
+        return back()->with('status', __('Term added.'));
     }
 
     public function destroyTerm(AcademicYear $year, Term $term): RedirectResponse
@@ -97,11 +97,11 @@ class AcademicYearController extends Controller
         abort_unless($term->academic_year_id === $year->id, 404);
 
         if (ClassOffering::where('term_id', $term->id)->exists()) {
-            throw ValidationException::withMessages(['term' => 'This term has subject offerings and cannot be removed.']);
+            throw ValidationException::withMessages(['term' => __('This term has subject offerings and cannot be removed.')]);
         }
 
         $term->delete();
 
-        return back()->with('status', 'Term removed.');
+        return back()->with('status', __('Term removed.'));
     }
 }

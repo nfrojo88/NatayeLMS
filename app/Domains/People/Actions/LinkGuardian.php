@@ -24,7 +24,7 @@ class LinkGuardian
         $phone = isset($data['phone']) && $data['phone'] !== '' ? trim($data['phone']) : null;
 
         if ($email === null && $phone === null) {
-            throw ValidationException::withMessages(['guardian_phone' => 'Give the guardian\'s phone number or email.']);
+            throw ValidationException::withMessages(['guardian_phone' => __('Give the guardian\'s phone number or email.')]);
         }
 
         return DB::transaction(function () use ($student, $data, $email, $phone) {
@@ -42,7 +42,7 @@ class LinkGuardian
             ]);
 
             if (StudentGuardian::where('student_id', $student->id)->where('guardian_id', $guardian->id)->exists()) {
-                throw ValidationException::withMessages(['guardian_name' => "{$guardian->full_name} is already linked to this student."]);
+                throw ValidationException::withMessages(['guardian_name' => __(':guardian is already linked to this student.', ['guardian' => $guardian->full_name])]);
             }
 
             if (! empty($data['is_primary'])) {

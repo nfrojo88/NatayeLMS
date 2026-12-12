@@ -19,7 +19,7 @@ class SaveClassOffering
     public function create(Section $section, Subject $subject, ?Term $term, ?SchoolMembership $teacher): ClassOffering
     {
         if ($term !== null && $term->academic_year_id !== $section->academic_year_id) {
-            throw ValidationException::withMessages(['term_id' => 'The term must belong to the section\'s academic year.']);
+            throw ValidationException::withMessages(['term_id' => __('The term must belong to the section\'s academic year.')]);
         }
 
         $this->assertTeacher($teacher);
@@ -30,7 +30,7 @@ class SaveClassOffering
             ->exists();
 
         if ($exists) {
-            throw ValidationException::withMessages(['subject_id' => "{$subject->name} is already offered to this section."]);
+            throw ValidationException::withMessages(['subject_id' => __(':subject is already offered to this section.', ['subject' => $subject->name])]);
         }
 
         return ClassOffering::create([
@@ -57,7 +57,7 @@ class SaveClassOffering
         }
 
         if ($teacher->membership_status === MembershipStatus::Suspended || ! $teacher->hasRole(SystemRoles::TEACHER)) {
-            throw ValidationException::withMessages(['teacher_membership_id' => 'Choose a staff member with the Teacher role.']);
+            throw ValidationException::withMessages(['teacher_membership_id' => __('Choose a staff member with the Teacher role.')]);
         }
     }
 }

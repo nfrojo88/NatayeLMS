@@ -10,6 +10,10 @@ enum LessonProgressStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::NotStarted => __('Not started'),
+            self::InProgress => __('In progress'),
+            self::Completed => __('Completed'),
+        };
     }
 }

@@ -12,7 +12,7 @@ class SetCurrentAcademicYear
     public function handle(AcademicYear $year): void
     {
         if ($year->status === AcademicYearStatus::Archived) {
-            throw ValidationException::withMessages(['academic_year' => 'An archived year cannot be the current year.']);
+            throw ValidationException::withMessages(['academic_year' => __('An archived year cannot be the current year.')]);
         }
 
         DB::transaction(function () use ($year) {

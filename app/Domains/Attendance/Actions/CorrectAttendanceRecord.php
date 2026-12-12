@@ -21,11 +21,11 @@ class CorrectAttendanceRecord
     public function handle(AttendanceRecord $record, AttendanceStatus $status, string $reason, ?int $minutesLate = null, ?string $remarks = null): AttendanceRecord
     {
         if ($record->session->isDraft()) {
-            throw ValidationException::withMessages(['status' => 'This attendance is still a draft; edit it on the class attendance page.']);
+            throw ValidationException::withMessages(['status' => __('This attendance is still a draft; edit it on the class attendance page.')]);
         }
 
         if (trim($reason) === '') {
-            throw ValidationException::withMessages(['reason' => 'Give a reason for the correction.']);
+            throw ValidationException::withMessages(['reason' => __('Give a reason for the correction.')]);
         }
 
         return DB::transaction(function () use ($record, $status, $reason, $minutesLate, $remarks) {

@@ -23,11 +23,11 @@ class CreateCourseForOffering
     public function handle(ClassOffering $offering, ?Course $course = null, ?string $title = null): CourseSection
     {
         if ($offering->courseSection()->exists()) {
-            throw ValidationException::withMessages(['course_id' => 'This class already has a course.']);
+            throw ValidationException::withMessages(['course_id' => __('This class already has a course.')]);
         }
 
         if ($course !== null && ($course->subject_id !== $offering->subject_id || $course->grade_id !== $offering->grade_id)) {
-            throw ValidationException::withMessages(['course_id' => 'Choose a course for the same subject and grade.']);
+            throw ValidationException::withMessages(['course_id' => __('Choose a course for the same subject and grade.')]);
         }
 
         $offering->loadMissing(['subject', 'section.grade', 'academicYear']);

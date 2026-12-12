@@ -245,7 +245,7 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 - [x] Parent dashboard: list of verified linked children only, with a child switcher
 - [x] Per child: attendance, released assignment results, published grades, report cards, announcements, all according to `student_guardians` permission flags
 - [x] Parent notification preferences
-- [ ] Messaging (teacher ↔ parent / student) if enabled in school settings — **deferred** (Decision #34): needs moderation and child-safety rules first
+- [x] Messaging (teacher ↔ parent) if enabled in school settings — built in Phase 8 with the rules in Decision #68; students do not take part
 - [x] Reports: enrollment, attendance summaries, assignment completion, grade distribution, class/subject performance, student progress, audit report
 - [x] Every report reuses the same tenant scope and policies as normal screens; add tests for that
 - [x] CSV / PDF export of reports
@@ -255,7 +255,7 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 
 ### Phase 6 — Extended Learning (after pilot)
 - [x] EduTube video integration: school video library (YouTube links or uploaded MP4/WebM), subject/grade/topic metadata, draft → published, viewer reports and moderation (block/restore), watch progress, video lessons
-- [x] Multilingual UI: **Amharic** (`lang/am.json`, `lang/am/*.php`), language switcher, per-user and per-school default, API `Accept-Language`. Student and parent pages, menus and sign-in are translated; teacher pages added in Phase 7; admin pages still English (Decisions #59, #67)
+- [x] Multilingual UI: **Amharic** (`lang/am.json`, `lang/am/*.php`), language switcher, per-user and per-school default, API `Accept-Language`. Student and parent pages, menus and sign-in are translated; teacher pages added in Phase 7, admin pages in Phase 8 (Decisions #59, #67, #69)
 - [x] REST API via Sanctum for mobile apps (`/api/v1`): device tokens, school chosen by header, student learning, results, notifications, announcements, parent child views, videos
 - [ ] SMS / push notifications. **Postponed** by the product owner (2026-12-12)
 - [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11). **Postponed** by the product owner (2026-12-12)
@@ -315,6 +315,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Docker Compose** for local development: app, queue worker, scheduler, MySQL 8.4
 - [x] **Amharic for teacher pages**: classes, attendance, courses, lessons, assignments, assessments, gradebook, announcements, video form and moderation. Admin setup pages (academics, staff, imports, settings, report cards, grading, reports, platform) and staff status messages are still English
 
+### Phase 8 — Messaging and full Amharic
+- [x] **Teacher–parent messages** (`conversations`, `conversation_participants`, `messages`, `message_reports`): off until the school turns it on; staff ↔ verified guardians only, one conversation per staff member, guardian and student; unread count in the header; notifications and email say a message arrived but not what it says
+- [x] **Reporting and review**: either side can report a message; reviewers (`messages.review`, School Admin) are notified, can open that conversation, hide the message with a reason, or dismiss the report
+- [x] **Amharic everywhere a school member works**: admin and setup pages, status messages after saving, validation messages from the system, and status labels (Draft, Published, Active…). Still English: PDF report cards and reports, CSV exports, emails, and history notes saved earlier
+
 ---
 
 ## 10. Progress Tracker
@@ -326,6 +331,7 @@ Items deferred from earlier phases that needed no outside decision.
 | 2 | School Operations | Done — 99 tests passing (student photos and campuses added in Phase 7) |
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
-| 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging deferred; retention policy awaiting sign-off) |
+| 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging added in Phase 8; retention policy awaiting sign-off) |
 | 6 | Extended Learning | Done for now — video library, mobile API and Amharic, 184 tests passing; SMS/push and AI tutor postponed |
 | 7 | Pilot completion | Done — isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages; 193 tests passing |
+| 8 | Messaging and full Amharic | Done — teacher–parent messages with reporting, Amharic admin pages and messages; 199 tests passing |

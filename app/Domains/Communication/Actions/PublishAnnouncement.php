@@ -23,11 +23,11 @@ class PublishAnnouncement
     public function handle(Announcement $announcement): Announcement
     {
         if ($announcement->status !== AnnouncementStatus::Draft) {
-            throw ValidationException::withMessages(['status' => 'Only drafts can be published.']);
+            throw ValidationException::withMessages(['status' => __('Only drafts can be published.')]);
         }
 
         if ($announcement->expires_at !== null && $announcement->expires_at->isPast()) {
-            throw ValidationException::withMessages(['expires_at' => 'The expiry time has already passed.']);
+            throw ValidationException::withMessages(['expires_at' => __('The expiry time has already passed.')]);
         }
 
         $announcement->update(['status' => AnnouncementStatus::Published, 'published_at' => now()]);

@@ -54,7 +54,7 @@ class PictureController extends Controller
         $student->update(['photo_path' => $this->images->handle($request->file('photo'), "schools/{$student->school_id}/students/photos", 600)]);
         $this->images->delete($old);
 
-        return back()->with('status', 'Photo saved.');
+        return back()->with('status', __('Photo saved.'));
     }
 
     public function destroyPhoto(Student $student): RedirectResponse
@@ -62,7 +62,7 @@ class PictureController extends Controller
         $this->images->delete($student->photo_path);
         $student->update(['photo_path' => null]);
 
-        return back()->with('status', 'Photo removed.');
+        return back()->with('status', __('Photo removed.'));
     }
 
     public function logo(): BinaryFileResponse
@@ -82,7 +82,7 @@ class PictureController extends Controller
         $school->update(['logo_path' => $this->images->handle($request->file('logo'), "schools/{$school->id}/logo", 400)]);
         $this->images->delete($old);
 
-        return back()->with('status', 'Logo saved.');
+        return back()->with('status', __('Logo saved.'));
     }
 
     public function destroyLogo(): RedirectResponse
@@ -91,6 +91,6 @@ class PictureController extends Controller
         $this->images->delete($school->logo_path);
         $school->update(['logo_path' => null]);
 
-        return back()->with('status', 'Logo removed.');
+        return back()->with('status', __('Logo removed.'));
     }
 }

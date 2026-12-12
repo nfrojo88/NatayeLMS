@@ -20,11 +20,11 @@ class RecordStudentLeaving
     public function handle(Student $student, StudentStatus $status, string $reason, ?Carbon $date = null): void
     {
         if (! $status->hasLeft()) {
-            throw ValidationException::withMessages(['status' => 'Choose transferred, withdrawn or graduated.']);
+            throw ValidationException::withMessages(['status' => __('Choose transferred, withdrawn or graduated.')]);
         }
 
         if ($student->status->hasLeft()) {
-            throw ValidationException::withMessages(['status' => "This student is already {$student->status->value}."]);
+            throw ValidationException::withMessages(['status' => __('This student is already :student_status.', ['student_status' => $student->status->label()])]);
         }
 
         DB::transaction(function () use ($student, $status, $reason, $date) {

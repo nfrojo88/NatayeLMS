@@ -27,7 +27,7 @@ class PromoteStudents
         $to->loadMissing('academicYear');
 
         if ($to->academicYear->start_date->lte($from->academicYear->start_date)) {
-            throw ValidationException::withMessages(['to_section_id' => 'Promote into a section of a later academic year.']);
+            throw ValidationException::withMessages(['to_section_id' => __('Promote into a section of a later academic year.')]);
         }
 
         return DB::transaction(function () use ($from, $to, $studentIds) {
@@ -38,7 +38,7 @@ class PromoteStudents
                 ->get();
 
             if ($enrollments->count() !== count(array_unique($studentIds))) {
-                throw ValidationException::withMessages(['students' => 'Some selected students are not actively enrolled in the source section.']);
+                throw ValidationException::withMessages(['students' => __('Some selected students are not actively enrolled in the source section.')]);
             }
 
             foreach ($enrollments as $enrollment) {

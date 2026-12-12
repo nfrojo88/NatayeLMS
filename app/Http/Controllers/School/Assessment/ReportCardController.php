@@ -70,7 +70,7 @@ class ReportCardController extends Controller
 
         $count = $generate->publish($term, $section);
 
-        return back()->with('status', "{$count} report ".str('card')->plural($count).' published.');
+        return back()->with('status', trans_choice(':count report card published.|:count report cards published.', $count));
     }
 
     public function download(Request $request, ReportCard $card): StreamedResponse

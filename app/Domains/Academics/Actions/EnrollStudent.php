@@ -26,11 +26,11 @@ class EnrollStudent
             $year = $section->academicYear;
 
             if (! $student->status->canEnroll()) {
-                throw ValidationException::withMessages(['section_id' => "A {$student->status->value} student cannot be enrolled."]);
+                throw ValidationException::withMessages(['section_id' => __('A :student_status student cannot be enrolled.', ['student_status' => $student->status->label()])]);
             }
 
             if (! $year->status->acceptsEnrollment()) {
-                throw ValidationException::withMessages(['section_id' => "{$year->name} is {$year->status->value} and no longer accepts enrollments."]);
+                throw ValidationException::withMessages(['section_id' => __(':year is :year_status and no longer accepts enrollments.', ['year' => $year->name, 'year_status' => $year->status->label()])]);
             }
 
             $alreadyEnrolled = Enrollment::where('student_id', $student->id)
@@ -40,11 +40,11 @@ class EnrollStudent
                 ->exists();
 
             if ($alreadyEnrolled) {
-                throw ValidationException::withMessages(['section_id' => "{$student->fullName()} already has an active enrollment in {$year->name}."]);
+                throw ValidationException::withMessages(['section_id' => __(':student already has an active enrollment in :year.', ['student' => $student->fullName(), 'year' => $year->name])]);
             }
 
             if ($section->capacity !== null && $section->activeEnrollments()->count() >= $section->capacity) {
-                throw ValidationException::withMessages(['section_id' => "{$section->label()} is full ({$section->capacity} students)."]);
+                throw ValidationException::withMessages(['section_id' => __(':section is full (:capacity students).', ['section' => $section->label(), 'capacity' => $section->capacity])]);
             }
 
             $enrollment = Enrollment::create([

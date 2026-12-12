@@ -36,11 +36,11 @@ class ChangeAssessmentStatus
     public function handle(Assessment $assessment, AssessmentStatus $target): Assessment
     {
         if (! in_array($target->value, self::NEXT[$assessment->status->value], true)) {
-            throw ValidationException::withMessages(['status' => "An assessment that is {$assessment->status->label()} cannot become {$target->label()}."]);
+            throw ValidationException::withMessages(['status' => __('An assessment that is :assessment_status cannot become :target.', ['assessment_status' => $assessment->status->label(), 'target' => $target->label()])]);
         }
 
         if ($assessment->status->isFinal() && ResultsLock::isLocked($assessment->class_offering_id, $assessment->term_id)) {
-            throw ValidationException::withMessages(['status' => 'Results for this term are already approved.']);
+            throw ValidationException::withMessages(['status' => __('Results for this term are already approved.')]);
         }
 
         match ($target) {
@@ -84,14 +84,14 @@ class ChangeAssessmentStatus
     private function checkSchedulable(Assessment $assessment): void
     {
         if ($assessment->isOnline() && ! $assessment->questions()->exists()) {
-            throw ValidationException::withMessages(['status' => 'Add at least one question first.']);
+            throw ValidationException::withMessages(['status' => __('Add at least one question first.')]);
         }
     }
 
     private function checkNoAttempts(Assessment $assessment): void
     {
         if ($assessment->attempts()->exists()) {
-            throw ValidationException::withMessages(['status' => 'Students have already started this quiz.']);
+            throw ValidationException::withMessages(['status' => __('Students have already started this quiz.')]);
         }
     }
 
@@ -111,10 +111,10 @@ class ChangeAssessmentStatus
 
         if ($missing > 0) {
             $waiting = $assessment->isOnline()
-                ? ' Students who did not take the quiz need a mark or "absent", and answers waiting for marking must be marked.'
+                ? ' '.__('Students who did not take the quiz need a mark or "absent", and answers waiting for marking must be marked.')
                 : '';
 
-            throw ValidationException::withMessages(['status' => "{$missing} ".str('student')->plural($missing)." still need a mark.{$waiting}"]);
+            throw ValidationException::withMessages(['status' => trans_choice(':count student still needs a mark.|:count students still need a mark.', $missing).$waiting]);
         }
     }
 }

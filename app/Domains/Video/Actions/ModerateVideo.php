@@ -21,7 +21,7 @@ class ModerateVideo
     public function publish(Video $video, bool $publish): void
     {
         if ($video->status === VideoStatus::Blocked) {
-            throw ValidationException::withMessages(['video' => 'A blocked video can only be restored by a moderator.']);
+            throw ValidationException::withMessages(['video' => __('A blocked video can only be restored by a moderator.')]);
         }
 
         $video->update($publish
@@ -59,7 +59,7 @@ class ModerateVideo
     public function restore(Video $video): void
     {
         if ($video->status !== VideoStatus::Blocked) {
-            throw ValidationException::withMessages(['video' => 'Only blocked videos can be restored.']);
+            throw ValidationException::withMessages(['video' => __('Only blocked videos can be restored.')]);
         }
 
         $video->update(['status' => $video->published_at ? VideoStatus::Published : VideoStatus::Draft, 'blocked_reason' => null]);
@@ -68,7 +68,7 @@ class ModerateVideo
     public function dismiss(VideoReport $report, User $moderator, ?string $note): void
     {
         if ($report->status !== VideoReport::OPEN) {
-            throw ValidationException::withMessages(['report' => 'This report has already been handled.']);
+            throw ValidationException::withMessages(['report' => __('This report has already been handled.')]);
         }
 
         $report->update([

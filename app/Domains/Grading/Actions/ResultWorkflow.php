@@ -67,7 +67,7 @@ class ResultWorkflow
             $results = $this->query($offering, $term)->get();
 
             if ($results->contains(fn (StudentSubjectResult $r) => $r->status !== ResultStatus::Draft)) {
-                throw ValidationException::withMessages(['results' => 'Remarks can only be changed while results are drafts.']);
+                throw ValidationException::withMessages(['results' => __('Remarks can only be changed while results are drafts.')]);
             }
 
             foreach ($results as $result) {
@@ -96,11 +96,11 @@ class ResultWorkflow
             $results = $this->query($offering, $term)->lockForUpdate()->get();
 
             if ($results->isEmpty()) {
-                throw ValidationException::withMessages(['results' => 'Calculate the results first.']);
+                throw ValidationException::withMessages(['results' => __('Calculate the results first.')]);
             }
 
             if ($results->contains(fn (StudentSubjectResult $r) => $r->status !== $from)) {
-                throw ValidationException::withMessages(['results' => "Only {$from->label()} results can become {$to->label()}."]);
+                throw ValidationException::withMessages(['results' => __('Only :from results can become :to.', ['from' => $from->label(), 'to' => $to->label()])]);
             }
 
             $results->each(fn (StudentSubjectResult $r) => $r->update(['status' => $to] + $extra));

@@ -107,7 +107,7 @@ class StudentController extends Controller
             $data['student_email'] ?? null,
         );
 
-        return redirect()->route('school.students.show', $student)->with('status', "{$student->fullName()} was admitted.");
+        return redirect()->route('school.students.show', $student)->with('status', __(':student was admitted.', ['student' => $student->fullName()]));
     }
 
     public function show(Student $student): View
@@ -161,7 +161,7 @@ class StudentController extends Controller
 
         $student->update($data);
 
-        return redirect()->route('school.students.show', $student)->with('status', 'Student details saved.');
+        return redirect()->route('school.students.show', $student)->with('status', __('Student details saved.'));
     }
 
     /**

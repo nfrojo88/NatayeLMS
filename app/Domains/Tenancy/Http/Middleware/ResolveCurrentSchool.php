@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tenancy\Http\Middleware;
 
+use App\Domains\Communication\MessagingAccess;
 use App\Domains\Localization\Locales;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
@@ -59,6 +60,10 @@ class ResolveCurrentSchool
         View::share('currentMembership', $membership);
         View::share('switchableSchools', $memberships->count() > 1);
         View::share('unreadNotifications', $user->unreadNotifications()->where('school_id', $membership->school_id)->count());
+
+        $messaging = app(MessagingAccess::class);
+        View::share('showMessages', $messaging->canUse());
+        View::share('unreadMessages', $messaging->unreadCount($user));
 
         return $next($request);
     }

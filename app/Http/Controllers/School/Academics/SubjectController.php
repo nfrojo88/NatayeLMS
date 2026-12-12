@@ -26,7 +26,7 @@ class SubjectController extends Controller
 
         Subject::create(['code' => strtoupper($data['code'])] + $data);
 
-        return back()->with('status', "Subject {$data['name']} added.");
+        return back()->with('status', __('Subject :name added.', ['name' => $data['name']]));
     }
 
     public function update(Request $request, Subject $subject): RedirectResponse
@@ -38,6 +38,6 @@ class SubjectController extends Controller
 
         $subject->update($data);
 
-        return back()->with('status', 'Subject updated.');
+        return back()->with('status', __('Subject updated.'));
     }
 }

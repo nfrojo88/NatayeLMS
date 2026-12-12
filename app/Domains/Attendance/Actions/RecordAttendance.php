@@ -40,17 +40,17 @@ class RecordAttendance
         $year = $offering->academicYear;
 
         if ($date->toDateString() > $school->today()->toDateString()) {
-            throw ValidationException::withMessages(['attendance_date' => 'Attendance cannot be taken for a future date.']);
+            throw ValidationException::withMessages(['attendance_date' => __('Attendance cannot be taken for a future date.')]);
         }
 
         if ($date->lt($year->start_date) || $date->gt($year->end_date)) {
-            throw ValidationException::withMessages(['attendance_date' => "The date must be within the {$year->name} academic year."]);
+            throw ValidationException::withMessages(['attendance_date' => __('The date must be within the :year academic year.', ['year' => $year->name])]);
         }
 
         $roster = self::roster($offering);
 
         if ($roster->isEmpty()) {
-            throw ValidationException::withMessages(['marks' => 'No students are enrolled in this class.']);
+            throw ValidationException::withMessages(['marks' => __('No students are enrolled in this class.')]);
         }
 
         $rows = $this->validateMarks($roster, $marks);
@@ -70,7 +70,7 @@ class RecordAttendance
                 ]);
 
             if (! $session->isDraft()) {
-                throw ValidationException::withMessages(['marks' => 'This attendance has already been submitted. Ask an approver to correct it.']);
+                throw ValidationException::withMessages(['marks' => __('This attendance has already been submitted. Ask an approver to correct it.')]);
             }
 
             foreach ($rows as $studentId => $row) {

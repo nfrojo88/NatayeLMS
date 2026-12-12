@@ -10,7 +10,11 @@ enum CourseStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Published => __('Published'),
+            self::Archived => __('Archived'),
+        };
     }
 
     public function color(): string

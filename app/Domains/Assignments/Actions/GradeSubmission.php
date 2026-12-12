@@ -27,7 +27,7 @@ class GradeSubmission
         $max = (float) $submission->assignment->max_score;
 
         if ($score < 0 || $score > $max) {
-            throw ValidationException::withMessages(['score' => "The score must be between 0 and {$max}."]);
+            throw ValidationException::withMessages(['score' => __('The score must be between 0 and :max.', ['max' => $max])]);
         }
 
         $grade = AssignmentGrade::updateOrCreate(

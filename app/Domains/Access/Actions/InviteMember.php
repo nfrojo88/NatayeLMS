@@ -38,13 +38,13 @@ class InviteMember
                 $roles = Role::availableTo($school)->whereIn('code', $roleCodes)->get();
 
                 if ($roles->isEmpty() || $roles->count() !== count(array_unique($roleCodes))) {
-                    throw ValidationException::withMessages(['roles' => 'Choose valid roles for this school.']);
+                    throw ValidationException::withMessages(['roles' => __('Choose valid roles for this school.')]);
                 }
 
                 $user = User::firstOrCreate(['email' => $email], ['name' => $name]);
 
                 if (SchoolMembership::where('user_id', $user->id)->exists()) {
-                    throw ValidationException::withMessages(['email' => 'This person is already a member of this school.']);
+                    throw ValidationException::withMessages(['email' => __('This person is already a member of this school.')]);
                 }
 
                 $membership = SchoolMembership::create([

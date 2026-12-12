@@ -12,6 +12,12 @@ enum AssessmentType: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Quiz => __('Quiz'),
+            self::Test => __('Test'),
+            self::Exam => __('Exam'),
+            self::Project => __('Project'),
+            self::Practical => __('Practical'),
+        };
     }
 }

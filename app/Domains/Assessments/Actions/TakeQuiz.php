@@ -94,11 +94,11 @@ class TakeQuiz
         $points = (float) $answer->question->points;
 
         if ($score < 0 || $score > $points) {
-            throw ValidationException::withMessages(['score' => "The score must be between 0 and {$points}."]);
+            throw ValidationException::withMessages(['score' => __('The score must be between 0 and :points.', ['points' => $points])]);
         }
 
         if ($answer->attempt->assessment->status->isFinal()) {
-            throw ValidationException::withMessages(['score' => 'Marks are final; reopen the assessment to change them.']);
+            throw ValidationException::withMessages(['score' => __('Marks are final; reopen the assessment to change them.')]);
         }
 
         return DB::transaction(function () use ($answer, $score, $feedback) {

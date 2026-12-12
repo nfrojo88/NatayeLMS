@@ -35,7 +35,7 @@ class AdmitStudent
     {
         return DB::transaction(function () use ($data, $section, $guardian, $studentEmail) {
             if (Student::withTrashed()->where('admission_number', $data['admission_number'])->exists()) {
-                throw ValidationException::withMessages(['admission_number' => 'This admission number is already used in this school.']);
+                throw ValidationException::withMessages(['admission_number' => __('This admission number is already used in this school.')]);
             }
 
             $student = Student::create([

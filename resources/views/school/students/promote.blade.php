@@ -1,26 +1,26 @@
-<x-layouts.app title="Promote students">
+<x-layouts.app :title="__('Promote students')">
     <p class="mb-6 max-w-2xl text-sm text-slate-600">
-        Promotion closes each chosen student's enrollment in the current section and enrolls them in a section of a later academic year.
+        {{ __('Promotion closes each chosen student\'s enrollment in the current section and enrolls them in a section of a later academic year.') }}
     </p>
 
     <form method="GET" class="mb-6 flex items-end gap-3">
-        <x-select label="From section" name="from_section_id" required>
-            <option value="">Choose…</option>
+        <x-select :label="__('From section')" name="from_section_id" required>
+            <option value="">{{ __('Choose…') }}</option>
             @foreach ($sections as $section)
                 <option value="{{ $section->id }}" @selected($from?->id === $section->id)>{{ $section->academicYear->name }} · {{ $section->label() }}</option>
             @endforeach
         </x-select>
-        <x-button>Show students</x-button>
+        <x-button>{{ __('Show students') }}</x-button>
     </form>
 
     @if ($from)
         @if ($roster->isEmpty())
-            <x-empty-state title="No active students in this section" />
+            <x-empty-state :title="__('No active students in this section')" />
         @else
             <form method="POST" action="{{ route('school.students.promote.store') }}" class="max-w-2xl space-y-4">
                 @csrf
                 <input type="hidden" name="from_section_id" value="{{ $from->id }}">
-                <x-panel title="Students in {{ $from->label() }} ({{ $from->academicYear->name }})">
+                <x-panel :title="__('Students in :section (:year)', ['section' => $from->label(), 'year' => $from->academicYear->name])">
                     <ul class="space-y-1 text-sm">
                         @foreach ($roster as $enrollment)
                             <li>
@@ -32,12 +32,12 @@
                         @endforeach
                     </ul>
                 </x-panel>
-                <x-select label="Promote to section" name="to_section_id" required>
+                <x-select :label="__('Promote to section')" name="to_section_id" required>
                     @foreach ($sections->filter(fn ($s) => $s->academicYear->start_date->gt($from->academicYear->start_date)) as $section)
                         <option value="{{ $section->id }}">{{ $section->academicYear->name }} · {{ $section->label() }}</option>
                     @endforeach
                 </x-select>
-                <x-button>Promote selected students</x-button>
+                <x-button>{{ __('Promote selected students') }}</x-button>
             </form>
         @endif
     @endif

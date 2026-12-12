@@ -16,11 +16,11 @@ class SetMembershipStatus
     public function suspend(SchoolMembership $membership, User $actor): void
     {
         if ($membership->user_id === $actor->id) {
-            throw ValidationException::withMessages(['membership' => 'You cannot suspend your own access.']);
+            throw ValidationException::withMessages(['membership' => __('You cannot suspend your own access.')]);
         }
 
         if ($membership->hasRole(SystemRoles::SCHOOL_ADMIN) && LastSchoolAdmin::is($membership)) {
-            throw ValidationException::withMessages(['membership' => 'A school must keep at least one active School Admin.']);
+            throw ValidationException::withMessages(['membership' => __('A school must keep at least one active School Admin.')]);
         }
 
         $membership->update(['membership_status' => MembershipStatus::Suspended]);

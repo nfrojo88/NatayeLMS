@@ -58,6 +58,8 @@ final class PermissionRegistry
         'communication' => [
             'announcements.manage' => 'Publish school announcements',
             'announcements.class' => 'Publish class announcements',
+            'messages.send' => 'Message the guardians of students they teach (or of any student, with students.view)',
+            'messages.review' => 'Review reported messages and hide them',
         ],
         'reports' => [
             'reports.view' => 'View school reports',

@@ -10,6 +10,10 @@ enum SubmissionStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Submitted => __('Submitted'),
+            self::Late => __('Late'),
+            self::Graded => __('Graded'),
+        };
     }
 }

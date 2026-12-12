@@ -10,6 +10,10 @@ enum MembershipStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Invited => __('Invited'),
+            self::Active => __('Active'),
+            self::Suspended => __('Suspended'),
+        };
     }
 }

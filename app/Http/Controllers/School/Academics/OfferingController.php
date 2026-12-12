@@ -32,7 +32,7 @@ class OfferingController extends Controller
             isset($data['teacher_membership_id']) ? SchoolMembership::findOrFail($data['teacher_membership_id']) : null,
         );
 
-        return back()->with('status', 'Subject added to the section.');
+        return back()->with('status', __('Subject added to the section.'));
     }
 
     public function updateTeacher(Request $request, ClassOffering $offering, SaveClassOffering $save): RedirectResponse
@@ -46,17 +46,17 @@ class OfferingController extends Controller
             isset($data['teacher_membership_id']) ? SchoolMembership::findOrFail($data['teacher_membership_id']) : null,
         );
 
-        return back()->with('status', 'Teacher assignment saved.');
+        return back()->with('status', __('Teacher assignment saved.'));
     }
 
     public function destroy(ClassOffering $offering): RedirectResponse
     {
         if (TimetableEntry::where('class_offering_id', $offering->id)->exists()) {
-            throw ValidationException::withMessages(['offering' => 'Remove this subject\'s timetable periods first.']);
+            throw ValidationException::withMessages(['offering' => __('Remove this subject\'s timetable periods first.')]);
         }
 
         $offering->delete();
 
-        return back()->with('status', 'Subject removed from the section.');
+        return back()->with('status', __('Subject removed from the section.'));
     }
 }

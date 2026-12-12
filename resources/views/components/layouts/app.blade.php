@@ -91,6 +91,14 @@
             </nav>
 
             <div class="flex flex-wrap items-center gap-4 text-sm">
+                @if ($showMessages ?? false)
+                    <a href="{{ route('messages.index') }}" class="hover:text-indigo-700">
+                        {{ __('Messages') }}
+                        @if ($unreadMessages ?? 0)
+                            <span class="ml-1 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs font-medium text-white">{{ $unreadMessages }}</span>
+                        @endif
+                    </a>
+                @endif
                 @isset($currentSchool)
                     <a href="{{ route('notifications.index') }}" class="hover:text-indigo-700">
                         {{ __('Notifications') }}

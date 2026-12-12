@@ -58,11 +58,11 @@ class SaveQuestion
     private function ensureDraft(Assessment $assessment): void
     {
         if (! $assessment->isOnline()) {
-            throw ValidationException::withMessages(['question_text' => 'Only online quizzes have questions.']);
+            throw ValidationException::withMessages(['question_text' => __('Only online quizzes have questions.')]);
         }
 
         if ($assessment->status !== AssessmentStatus::Draft) {
-            throw ValidationException::withMessages(['question_text' => 'Questions can only be changed while the quiz is a draft.']);
+            throw ValidationException::withMessages(['question_text' => __('Questions can only be changed while the quiz is a draft.')]);
         }
     }
 
@@ -75,7 +75,7 @@ class SaveQuestion
         return match ($type) {
             QuestionType::MultipleChoice => $this->multipleChoice($data),
             QuestionType::TrueFalse => [null, ['correct' => filter_var($data['correct'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
-                ?? throw ValidationException::withMessages(['correct' => 'Choose the correct answer.'])]],
+                ?? throw ValidationException::withMessages(['correct' => __('Choose the correct answer.')])]],
             QuestionType::ShortAnswer => [null, ['accepted' => collect(explode('|', (string) ($data['accepted'] ?? '')))
                 ->map(fn ($a) => trim($a))->filter()->values()->all()]],
         };
@@ -102,11 +102,11 @@ class SaveQuestion
         }
 
         if (count($options) < 2) {
-            throw ValidationException::withMessages(['options' => 'Give at least two choices.']);
+            throw ValidationException::withMessages(['options' => __('Give at least two choices.')]);
         }
 
         if ($correct === null) {
-            throw ValidationException::withMessages(['correct' => 'Mark which choice is correct.']);
+            throw ValidationException::withMessages(['correct' => __('Mark which choice is correct.')]);
         }
 
         return [$options, ['correct' => $correct]];

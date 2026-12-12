@@ -7,34 +7,37 @@
             <span>{{ $activeEnrollment->section->label() }} · {{ $activeEnrollment->academicYear->name }}</span>
         @endif
         @if ($student->user)
-            <x-badge color="indigo">Has login: {{ $student->user->email }}</x-badge>
+            <x-badge color="indigo">{{ __('Has login: :email', ['email' => $student->user->email]) }}</x-badge>
         @endif
         @can('students.manage')
-            <a href="{{ route('school.students.edit', $student) }}" class="text-indigo-700 hover:underline">Edit details</a>
+            <a href="{{ route('school.students.edit', $student) }}" class="text-indigo-700 hover:underline">{{ __('Edit details') }}</a>
         @endcan
+        @if (($showMessages ?? false) && app(\App\Domains\Communication\MessagingAccess::class)->staffCanMessageAbout($student))
+            <a href="{{ route('messages.create', ['student' => $student->id]) }}" class="text-indigo-700 hover:underline">{{ __('Message parents') }}</a>
+        @endif
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <x-panel title="Details">
+        <x-panel :title="__('Details')">
             <dl class="grid grid-cols-3 gap-2 text-sm">
-                <dt class="text-slate-500">Date of birth</dt><dd class="col-span-2">{{ $student->date_of_birth?->format('M j, Y') ?: '—' }}</dd>
-                <dt class="text-slate-500">Gender</dt><dd class="col-span-2">{{ $student->gender ?? '—' }}</dd>
+                <dt class="text-slate-500">{{ __('Date of birth') }}</dt><dd class="col-span-2">{{ $student->date_of_birth?->translatedFormat('M j, Y') ?: '—' }}</dd>
+                <dt class="text-slate-500">{{ __('Gender') }}</dt><dd class="col-span-2">{{ $student->gender ?? '—' }}</dd>
                 @if ($student->campus)
-                    <dt class="text-slate-500">Campus</dt><dd class="col-span-2">{{ $student->campus->name }}</dd>
+                    <dt class="text-slate-500">{{ __('Campus') }}</dt><dd class="col-span-2">{{ $student->campus->name }}</dd>
                 @endif
-                <dt class="text-slate-500">Admitted</dt><dd class="col-span-2">{{ $student->admission_date?->format('M j, Y') ?: '—' }}</dd>
+                <dt class="text-slate-500">{{ __('Admitted') }}</dt><dd class="col-span-2">{{ $student->admission_date?->translatedFormat('M j, Y') ?: '—' }}</dd>
             </dl>
         </x-panel>
 
-        <x-panel title="Enrollment">
+        <x-panel :title="__('Enrollment')">
             @if ($student->enrollments->isEmpty())
-                <p class="mb-4 text-sm text-slate-500">Not enrolled in any class yet.</p>
+                <p class="mb-4 text-sm text-slate-500">{{ __('Not enrolled in any class yet.') }}</p>
             @else
                 <ul class="mb-4 divide-y divide-slate-100 text-sm">
                     @foreach ($student->enrollments as $enrollment)
                         <li class="flex justify-between py-1.5">
                             <span>{{ $enrollment->academicYear->name }} · {{ $enrollment->section->label() }}</span>
-                            <span class="text-slate-500">{{ $enrollment->status->label() }}{{ $enrollment->exit_date ? ' '.$enrollment->exit_date->format('M j, Y') : '' }}</span>
+                            <span class="text-slate-500">{{ $enrollment->status->label() }}{{ $enrollment->exit_date ? ' '.$enrollment->exit_date->translatedFormat('M j, Y') : '' }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -43,35 +46,35 @@
             @can('students.manage')
                 @if (! $activeEnrollment && $student->status->canEnroll())
                     @if ($sections->isEmpty())
-                        <p class="text-sm text-slate-500">Set a current academic year with sections to enroll this student.</p>
+                        <p class="text-sm text-slate-500">{{ __('Set a current academic year with sections to enroll this student.') }}</p>
                     @else
                         <form method="POST" action="{{ route('school.students.enroll', $student) }}" class="flex items-end gap-2">
                             @csrf
-                            <x-select label="Enroll in" name="section_id" required>
+                            <x-select :label="__('Enroll in')" name="section_id" required>
                                 @foreach ($sections as $section)
                                     <option value="{{ $section->id }}">{{ $section->label() }} ({{ $section->academicYear->name }})</option>
                                 @endforeach
                             </x-select>
-                            <x-button>Enroll</x-button>
+                            <x-button>{{ __('Enroll') }}</x-button>
                         </form>
                     @endif
                 @elseif ($activeEnrollment && $sameGradeSections->isNotEmpty())
                     <form method="POST" action="{{ route('school.students.move', $student) }}" class="flex items-end gap-2">
                         @csrf
-                        <x-select label="Move to section" name="section_id" required>
+                        <x-select :label="__('Move to section')" name="section_id" required>
                             @foreach ($sameGradeSections as $section)
                                 <option value="{{ $section->id }}">{{ $section->label() }}</option>
                             @endforeach
                         </x-select>
-                        <x-button>Move</x-button>
+                        <x-button>{{ __('Move') }}</x-button>
                     </form>
                 @endif
             @endcan
         </x-panel>
 
-        <x-panel title="Guardians">
+        <x-panel :title="__('Guardians')">
             @if ($student->guardianLinks->isEmpty())
-                <p class="mb-4 text-sm text-slate-500">No guardians linked.</p>
+                <p class="mb-4 text-sm text-slate-500">{{ __('No guardians linked.') }}</p>
             @else
                 <ul class="mb-4 divide-y divide-slate-100 text-sm">
                     @foreach ($student->guardianLinks as $link)
@@ -80,11 +83,11 @@
                                 <span>
                                     <span class="font-medium">{{ $link->guardian->full_name }}</span>
                                     <span class="text-slate-500">· {{ $link->relationship }}</span>
-                                    @if ($link->is_primary) <x-badge color="indigo">Primary</x-badge> @endif
+                                    @if ($link->is_primary) <x-badge color="indigo">{{ __('Primary') }}</x-badge> @endif
                                     @if ($link->isVerified())
-                                        <x-badge color="green">Verified</x-badge>
+                                        <x-badge color="green">{{ __('Verified') }}</x-badge>
                                     @else
-                                        <x-badge color="amber">Not verified</x-badge>
+                                        <x-badge color="amber">{{ __('Not verified') }}</x-badge>
                                     @endif
                                 </span>
                                 @can('guardians.manage')
@@ -92,19 +95,19 @@
                                         @unless ($link->isVerified())
                                             <form method="POST" action="{{ route('school.students.guardians.verify', [$student, $link]) }}">
                                                 @csrf
-                                                <button class="text-xs text-indigo-700 hover:underline">Verify</button>
+                                                <button class="text-xs text-indigo-700 hover:underline">{{ __('Verify') }}</button>
                                             </form>
                                         @endunless
                                         <form method="POST" action="{{ route('school.students.guardians.destroy', [$student, $link]) }}">
                                             @csrf @method('DELETE')
-                                            <button class="text-xs text-red-700 hover:underline">Unlink</button>
+                                            <button class="text-xs text-red-700 hover:underline">{{ __('Unlink') }}</button>
                                         </form>
                                     </span>
                                 @endcan
                             </div>
                             <div class="text-xs text-slate-500">
                                 {{ collect([$link->guardian->phone, $link->guardian->email])->filter()->join(' · ') }}
-                                @if ($link->isVerified()) · verified {{ $currentSchool->local($link->verified_at, 'M j, Y') }}{{ $link->verifiedBy ? ' by '.$link->verifiedBy->name : '' }} @endif
+                                @if ($link->isVerified()) · {{ $link->verifiedBy ? __('verified :date by :name', ['date' => $currentSchool->local($link->verified_at, 'M j, Y'), 'name' => $link->verifiedBy->name]) : __('verified :date', ['date' => $currentSchool->local($link->verified_at, 'M j, Y')]) }} @endif
                             </div>
                         </li>
                     @endforeach
@@ -113,31 +116,31 @@
 
             @can('guardians.manage')
                 <details class="text-sm">
-                    <summary class="cursor-pointer text-indigo-700">Link a guardian</summary>
+                    <summary class="cursor-pointer text-indigo-700">{{ __('Link a guardian') }}</summary>
                     <form method="POST" action="{{ route('school.students.guardians.store', $student) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                         @csrf
-                        <x-field label="Full name" name="full_name" required />
-                        <x-field label="Relationship" name="relationship" required />
-                        <x-field label="Phone" name="phone" />
-                        <x-field label="Email" name="email" type="email" />
+                        <x-field :label="__('Full name')" name="full_name" required />
+                        <x-field :label="__('Relationship')" name="relationship" required />
+                        <x-field :label="__('Phone')" name="phone" />
+                        <x-field :label="__('Email')" name="email" type="email" />
                         <input type="hidden" name="is_primary" value="0">
-                        <label class="flex items-center gap-2"><input type="checkbox" name="is_primary" value="1" class="rounded border-slate-300"> Primary guardian</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" name="is_primary" value="1" class="rounded border-slate-300"> {{ __('Primary guardian') }}</label>
                         <input type="hidden" name="can_pick_up" value="0">
-                        <label class="flex items-center gap-2"><input type="checkbox" name="can_pick_up" value="1" checked class="rounded border-slate-300"> Can pick up</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_pick_up" value="1" checked class="rounded border-slate-300"> {{ __('Can pick up') }}</label>
                         <input type="hidden" name="can_view_academic" value="0">
-                        <label class="flex items-center gap-2"><input type="checkbox" name="can_view_academic" value="1" checked class="rounded border-slate-300"> Can see academic records</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_view_academic" value="1" checked class="rounded border-slate-300"> {{ __('Can see academic records') }}</label>
                         <input type="hidden" name="can_receive_notifications" value="0">
-                        <label class="flex items-center gap-2"><input type="checkbox" name="can_receive_notifications" value="1" checked class="rounded border-slate-300"> Receives notifications</label>
-                        <div class="sm:col-span-2"><x-button>Link guardian</x-button></div>
+                        <label class="flex items-center gap-2"><input type="checkbox" name="can_receive_notifications" value="1" checked class="rounded border-slate-300"> {{ __('Receives notifications') }}</label>
+                        <div class="sm:col-span-2"><x-button>{{ __('Link guardian') }}</x-button></div>
                     </form>
                 </details>
             @endcan
         </x-panel>
 
         @if ($activeEnrollment)
-            <x-panel :title="'Attendance · '.$activeEnrollment->academicYear->name">
+            <x-panel :title="__('Attendance').' · '.$activeEnrollment->academicYear->name">
                 @if ($attendance->isEmpty())
-                    <p class="text-sm text-slate-500">No submitted attendance yet this year.</p>
+                    <p class="text-sm text-slate-500">{{ __('No submitted attendance yet this year.') }}</p>
                 @else
                     <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                         @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
@@ -147,12 +150,12 @@
                             </div>
                         @endforeach
                     </dl>
-                    <p class="mt-2 text-xs text-slate-500">Counted per class period, from submitted and approved registers.</p>
+                    <p class="mt-2 text-xs text-slate-500">{{ __('Counted per class period, from submitted and approved registers.') }}</p>
                 @endif
             </x-panel>
         @endif
 
-        <x-panel title="Status history">
+        <x-panel :title="__('Status history')">
             <ul class="mb-4 divide-y divide-slate-100 text-sm">
                 @foreach ($student->statusChanges as $change)
                     <li class="py-1.5">
@@ -166,17 +169,17 @@
             @can('students.manage')
                 @unless ($student->status->hasLeft())
                     <details class="text-sm">
-                        <summary class="cursor-pointer text-red-700">Record transfer, withdrawal or graduation</summary>
+                        <summary class="cursor-pointer text-red-700">{{ __('Record transfer, withdrawal or graduation') }}</summary>
                         <form method="POST" action="{{ route('school.students.leave', $student) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                             @csrf
-                            <x-select label="New status" name="status" required>
-                                <option value="transferred">Transferred to another school</option>
-                                <option value="withdrawn">Withdrawn</option>
-                                <option value="graduated">Graduated</option>
+                            <x-select :label="__('New status')" name="status" required>
+                                <option value="transferred">{{ __('Transferred to another school') }}</option>
+                                <option value="withdrawn">{{ __('Withdrawn') }}</option>
+                                <option value="graduated">{{ __('Graduated') }}</option>
                             </x-select>
-                            <x-field label="Date" name="date" type="date" :value="now()->toDateString()" />
-                            <x-field label="Reason" name="reason" required class="sm:col-span-2" />
-                            <div class="sm:col-span-2"><x-button variant="danger">Save</x-button></div>
+                            <x-field :label="__('Date')" name="date" type="date" :value="now()->toDateString()" />
+                            <x-field :label="__('Reason')" name="reason" required class="sm:col-span-2" />
+                            <div class="sm:col-span-2"><x-button variant="danger">{{ __('Save') }}</x-button></div>
                         </form>
                     </details>
                 @endunless

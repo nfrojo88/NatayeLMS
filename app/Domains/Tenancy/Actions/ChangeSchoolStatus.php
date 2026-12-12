@@ -12,7 +12,7 @@ class ChangeSchoolStatus
     {
         if (! $school->status->canTransitionTo($target)) {
             throw ValidationException::withMessages([
-                'status' => "A {$school->status->value} school cannot be changed to {$target->value}.",
+                'status' => __('A :school_status school cannot be changed to :target.', ['school_status' => $school->status->label(), 'target' => $target->label()]),
             ]);
         }
 

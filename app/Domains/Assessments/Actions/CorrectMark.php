@@ -28,16 +28,16 @@ class CorrectMark
     public function handle(Assessment $assessment, Student $student, ?float $score, bool $absent, string $reason): AssessmentMark
     {
         if (! $assessment->status->isFinal()) {
-            throw ValidationException::withMessages(['score' => 'This assessment is not final; edit the marks directly.']);
+            throw ValidationException::withMessages(['score' => __('This assessment is not final; edit the marks directly.')]);
         }
 
         if (trim($reason) === '') {
-            throw ValidationException::withMessages(['reason' => 'Give a reason for the correction.']);
+            throw ValidationException::withMessages(['reason' => __('Give a reason for the correction.')]);
         }
 
         $max = (float) $assessment->max_score;
         if (! $absent && ($score === null || $score < 0 || $score > $max)) {
-            throw ValidationException::withMessages(['score' => "Enter a score from 0 to {$max}."]);
+            throw ValidationException::withMessages(['score' => __('Enter a score from 0 to :max.', ['max' => $max])]);
         }
 
         return DB::transaction(function () use ($assessment, $student, $score, $absent, $reason) {

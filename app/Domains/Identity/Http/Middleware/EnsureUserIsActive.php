@@ -21,7 +21,7 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'Your account has been suspended.']);
+            return redirect()->route('login')->withErrors(['email' => __('Your account has been suspended.')]);
         }
 
         return $next($request);

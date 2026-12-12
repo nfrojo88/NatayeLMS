@@ -30,13 +30,13 @@ class GenerateReportCards
     public function handle(Term $term, Section $section): array
     {
         if ($section->academic_year_id !== $term->academic_year_id) {
-            throw ValidationException::withMessages(['section_id' => 'Choose a section of the same academic year as the term.']);
+            throw ValidationException::withMessages(['section_id' => __('Choose a section of the same academic year as the term.')]);
         }
 
         $studentIds = $section->activeEnrollments()->pluck('student_id')->unique();
 
         if ($studentIds->isEmpty()) {
-            throw ValidationException::withMessages(['section_id' => 'No students are enrolled in this section.']);
+            throw ValidationException::withMessages(['section_id' => __('No students are enrolled in this section.')]);
         }
 
         $schoolId = $this->currentSchool->require()->id;
@@ -75,7 +75,7 @@ class GenerateReportCards
             ->get();
 
         if ($cards->isEmpty()) {
-            throw ValidationException::withMessages(['section_id' => 'There are no ready report cards to publish.']);
+            throw ValidationException::withMessages(['section_id' => __('There are no ready report cards to publish.')]);
         }
 
         $cards->each(fn (ReportCard $card) => $card->update(['status' => ReportCardStatus::Published, 'published_at' => now()]));

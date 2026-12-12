@@ -37,7 +37,7 @@ final class SystemRoles
                 'description' => 'Manages student records, admissions and enrollment.',
                 'permissions' => [
                     'staff.view', 'academics.view', 'students.view', 'students.manage',
-                    'guardians.manage', 'timetable.view', 'reports.view',
+                    'guardians.manage', 'timetable.view', 'reports.view', 'messages.send',
                 ],
             ],
             self::ACADEMIC_DIRECTOR => [
@@ -47,7 +47,7 @@ final class SystemRoles
                     'staff.view', 'academics.view', 'academics.manage', 'students.view',
                     'timetable.view', 'timetable.manage', 'attendance.approve', 'attendance.view_all',
                     'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage',
-                    'announcements.manage', 'reports.view',
+                    'announcements.manage', 'reports.view', 'messages.send',
                 ],
             ],
             self::TEACHER => [
@@ -55,7 +55,7 @@ final class SystemRoles
                 'description' => 'Teaches assigned classes: lessons, attendance, assignments and grading.',
                 'permissions' => [
                     'academics.view', 'timetable.view', 'attendance.record', 'courses.manage', 'videos.manage',
-                    'assignments.manage', 'assessments.manage', 'announcements.class',
+                    'assignments.manage', 'assessments.manage', 'announcements.class', 'messages.send',
                 ],
             ],
             self::STUDENT => [

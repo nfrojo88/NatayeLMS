@@ -24,7 +24,7 @@
         <x-table :headers="[__('Date'), __('Class'), __('Recorded by'), __('Students'), __('Absent'), __('Late'), __('Status')]">
             @foreach ($sessions as $session)
                 <tr>
-                    <td class="px-4 py-2"><a href="{{ route('school.attendance.show', $session) }}" class="text-indigo-700 hover:underline">{{ $session->attendance_date->format('M j, Y') }}</a></td>
+                    <td class="px-4 py-2"><a href="{{ route('school.attendance.show', $session) }}" class="text-indigo-700 hover:underline">{{ $session->attendance_date->translatedFormat('M j, Y') }}</a></td>
                     <td class="px-4 py-2">{{ $session->offering->label() }}</td>
                     <td class="px-4 py-2 text-slate-600">{{ $session->recordedBy?->user->name ?? '—' }}</td>
                     <td class="px-4 py-2">{{ $session->records_count }}</td>

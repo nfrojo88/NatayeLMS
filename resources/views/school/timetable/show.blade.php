@@ -1,4 +1,4 @@
-<x-layouts.app :title="'Timetable · '.$section->label()">
+<x-layouts.app :title="__('Timetable').' · '.$section->label()">
     <p class="mb-6 text-sm">
         <a href="{{ route('school.academics.sections.show', $section) }}" class="text-indigo-700 hover:underline">← {{ $section->label() }}, {{ $section->academicYear->name }}</a>
     </p>
@@ -6,7 +6,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
             @if ($entries->isEmpty())
-                <x-empty-state title="No periods yet">Add lesson periods for this section's subjects.</x-empty-state>
+                <x-empty-state :title="__('No periods yet')">{{ __('Add lesson periods for this section\'s subjects.') }}</x-empty-state>
             @else
                 @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $dayName)
                     @continue(! $entries->has($day))
@@ -16,12 +16,12 @@
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-2">
                                     <span class="font-mono text-xs">{{ substr($entry->starts_at, 0, 5) }}–{{ substr($entry->ends_at, 0, 5) }}</span>
                                     <span class="flex-1 font-medium">{{ $entry->subject->name }}</span>
-                                    <span class="text-slate-600">{{ $entry->teacher?->user->name ?? 'No teacher' }}</span>
-                                    <span class="text-slate-500">{{ $entry->room ? 'Room '.$entry->room : '' }}</span>
+                                    <span class="text-slate-600">{{ $entry->teacher?->user->name ?? __('No teacher') }}</span>
+                                    <span class="text-slate-500">{{ $entry->room ? __('Room :room', ['room' => $entry->room]) : '' }}</span>
                                     @can('timetable.manage')
                                         <form method="POST" action="{{ route('school.timetable.destroy', [$section, $entry]) }}">
                                             @csrf @method('DELETE')
-                                            <button class="text-xs text-red-700 hover:underline">Remove</button>
+                                            <button class="text-xs text-red-700 hover:underline">{{ __('Remove') }}</button>
                                         </form>
                                     @endcan
                                 </li>
@@ -33,28 +33,28 @@
         </div>
 
         @can('timetable.manage')
-            <x-panel title="Add period">
+            <x-panel :title="__('Add period')">
                 @if ($offerings->isEmpty())
-                    <p class="text-sm text-slate-500">Add subjects to this section first.</p>
+                    <p class="text-sm text-slate-500">{{ __('Add subjects to this section first.') }}</p>
                 @else
                     <form method="POST" action="{{ route('school.timetable.store', $section) }}" class="space-y-4">
                         @csrf
-                        <x-select label="Subject" name="class_offering_id" required>
+                        <x-select :label="__('Subject')" name="class_offering_id" required>
                             @foreach ($offerings as $offering)
                                 <option value="{{ $offering->id }}" @selected(old('class_offering_id') == $offering->id)>{{ $offering->subject->name }} — {{ $offering->teacher?->user->name ?? 'no teacher' }}</option>
                             @endforeach
                         </x-select>
-                        <x-select label="Day" name="day_of_week" required>
+                        <x-select :label="__('Day')" name="day_of_week" required>
                             @foreach (\App\Domains\Timetable\Models\TimetableEntry::DAYS as $day => $dayName)
                                 <option value="{{ $day }}" @selected(old('day_of_week') == $day)>{{ $dayName }}</option>
                             @endforeach
                         </x-select>
                         <div class="grid grid-cols-2 gap-3">
-                            <x-field label="Starts" name="starts_at" type="time" required />
-                            <x-field label="Ends" name="ends_at" type="time" required />
+                            <x-field :label="__('Starts')" name="starts_at" type="time" required />
+                            <x-field :label="__('Ends')" name="ends_at" type="time" required />
                         </div>
-                        <x-field label="Room" name="room" :value="$section->room" />
-                        <x-button>Add period</x-button>
+                        <x-field :label="__('Room')" name="room" :value="$section->room" />
+                        <x-button>{{ __('Add period') }}</x-button>
                     </form>
                 @endif
             </x-panel>

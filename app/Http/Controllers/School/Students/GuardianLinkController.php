@@ -27,7 +27,7 @@ class GuardianLinkController extends Controller
 
         $linkGuardian->handle($student, $data);
 
-        return back()->with('status', 'Guardian linked. Verify the relationship to give portal access.');
+        return back()->with('status', __('Guardian linked. Verify the relationship to give portal access.'));
     }
 
     public function verify(Student $student, StudentGuardian $link, VerifyGuardianLink $verify): RedirectResponse
@@ -47,6 +47,6 @@ class GuardianLinkController extends Controller
 
         $link->delete();
 
-        return back()->with('status', 'Guardian link removed.');
+        return back()->with('status', __('Guardian link removed.'));
     }
 }

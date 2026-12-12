@@ -69,7 +69,7 @@ class AssessmentController extends Controller
 
         $save->handle($assessment->offering, $this->validated($request), $assessment);
 
-        return redirect()->route('school.assessments.show', $assessment)->with('status', 'Assessment updated.');
+        return redirect()->route('school.assessments.show', $assessment)->with('status', __('Assessment updated.'));
     }
 
     public function show(Assessment $assessment): View
@@ -105,7 +105,7 @@ class AssessmentController extends Controller
         $this->authorize('manageAssessments', $assessment->offering);
         $save->handle($assessment, $this->validatedQuestion($request));
 
-        return back()->with('status', 'Question added.');
+        return back()->with('status', __('Question added.'));
     }
 
     public function destroyQuestion(Assessment $assessment, AssessmentQuestion $question, SaveQuestion $save): RedirectResponse
@@ -114,7 +114,7 @@ class AssessmentController extends Controller
         abort_unless($question->assessment_id === $assessment->id, 404);
         $save->delete($assessment, $question);
 
-        return back()->with('status', 'Question removed.');
+        return back()->with('status', __('Question removed.'));
     }
 
     public function marks(Request $request, Assessment $assessment, RecordMarks $record): RedirectResponse
@@ -124,7 +124,7 @@ class AssessmentController extends Controller
         $request->validate(['marks' => ['required', 'array']]);
         $count = $record->handle($assessment, (array) $request->input('marks'));
 
-        return back()->with('status', "Marks saved for {$count} ".str('student')->plural($count).'.');
+        return back()->with('status', trans_choice('Marks saved for :count student.|Marks saved for :count students.', $count));
     }
 
     public function status(Request $request, Assessment $assessment, ChangeAssessmentStatus $change): RedirectResponse
@@ -136,7 +136,7 @@ class AssessmentController extends Controller
 
         $change->handle($assessment, $target);
 
-        return back()->with('status', "The assessment is now {$target->label()}.");
+        return back()->with('status', __('The assessment is now :target.', ['target' => $target->label()]));
     }
 
     public function markAnswer(Request $request, AssessmentAnswer $answer, TakeQuiz $quiz): RedirectResponse
@@ -150,7 +150,7 @@ class AssessmentController extends Controller
 
         $quiz->mark($answer, (float) $data['score'], $data['feedback'] ?? null);
 
-        return back()->with('status', 'Answer marked.');
+        return back()->with('status', __('Answer marked.'));
     }
 
     public function correct(Request $request, Assessment $assessment, CorrectMark $correct): RedirectResponse
@@ -167,7 +167,7 @@ class AssessmentController extends Controller
         $student = Student::findOrFail($data['student_id']);
         $correct->handle($assessment, $student, isset($data['score']) ? (float) $data['score'] : null, $request->boolean('absent'), $data['reason']);
 
-        return back()->with('status', 'Mark corrected and results recalculated.');
+        return back()->with('status', __('Mark corrected and results recalculated.'));
     }
 
     private function form(ClassOffering $offering, Assessment $assessment): View

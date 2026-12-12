@@ -8,6 +8,7 @@ use App\Domains\Tenancy\Models\School;
 use App\Models\User;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -38,6 +39,8 @@ class CrossSchoolRouteSweepTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Rate limits would answer 429 before the record is even looked up.
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->seed(LocalDemoSeeder::class);
         $this->victim = School::where('code', 'DEMO')->firstOrFail();
         $this->addRecordsTheDemoLacks();
@@ -65,11 +68,15 @@ class CrossSchoolRouteSweepTest extends TestCase
         $id('report_cards', ['student_id' => $student, 'academic_year_id' => $first('academic_years'), 'term_id' => $first('terms')]);
         $id('video_reports', ['video_id' => $first('videos'), 'reason' => 'other']);
         $id('campuses', ['name' => 'Main campus', 'code' => 'MAIN']);
+        $id('message_reports', ['message_id' => $first('messages'), 'reason' => 'Test']);
     }
 
     public function test_no_route_exposes_another_schools_records(): void
     {
-        $attacker = $this->memberOf(School::factory()->create(), SystemRoles::SCHOOL_ADMIN);
+        // Optional features are on in both schools, so their routes are really tried.
+        $features = ['messaging_enabled' => true, 'campuses_enabled' => true];
+        $this->victim->update(['settings_json' => array_merge($this->victim->settings_json, $features)]);
+        $attacker = $this->memberOf(School::factory()->create(['settings_json' => array_merge(School::DEFAULT_SETTINGS, $features)]), SystemRoles::SCHOOL_ADMIN);
         $attackerSchool = $attacker->memberships()->firstOrFail()->school;
         $token = $attacker->createToken('sweep')->plainTextToken;
 
