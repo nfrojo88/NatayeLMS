@@ -45,12 +45,37 @@ document.querySelectorAll('select[data-auto-submit]').forEach((select) => {
     select.addEventListener('change', () => select.form?.requestSubmit());
 });
 
-// The menu button on small screens.
+// The sidebar on small screens: the menu button opens it over the page; the
+// backdrop, the close button and Escape close it.
+const setMenu = (id, open) => {
+    const menu = document.getElementById(id);
+    if (!menu) return;
+    menu.classList.toggle('hidden', !open);
+    document.getElementById(`${id}-backdrop`)?.classList.toggle('hidden', !open);
+    document.querySelectorAll(`[data-menu-toggle="${id}"]`).forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    document.body.classList.toggle('overflow-hidden', open && window.innerWidth < 1024);
+    if (open) menu.querySelector('a, button')?.focus();
+};
 document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
-    const menu = document.getElementById(button.dataset.menuToggle);
     button.addEventListener('click', () => {
-        menu.classList.toggle('hidden');
-        button.setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+        setMenu(button.dataset.menuToggle, document.getElementById(button.dataset.menuToggle)?.classList.contains('hidden'));
+    });
+});
+document.querySelectorAll('[data-menu-close]').forEach((el) => {
+    el.addEventListener('click', () => setMenu(el.dataset.menuClose, false));
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('[data-menu-toggle][aria-expanded="true"]').forEach((b) => setMenu(b.dataset.menuToggle, false));
+});
+
+// Light or dark theme, kept for a year in a plain cookie the server reads.
+document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme !== 'dark';
+        if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        document.cookie = `theme=${dark ? 'dark' : 'light'}; path=/; max-age=31536000; SameSite=Lax`;
     });
 });
 

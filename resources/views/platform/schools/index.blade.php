@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Schools')">
     <div class="mb-4 flex justify-end">
-        <a href="{{ route('platform.schools.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('Add school') }}</a>
+        <a href="{{ route('platform.schools.create') }}" class="btn btn-primary">{{ __('Add school') }}</a>
     </div>
 
     @if ($schools->isEmpty())
@@ -8,7 +8,7 @@
             {{ __('Add a school to invite its School Admin.') }}
         </x-empty-state>
     @else
-        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto card">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-slate-600">
                     <tr><th class="px-4 py-2">{{ __('Name') }}</th><th class="px-4 py-2">{{ __('Code') }}</th><th class="px-4 py-2">{{ __('City') }}</th><th class="px-4 py-2">{{ __('Status') }}</th></tr>

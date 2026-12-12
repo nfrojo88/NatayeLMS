@@ -1,9 +1,358 @@
 @import 'tailwindcss';
 
+/* Brand type (Decision #83): Sora for Latin text, Noto Sans Ethiopic for Amharic.
+   Both are bundled by Vite and served from our own origin, so the
+   Content-Security-Policy keeps font-src 'self'. */
+@import '@fontsource/sora/latin-400.css';
+@import '@fontsource/sora/latin-500.css';
+@import '@fontsource/sora/latin-600.css';
+@import '@fontsource/sora/latin-700.css';
+@import '@fontsource/sora/latin-800.css';
+@import '@fontsource/noto-sans-ethiopic/ethiopic-400.css';
+@import '@fontsource/noto-sans-ethiopic/ethiopic-600.css';
+@import '@fontsource/noto-sans-ethiopic/ethiopic-700.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Nataye brand palette. The views use Tailwind's slate (neutrals) and indigo
+ * (accent) names; both are remapped here to the brand colours, so every page
+ * follows the guidelines without hard-coding hex values in Blade.
+ */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Ethiopic', sans-serif,
+    --font-sans: 'Sora', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+
+    --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Segoe UI Mono', 'Ubuntu Mono', Menlo, monospace;
+
+    --color-brand-cyan: #00c6ff;
+    --color-brand-blue: #1a73e8;
+    --color-brand-deep: #0b3fb0;
+    --color-brand-navy: #0a1a3a;
+    --color-brand-ink: #0f1e3d;
+
+    /* Cards, inputs and panels. Use bg-surface rather than bg-white so dark mode works. */
+    --color-surface: #ffffff;
+
+    --color-slate-50: #f6f8fb;
+    --color-slate-100: #eef3fa;
+    --color-slate-200: #e3e8f0;
+    --color-slate-300: #cbd4e1;
+    --color-slate-400: #8e9bb3;
+    --color-slate-500: #5f6d87;
+    --color-slate-600: #4a5872;
+    --color-slate-700: #34425e;
+    --color-slate-800: #1e2b48;
+    --color-slate-900: #0f1e3d;
+    --color-slate-950: #0a1a3a;
+
+    --color-indigo-50: #eef5ff;
+    --color-indigo-100: #dcebff;
+    --color-indigo-200: #b9d6ff;
+    --color-indigo-300: #86b8fa;
+    --color-indigo-400: #4d95f2;
+    --color-indigo-500: #2a80ec;
+    --color-indigo-600: #1a73e8;
+    --color-indigo-700: #1259c9;
+    --color-indigo-800: #0b3fb0;
+    --color-indigo-900: #0d2f7a;
+    --color-indigo-950: #0a1a3a;
+
+    --radius-card: 20px;
+    --shadow-brand: 0 8px 22px -10px #1a73e8;
+    --shadow-card: 0 1px 2px rgb(10 26 58 / 0.04), 0 12px 32px -24px rgb(10 26 58 / 0.35);
+}
+
+/* Dark theme: the same names, re-pointed. Chosen in the sidebar and kept in a cookie. */
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-surface: #0d1830;
+
+    --color-slate-50: #070e1f;
+    --color-slate-100: #0f1d3a;
+    --color-slate-200: #1b2a4a;
+    --color-slate-300: #2a3b5e;
+    --color-slate-400: #6d7fa2;
+    --color-slate-500: #8ea0c2;
+    --color-slate-600: #a9b8d3;
+    --color-slate-700: #c5d1e6;
+    --color-slate-800: #dce5f3;
+    --color-slate-900: #eaf1ff;
+
+    --color-indigo-50: #0f2148;
+    --color-indigo-100: #15305e;
+    --color-indigo-200: #1e3e7a;
+    --color-indigo-300: #2d5aa6;
+    --color-indigo-400: #3f7cd8;
+    --color-indigo-500: #4d95f2;
+    --color-indigo-700: #8ab8ff;
+
+    --color-red-50: #2a1219;
+    --color-red-100: #3d1822;
+    --color-red-200: #5c2432;
+    --color-red-300: #7a3040;
+    --color-red-600: #ff8a8a;
+    --color-red-700: #ffa3a3;
+    --color-red-800: #ffb8b8;
+
+    --color-green-50: #0c2a1d;
+    --color-green-100: #12372a;
+    --color-green-200: #1f5640;
+    --color-green-700: #6ee7a8;
+    --color-green-800: #86efb9;
+
+    --color-amber-50: #2e2209;
+    --color-amber-100: #3d2e0c;
+    --color-amber-200: #5c4614;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        font-feature-settings: 'ss01';
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* One visible focus ring for keyboard users, in the brand blue. */
+    :focus-visible {
+        outline: 2px solid var(--color-brand-blue);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: var(--color-indigo-200);
+    }
+
+    input[type='file'] {
+        font-size: 0.875rem;
+        color: var(--color-slate-500);
+    }
+
+    input[type='file']::file-selector-button {
+        margin-right: 0.75rem;
+        border: 0;
+        border-radius: 0.625rem;
+        background: var(--color-indigo-50);
+        color: var(--color-indigo-700);
+        padding: 0.45rem 0.9rem;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    input[type='file']::file-selector-button:hover {
+        background: var(--color-indigo-100);
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-brand-blue);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .bg-brand-gradient {
+        background-image: linear-gradient(135deg, #00c6ff 0%, #1a73e8 55%, #0b3fb0 100%);
+    }
+
+    .text-brand-gradient {
+        background-image: linear-gradient(135deg, #00c6ff, #1a73e8 60%, #0b3fb0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    /* Navy panel with the brand's circuit lines, for the sign-in screen and banners. */
+    .bg-circuit {
+        background-color: var(--color-brand-navy);
+        background-image:
+            radial-gradient(ellipse at 30% 20%, rgb(26 115 232 / 0.45), transparent 60%),
+            url('../images/circuit.svg');
+        background-size: cover, 900px auto;
+        background-position: center, center;
+    }
+
+    .card {
+        border-radius: var(--radius-card);
+        border: 1px solid var(--color-slate-200);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+        padding: 0.65rem 1.15rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25rem;
+        white-space: nowrap;
+        transition: background-color 0.15s, box-shadow 0.15s, transform 0.15s, color 0.15s;
+        cursor: pointer;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.8rem;
+        font-size: 0.8125rem;
+        border-radius: 0.625rem;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background-image: linear-gradient(135deg, #1a73e8 0%, #0b3fb0 100%);
+        box-shadow: var(--shadow-brand);
+    }
+
+    .btn-primary:hover {
+        background-image: linear-gradient(135deg, #1a6ad6 0%, #0a3699 100%);
+    }
+
+    .btn-secondary {
+        color: var(--color-slate-800);
+        background: var(--color-surface);
+        box-shadow: inset 0 0 0 1px var(--color-slate-300);
+    }
+
+    .btn-secondary:hover {
+        background: var(--color-slate-100);
+    }
+
+    .btn-danger {
+        color: #fff;
+        background: #d92d38;
+    }
+
+    .btn-danger:hover {
+        background: #b8212b;
+    }
+
+    .btn-success {
+        color: #fff;
+        background: #148a4f;
+    }
+
+    .btn-success:hover {
+        background: #0f7041;
+    }
+
+    .input {
+        display: block;
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid var(--color-slate-300);
+        background: var(--color-surface);
+        padding: 0.6rem 0.85rem;
+        font-size: 0.875rem;
+        color: var(--color-slate-900);
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:hover {
+        border-color: var(--color-slate-400);
+    }
+
+    .input:focus {
+        outline: none;
+        border-color: var(--color-brand-blue);
+        box-shadow: 0 0 0 3px rgb(26 115 232 / 0.18);
+    }
+
+    .input[aria-invalid='true'] {
+        border-color: var(--color-red-600);
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-slate-500);
+        transition: background-color 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover {
+        background: var(--color-slate-100);
+        color: var(--color-slate-900);
+    }
+
+    .nav-link svg {
+        flex: none;
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--color-indigo-600);
+    }
+
+    .nav-link[aria-current='page'] {
+        color: #fff;
+        background-image: linear-gradient(135deg, #00c6ff 0%, #1a73e8 55%, #0b3fb0 100%);
+        box-shadow: var(--shadow-brand);
+    }
+
+    .nav-link[aria-current='page'] svg {
+        color: #fff;
+    }
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--color-indigo-600);
+    }
+
+    .eyebrow-light {
+        color: #7fd8ff;
+    }
+
+    .eyebrow::before {
+        content: '';
+        width: 1.4rem;
+        height: 2px;
+        background-image: linear-gradient(90deg, #00c6ff, #1a73e8);
+    }
+}
+
+/* The sidebar slides in on small screens; on large screens it is always shown. */
+@media (max-width: 1023.98px) {
+    #main-menu:not(.hidden) {
+        display: flex;
+    }
 }

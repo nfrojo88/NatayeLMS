@@ -1,9 +1,9 @@
-@props(['variant' => 'primary'])
+@props(['variant' => 'primary', 'size' => null, 'href' => null])
 @php
-    $colors = $variant === 'danger'
-        ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
-        : 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500';
+    $classes = 'btn btn-'.(in_array($variant, ['primary', 'secondary', 'danger', 'success'], true) ? $variant : 'primary').($size === 'sm' ? ' btn-sm' : '');
 @endphp
-<button {{ $attributes->merge(['type' => 'submit', 'class' => "rounded-md px-4 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 {$colors}"]) }}>
-    {{ $slot }}
-</button>
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</a>
+@else
+    <button {{ $attributes->merge(['type' => 'submit', 'class' => $classes]) }}>{{ $slot }}</button>
+@endif

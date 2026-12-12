@@ -1,13 +1,13 @@
 <x-layouts.app :title="$membership->user->name">
     <div class="grid max-w-3xl gap-6">
-        <form method="POST" action="{{ route('school.staff.update', $membership) }}" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+        <form method="POST" action="{{ route('school.staff.update', $membership) }}" class="space-y-4 card p-6">
             @csrf @method('PUT')
             <p class="text-sm text-slate-600">{{ $membership->user->email }} · {{ $membership->membership_status->label() }}</p>
             @include('school.staff._roles', ['selected' => $membership->roles->pluck('code')->all()])
             <x-button>{{ __('Save roles') }}</x-button>
         </form>
 
-        <form method="POST" action="{{ route('school.staff.profile', $membership) }}" class="rounded-xl border border-slate-200 bg-white p-6">
+        <form method="POST" action="{{ route('school.staff.profile', $membership) }}" class="card p-6">
             @csrf @method('PUT')
             <h2 class="mb-4 font-semibold">{{ __('Staff profile') }}</h2>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -32,7 +32,7 @@
 
         @include('school.members._account_help', ['membership' => $membership])
 
-        <div class="rounded-xl border border-slate-200 bg-white p-6">
+        <div class="card p-6">
             <h2 class="mb-2 font-semibold">{{ __('Access') }}</h2>
             @if ($membership->membership_status === \App\Domains\Tenancy\Enums\MembershipStatus::Suspended)
                 <form method="POST" action="{{ route('school.staff.reactivate', $membership) }}">

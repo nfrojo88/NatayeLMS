@@ -14,7 +14,7 @@
                         <ul class="divide-y divide-slate-100 text-sm">
                             @foreach ($entries[$day] as $entry)
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                                    <span class="font-mono text-xs">{{ substr($entry->starts_at, 0, 5) }}–{{ substr($entry->ends_at, 0, 5) }}</span>
+                                    <span class="font-medium tabular-nums tracking-tight text-xs">{{ substr($entry->starts_at, 0, 5) }}–{{ substr($entry->ends_at, 0, 5) }}</span>
                                     <span class="flex-1 font-medium">{{ $entry->subject->name }}</span>
                                     <span class="text-slate-600">{{ $entry->teacher?->user->name ?? __('No teacher') }}</span>
                                     <span class="text-slate-500">{{ $entry->room ? __('Room :room', ['room' => $entry->room]) : '' }}</span>

@@ -18,7 +18,7 @@
     </div>
 
     @if ($session->isDraft())
-        <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('This register is still a draft and has not been submitted.') }}</p>
+        <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('This register is still a draft and has not been submitted.') }}</p>
     @endif
 
     <x-table :headers="[__('Student'), __('Status'), __('Minutes late'), __('Remarks'), __('History')]">
@@ -26,7 +26,7 @@
             <tr class="align-top">
                 <td class="px-4 py-2">
                     <span class="font-medium">{{ $record->student->fullName() }}</span>
-                    <span class="block font-mono text-xs text-slate-500">{{ $record->student->admission_number }}</span>
+                    <span class="block font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $record->student->admission_number }}</span>
                 </td>
                 <td class="px-4 py-2"><x-badge :color="$record->status->color()">{{ $record->status->label() }}</x-badge></td>
                 <td class="px-4 py-2">{{ $record->minutes_late ?? '—' }}</td>
@@ -42,15 +42,15 @@
                                 <summary class="cursor-pointer text-indigo-700">{{ __('Correct') }}</summary>
                                 <form method="POST" action="{{ route('school.attendance.correct', $record) }}" class="mt-2 space-y-2">
                                     @csrf @method('PUT')
-                                    <select name="status" class="rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                    <select name="status" class="input px-2 py-1 text-sm">
                                         @foreach (\App\Domains\Attendance\Enums\AttendanceStatus::cases() as $status)
                                             <option value="{{ $status->value }}" @selected($record->status === $status)>{{ $status->label() }}</option>
                                         @endforeach
                                     </select>
-                                    <input type="number" name="minutes_late" min="0" max="600" value="{{ $record->minutes_late }}" placeholder="{{ __('Minutes late') }}" class="w-28 rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <input type="text" name="remarks" maxlength="255" value="{{ $record->remarks }}" placeholder="{{ __('Remarks') }}" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <input type="text" name="reason" maxlength="255" required placeholder="{{ __('Reason for the change (required)') }}" class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
-                                    <button class="rounded-md bg-indigo-600 px-3 py-1 text-sm text-white hover:bg-indigo-700">{{ __('Save correction') }}</button>
+                                    <input type="number" name="minutes_late" min="0" max="600" value="{{ $record->minutes_late }}" placeholder="{{ __('Minutes late') }}" class="input w-28 px-2 py-1 text-sm">
+                                    <input type="text" name="remarks" maxlength="255" value="{{ $record->remarks }}" placeholder="{{ __('Remarks') }}" class="input w-full px-2 py-1 text-sm">
+                                    <input type="text" name="reason" maxlength="255" required placeholder="{{ __('Reason for the change (required)') }}" class="input w-full px-2 py-1 text-sm">
+                                    <button class="btn btn-primary btn-sm">{{ __('Save correction') }}</button>
                                 </form>
                             </details>
                         @endunless

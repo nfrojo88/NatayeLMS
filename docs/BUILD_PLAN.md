@@ -364,6 +364,17 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Students** see "Live lessons" on the dashboard for the next 7 days; the **Join** button and link appear from 15 minutes before the start until the end. **Guardians** see the schedule on the child's page, never the link. Teachers see their coming lessons on the dashboard
 - [x] Mobile API: `live_lessons` in `GET /api/v1/student/agenda` and `GET /api/v1/children/{student}/agenda` (`join_url` only for the student, only when it is time)
 
+
+### Phase 16 — Brand interface refresh (MVP polish)
+- [x] **Brand look everywhere** (Decision #83): Sora and Noto Sans Ethiopic bundled with the app, brand palette and gradient, 20px cards with soft shadows, the circuit-board "N" logo and an SVG favicon
+- [x] **New app shell**: a sidebar grouped by task with icons and the current page highlighted, the school's logo or initial, a top bar with message and notification counts, the user's initials, and sign out; on phones the sidebar slides over the page (backdrop, close button and Escape close it)
+- [x] **Light and dark themes**, switched in the sidebar and remembered per browser; language switch restyled as a segmented control
+- [x] **Sign-in pages** in two columns: a navy brand panel with the circuit pattern beside the form
+- [x] **Dashboard** opens with a greeting banner (good morning/afternoon/evening, today's date in the school's time zone); school setup shows progress ("6 of 7 done")
+- [x] **One set of components**: buttons (primary, secondary, danger, success, small), inputs with a clear focus ring and error state, panels, tables, badges, empty states with an icon, status and error messages; raw buttons and inputs in every page moved onto them
+- [x] **Branded error pages** for 403, 404, 419, 429, 500 and 503
+- [x] Accessibility: skip-to-content link, visible keyboard focus, current page marked with `aria-current`, labelled icon buttons, reduced motion respected
+
 ---
 
 ## 10. Progress Tracker
@@ -386,3 +397,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 13 | Guardian management at scale | Done — guardians list with search and portal status, verify many links at once, edit guardian details and link permissions; 235 tests passing |
 | 14 | Absence notes | Done — guardians report absences (web and API), the school accepts or declines, accepted notes excuse absences and pre-fill registers; notes taken by phone; 242 tests passing |
 | 15 | Live lessons | Done — online or in-room lessons scheduled per class, class notified, join link shown to students only when it is time, schedule for guardians, agenda API; 247 tests passing |
+| 16 | Brand interface refresh | Done — Nataye brand fonts, colours and logo, sidebar navigation, dark theme, new sign-in and dashboard, shared components, branded error pages; 251 tests passing |

@@ -54,7 +54,7 @@
     @if ($table->rows === [])
         <x-empty-state :title="__('Nothing to show')">{{ __('No data matches these filters.') }}</x-empty-state>
     @else
-        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto card">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-slate-600">
                     <tr>@foreach ($table->columns as $column)<th class="px-4 py-2 font-medium">{{ $column }}</th>@endforeach</tr>

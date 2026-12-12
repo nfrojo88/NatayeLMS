@@ -7,7 +7,7 @@
     </div>
 
     @unless ($course->isPublished())
-        <p class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             {{ __('Students cannot see this course until it is published. Students see published modules and the published lessons in them.') }}
         </p>
     @endunless

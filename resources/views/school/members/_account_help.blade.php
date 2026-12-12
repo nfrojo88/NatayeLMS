@@ -21,9 +21,9 @@
             <label class="block min-w-60 flex-1">
                 <span class="mb-1 block text-sm font-medium text-slate-700">{{ __('Correct the sign-in email') }}</span>
                 <input type="email" name="email" value="{{ old('email', $accountUser->email) }}" required maxlength="255"
-                    class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    class="input w-full text-sm">
             </label>
-            <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Change email') }}</button>
+            <button class="btn btn-secondary">{{ __('Change email') }}</button>
         </form>
         @error('email', 'account') <p class="-mt-2 mb-3 text-xs text-red-600">{{ $message }}</p> @enderror
         <p class="mb-4 text-xs text-slate-500">{{ __('The person is told at both addresses. If the invitation was not accepted yet, a new one goes to the corrected address and the old link stops working.') }}</p>
@@ -32,13 +32,13 @@
             @unless ($accountUser->hasAcceptedInvitation())
                 <form method="POST" action="{{ route('school.members.account.invitation', $membership) }}">
                     @csrf
-                    <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Send the invitation again') }}</button>
+                    <button class="btn btn-secondary">{{ __('Send the invitation again') }}</button>
                 </form>
             @endunless
             @if ($accountUser->two_factor_secret)
                 <form method="POST" action="{{ route('school.members.account.two-factor', $membership) }}" data-confirm="{{ __('Turn off two-step sign-in for :name? Do this only after checking it is really them asking.', ['name' => $accountUser->name]) }}">
                     @csrf @method('DELETE')
-                    <button class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50">{{ __('Turn off two-step sign-in') }}</button>
+                    <button class="btn btn-secondary text-red-700! shadow-[inset_0_0_0_1px_var(--color-red-300)]! hover:bg-red-50!">{{ __('Turn off two-step sign-in') }}</button>
                 </form>
             @endif
         </div>

@@ -32,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
 
+        // The light/dark choice is set by the page script, so it is a plain cookie.
+        $middleware->encryptCookies(except: ['theme']);
+
         // The current school must be known before route model binding runs,
         // so bound school-owned models are looked up inside that school only.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureUserIsActive::class);

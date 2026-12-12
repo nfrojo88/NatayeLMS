@@ -1,19 +1,36 @@
-<x-layouts.app :title="__('Dashboard')">
-    <div class="mb-6">
-        <p class="text-slate-600">{{ $school->name }}</p>
-        <p class="text-sm text-slate-500">{{ __('Your roles: :roles', ['roles' => $roles->join(', ') ?: __('none')]) }}</p>
-    </div>
+<x-layouts.app :title="__('Dashboard')" :heading="false">
+    @php
+        $hour = (int) $school->local(now(), 'G');
+        $firstName = \Illuminate\Support\Str::before(auth()->user()->name, ' ') ?: auth()->user()->name;
+    @endphp
+    <section class="bg-circuit relative mb-8 overflow-hidden rounded-[var(--radius-card)] px-6 py-7 text-white shadow-[var(--shadow-card)] sm:px-8 sm:py-9">
+        <p class="eyebrow eyebrow-light">{{ $school->today()->translatedFormat('l, j F Y') }}</p>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            {{ $hour < 12 ? __('Good morning, :name', ['name' => $firstName]) : ($hour < 18 ? __('Good afternoon, :name', ['name' => $firstName]) : __('Good evening, :name', ['name' => $firstName])) }}
+        </h1>
+        <p class="mt-2 text-sm text-[#B9C8E6]">{{ $school->name }} · {{ __('Your roles: :roles', ['roles' => $roles->join(', ') ?: __('none')]) }}</p>
+        <x-logo-mark tone="white" class="pointer-events-none absolute -right-6 -bottom-10 hidden h-48 w-48 opacity-15 sm:block" />
+    </section>
 
     @if ($school->status->value === 'pending')
-        <div class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             {{ __('This school is being set up and is not yet activated by the Nataye team.') }}
         </div>
     @endif
 
     @if ($setup)
         <section class="mb-8">
-            <h2 class="mb-3 text-lg font-semibold">{{ __('School setup') }}</h2>
-            <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+            @php
+                $setupDone = collect([$setup['profile_complete'], $setup['active_staff'] > 0, $setup['current_year'], $setup['grades'], $setup['subjects'], $setup['sections'], $setup['students']])->filter()->count();
+            @endphp
+            <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <h2 class="text-lg font-semibold">{{ __('School setup') }}</h2>
+                <div class="flex items-center gap-3 text-sm text-slate-500">
+                    <span>{{ __(':done of :total done', ['done' => $setupDone, 'total' => 7]) }}</span>
+                    <span class="h-2 w-32 overflow-hidden rounded-full bg-slate-200"><span class="block h-full rounded-full bg-brand-gradient" style="width: {{ round($setupDone / 7 * 100) }}%"></span></span>
+                </div>
+            </div>
+            <ul class="divide-y divide-slate-200 card">
                 <li class="flex items-center justify-between px-4 py-3 text-sm">
                     <span>{{ __('Complete the school profile (email, phone, city)') }}</span>
                     @if ($setup['profile_complete'])
@@ -53,7 +70,7 @@
         @if ($teaching)
             <x-panel :title="__('Today · :date', ['date' => $teaching['today']->translatedFormat('l, M j')])">
                 @if ($teaching['noClasses'])
-                    <p class="mb-3 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('No classes today: :event.', ['event' => $teaching['noClasses']->title]) }}</p>
+                    <p class="mb-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('No classes today: :event.', ['event' => $teaching['noClasses']->title]) }}</p>
                 @endif
                 @if ($teaching['periods']->isEmpty())
                     <p class="text-sm text-slate-500">{{ __('No periods on your timetable today.') }}</p>
@@ -62,7 +79,7 @@
                         @foreach ($teaching['periods'] as $period)
                             @php($session = $teaching['sessions']->get($period->class_offering_id))
                             <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                                <span class="font-mono text-xs">{{ substr($period->starts_at, 0, 5) }}–{{ substr($period->ends_at, 0, 5) }}</span>
+                                <span class="font-medium tabular-nums tracking-tight text-xs">{{ substr($period->starts_at, 0, 5) }}–{{ substr($period->ends_at, 0, 5) }}</span>
                                 <a href="{{ route('school.classes.show', $period->offering) }}" class="flex-1 text-indigo-700 hover:underline">{{ $period->offering->label() }}</a>
                                 @if ($session && ! $session->isDraft())
                                     <x-badge :color="$session->status->color()">{{ __('Attendance: :status', ['status' => $session->status->label()]) }}</x-badge>

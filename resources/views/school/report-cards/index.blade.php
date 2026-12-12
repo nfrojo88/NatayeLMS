@@ -23,7 +23,7 @@
             @if ($cards->contains('status', ReportCardStatus::Ready))
                 <form method="POST" action="{{ route('school.report-cards.publish') }}">
                     @csrf <input type="hidden" name="term_id" value="{{ $term->id }}"> <input type="hidden" name="section_id" value="{{ $section->id }}">
-                    <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Publish ready cards') }}</button>
+                    <button class="btn btn-secondary">{{ __('Publish ready cards') }}</button>
                 </form>
             @endif
         </div>

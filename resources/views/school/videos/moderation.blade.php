@@ -22,7 +22,7 @@
                                 </div>
                                 <form method="POST" action="{{ route('school.videos.reports.dismiss', $report) }}" class="flex gap-2">
                                     @csrf
-                                    <input name="resolution_note" placeholder="{{ __('Note (optional)') }}" maxlength="255" class="rounded-md border border-slate-300 px-2 py-1 text-xs">
+                                    <input name="resolution_note" placeholder="{{ __('Note (optional)') }}" maxlength="255" class="input px-2 py-1 text-xs">
                                     <button class="text-xs text-slate-700 hover:underline">{{ __('Dismiss') }}</button>
                                 </form>
                             </li>
@@ -30,7 +30,7 @@
                     </ul>
                     <form method="POST" action="{{ route('school.videos.block', $video) }}" class="flex flex-wrap items-end gap-2">
                         @csrf
-                        <input name="blocked_reason" required maxlength="500" placeholder="{{ __('Reason for blocking') }}" class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm">
+                        <input name="blocked_reason" required maxlength="500" placeholder="{{ __('Reason for blocking') }}" class="input min-w-0 flex-1 text-sm">
                         <x-button variant="danger">{{ __('Block video') }}</x-button>
                     </form>
                 </x-panel>

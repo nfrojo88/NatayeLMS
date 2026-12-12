@@ -18,12 +18,12 @@
     </div>
 
     @if ($locked)
-        <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('Results for this term are approved, so these marks are locked. Corrections need a reason and are recorded.') }}</p>
+        <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('Results for this term are approved, so these marks are locked. Corrections need a reason and are recorded.') }}</p>
     @endif
 
     <div class="mb-6 flex flex-wrap gap-3">
         @unless ($final)
-            <a href="{{ route('school.assessments.edit', $assessment) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Edit details') }}</a>
+            <a href="{{ route('school.assessments.edit', $assessment) }}" class="btn btn-secondary">{{ __('Edit details') }}</a>
         @endunless
         @foreach ($next as $target)
             <form method="POST" action="{{ route('school.assessments.status', $assessment) }}">
@@ -36,7 +36,7 @@
                     'graded' => __('Finalise marks'),
                     'published' => __('Release marks to students'),
                 ][$target->value])
-                <button class="rounded-md {{ in_array($target->value, ['draft', 'completed', 'scheduled']) && ! $isDraft ? 'border border-slate-300 bg-white hover:bg-slate-50' : 'bg-indigo-600 text-white hover:bg-indigo-700' }} px-4 py-2 text-sm">{{ $label }}</button>
+                <button class="rounded-xl {{ in_array($target->value, ['draft', 'completed', 'scheduled']) && ! $isDraft ? 'border border-slate-300 bg-surface hover:bg-slate-50' : 'bg-indigo-600 text-white hover:bg-indigo-800' }} px-4 py-2 text-sm">{{ $label }}</button>
             </form>
         @endforeach
     </div>
@@ -87,16 +87,16 @@
                         <x-field :label="__('Points')" name="points" type="number" step="0.5" min="0.5" value="1" required />
                     </div>
                     <x-textarea :label="__('Question')" name="question_text" rows="2" required />
-                    <fieldset class="rounded-md border border-slate-200 p-3 text-sm">
+                    <fieldset class="rounded-xl border border-slate-200 p-3 text-sm">
                         <legend class="px-1 text-slate-600">{{ __('Multiple choice: options, tick the correct one') }}</legend>
                         @for ($i = 0; $i < 4; $i++)
                             <label class="mb-1 flex items-center gap-2">
                                 <input type="radio" name="correct" value="{{ $i }}" @checked(old('correct') === (string) $i)>
-                                <input type="text" name="options[{{ $i }}]" value="{{ old("options.$i") }}" placeholder="{{ __('Option :letter', ['letter' => chr(65 + $i)]) }}" class="w-full rounded-md border border-slate-300 px-2 py-1">
+                                <input type="text" name="options[{{ $i }}]" value="{{ old("options.$i") }}" placeholder="{{ __('Option :letter', ['letter' => chr(65 + $i)]) }}" class="input w-full px-2 py-1">
                             </label>
                         @endfor
                     </fieldset>
-                    <fieldset class="rounded-md border border-slate-200 p-3 text-sm">
+                    <fieldset class="rounded-xl border border-slate-200 p-3 text-sm">
                         <legend class="px-1 text-slate-600">{{ __('True / false: correct answer') }}</legend>
                         <label class="mr-4"><input type="radio" name="correct" value="true"> {{ __('True') }}</label>
                         <label><input type="radio" name="correct" value="false"> {{ __('False') }}</label>
@@ -116,10 +116,10 @@
                             <p class="my-1 whitespace-pre-line">{{ $answer->display($answer->question) }}</p>
                             <form method="POST" action="{{ route('school.answers.mark', $answer) }}" class="flex flex-wrap items-center gap-2">
                                 @csrf @method('PUT')
-                                <input type="number" name="score" step="0.5" min="0" max="{{ (float) $answer->question->points }}" class="w-20 rounded-md border border-slate-300 px-2 py-1" aria-label="{{ __('Score') }}" required>
+                                <input type="number" name="score" step="0.5" min="0" max="{{ (float) $answer->question->points }}" class="input w-20 px-2 py-1" aria-label="{{ __('Score') }}" required>
                                 <span class="text-slate-500">/ {{ (float) $answer->question->points }}</span>
-                                <input type="text" name="feedback" placeholder="{{ __('Feedback (optional)') }}" class="w-64 rounded-md border border-slate-300 px-2 py-1" aria-label="{{ __('Feedback') }}">
-                                <button class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700">{{ __('Save') }}</button>
+                                <input type="text" name="feedback" placeholder="{{ __('Feedback (optional)') }}" class="input w-64 px-2 py-1" aria-label="{{ __('Feedback') }}">
+                                <button class="btn btn-primary btn-sm">{{ __('Save') }}</button>
                             </form>
                         </li>
                     @endforeach
@@ -143,11 +143,11 @@
                             <td class="px-4 py-2">
                                 <input type="number" name="marks[{{ $student->id }}][score]" step="0.25" min="0" max="{{ (float) $assessment->max_score }}"
                                        value="{{ old("marks.{$student->id}.score", $mark && ! $mark->is_absent && $mark->score !== null ? (float) $mark->score : '') }}"
-                                       aria-label="{{ __('Score for :name', ['name' => $student->fullName()]) }}" class="w-24 rounded-md border border-slate-300 px-2 py-1" @disabled($final || $locked)>
+                                       aria-label="{{ __('Score for :name', ['name' => $student->fullName()]) }}" class="w-24 input px-2 py-1" @disabled($final || $locked)>
                                 @error("marks.{$student->id}.score") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
                             </td>
                             <td class="px-4 py-2"><input type="checkbox" name="marks[{{ $student->id }}][absent]" value="1" @checked($mark?->is_absent) aria-label="{{ __('Absent') }}" @disabled($final || $locked)></td>
-                            <td class="px-4 py-2"><input type="text" name="marks[{{ $student->id }}][remark]" value="{{ $mark?->remark }}" maxlength="255" aria-label="{{ __('Remark') }}" class="w-full rounded-md border border-slate-300 px-2 py-1" @disabled($final || $locked)></td>
+                            <td class="px-4 py-2"><input type="text" name="marks[{{ $student->id }}][remark]" value="{{ $mark?->remark }}" maxlength="255" aria-label="{{ __('Remark') }}" class="input w-full px-2 py-1" @disabled($final || $locked)></td>
                         </tr>
                     @endforeach
                 </x-table>

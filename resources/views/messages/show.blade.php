@@ -19,7 +19,7 @@
         @foreach ($messages as $message)
             @php($mine = $message->sender_user_id === auth()->id())
             <li class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
-                <div class="max-w-xl rounded-xl border px-4 py-3 text-sm {{ $mine ? 'border-indigo-200 bg-indigo-50' : 'border-slate-200 bg-white' }}">
+                <div class="max-w-xl rounded-xl border px-4 py-3 text-sm {{ $mine ? 'border-indigo-200 bg-indigo-50' : 'border-slate-200 bg-surface' }}">
                     <p class="mb-1 text-xs text-slate-500">{{ $message->sender?->name ?? __('Former member') }} · {{ $currentSchool->local($message->created_at, 'M j, H:i') }}</p>
                     @if ($message->isHidden() && ! $isReviewer)
                         <p class="italic text-slate-500">{{ __('This message was hidden by the school.') }}</p>
@@ -38,8 +38,8 @@
                                 <summary class="cursor-pointer text-slate-500 hover:text-red-700">{{ __('Report') }}</summary>
                                 <form method="POST" action="{{ route('messages.report', [$conversation, $message]) }}" class="mt-2 flex flex-wrap gap-2">
                                     @csrf
-                                    <input name="reason" required maxlength="500" placeholder="{{ __('What is wrong with this message?') }}" class="min-w-0 flex-1 rounded-md border border-slate-300 px-2 py-1">
-                                    <button class="rounded-md border border-red-300 px-2 py-1 text-red-700 hover:bg-red-50">{{ __('Report') }}</button>
+                                    <input name="reason" required maxlength="500" placeholder="{{ __('What is wrong with this message?') }}" class="input min-w-0 flex-1 px-2 py-1">
+                                    <button class="btn btn-secondary text-red-700! shadow-[inset_0_0_0_1px_var(--color-red-300)]! hover:bg-red-50! btn-sm">{{ __('Report') }}</button>
                                 </form>
                             </details>
                         @endif

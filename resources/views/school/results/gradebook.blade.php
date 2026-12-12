@@ -36,7 +36,7 @@
                     @if ($state === $from)
                         <form method="POST" action="{{ route('school.classes.results.transition', $offering) }}">
                             @csrf <input type="hidden" name="term_id" value="{{ $term->id }}"> <input type="hidden" name="action" value="{{ $action }}">
-                            <button class="rounded-md border border-slate-300 bg-white px-4 py-2 hover:bg-slate-50">{{ $label }}</button>
+                            <button class="btn btn-secondary">{{ $label }}</button>
                         </form>
                     @endif
                 @endforeach
@@ -47,7 +47,7 @@
         <form method="POST" action="{{ route('school.classes.results.remarks', $offering) }}">
             @csrf @method('PUT')
             <input type="hidden" name="term_id" value="{{ $term->id }}">
-            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div class="overflow-x-auto card">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-slate-600">
                         <tr>
@@ -77,7 +77,7 @@
                                 <td class="px-3 py-2">
                                     @if ($result)
                                         <input type="text" name="remarks[{{ $result->id }}]" value="{{ $result->teacher_remark }}" maxlength="255" aria-label="{{ __('Remark for :name', ['name' => $student->fullName()]) }}"
-                                               class="w-56 rounded-md border border-slate-300 px-2 py-1" @disabled($result->status !== ResultStatus::Draft)>
+                                               class="input w-56 px-2 py-1" @disabled($result->status !== ResultStatus::Draft)>
                                     @endif
                                 </td>
                             </tr>

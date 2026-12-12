@@ -1,7 +1,7 @@
 <x-layouts.app :title="__('Messages')">
     <div class="mb-4 flex flex-wrap items-center gap-4 text-sm">
         @if ($canStart)
-            <a href="{{ route('messages.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">{{ __('New message') }}</a>
+            <a href="{{ route('messages.create') }}" class="btn btn-primary">{{ __('New message') }}</a>
         @endif
         @if ($openReports !== null)
             <a href="{{ route('messages.reports') }}" class="text-indigo-700 hover:underline">{{ __('Reported messages (:count)', ['count' => $openReports]) }}</a>
@@ -11,7 +11,7 @@
     @if ($conversations->isEmpty())
         <x-empty-state :title="__('No messages yet')">{{ __('Conversations between teachers and parents appear here.') }}</x-empty-state>
     @else
-        <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <ul class="divide-y divide-slate-200 card">
             @foreach ($conversations as $conversation)
                 @php($other = $conversation->otherParticipant(auth()->user()))
                 @php($unread = $conversation->isUnreadFor(auth()->user()))

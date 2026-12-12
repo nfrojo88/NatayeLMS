@@ -7,7 +7,7 @@
             @csrf
             <button class="text-sm text-indigo-700 hover:underline">{{ __('Mark all as read') }}</button>
         </form>
-        <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <ul class="divide-y divide-slate-200 card">
             @foreach ($notifications as $notification)
                 <li class="px-4 py-3 {{ $notification->read_at ? '' : 'bg-indigo-50/50' }}">
                     <form method="POST" action="{{ route('notifications.open', $notification->id) }}">

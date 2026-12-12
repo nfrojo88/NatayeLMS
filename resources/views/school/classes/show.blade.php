@@ -68,7 +68,7 @@
                 @forelse ($liveLessons as $lesson)
                     <div class="border-t border-slate-100 py-2 text-sm first:border-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-mono text-xs">{{ $currentSchool->local($lesson->starts_at, 'D M j, H:i') }}</span>
+                            <span class="font-medium tabular-nums tracking-tight text-xs">{{ $currentSchool->local($lesson->starts_at, 'D M j, H:i') }}</span>
                             <span class="font-medium">{{ $lesson->title }}</span>
                             <span class="text-xs text-slate-500">{{ $lesson->mode->label() }} · {{ trans_choice('{1} :count minute|[2,*] :count minutes', $lesson->minutes()) }}</span>
                             @if ($lesson->isCancelled())
@@ -80,7 +80,7 @@
                         @if (! $lesson->isCancelled() && ! $lesson->ends_at->isPast())
                             <form method="POST" action="{{ route('school.live-lessons.cancel', $lesson) }}" class="mt-1 flex flex-wrap gap-2" data-confirm="{{ __('Cancel this live lesson? The class will be told.') }}">
                                 @csrf
-                                <input type="text" name="cancel_reason" maxlength="255" placeholder="{{ __('Reason (optional)') }}" class="rounded-md border border-slate-300 px-2 py-1 text-xs">
+                                <input type="text" name="cancel_reason" maxlength="255" placeholder="{{ __('Reason (optional)') }}" class="input px-2 py-1 text-xs">
                                 <button class="text-xs text-red-700 hover:underline">{{ __('Cancel lesson') }}</button>
                             </form>
                         @endif

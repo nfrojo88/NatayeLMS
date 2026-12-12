@@ -1,0 +1,1 @@
+<x-layouts.error code="403" :title="__('You do not have access to this page')" :message="__('Your account does not have permission for this. If you think it should, ask your school administrator.')" />

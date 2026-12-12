@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('School settings')">
-    <form method="POST" action="{{ route('school.settings.update') }}" class="max-w-2xl space-y-6 rounded-xl border border-slate-200 bg-white p-6">
+    <form method="POST" action="{{ route('school.settings.update') }}" class="max-w-2xl space-y-6 card p-6">
         @csrf @method('PUT')
         <fieldset class="grid gap-4 sm:grid-cols-2">
             <legend class="mb-2 font-semibold">{{ __('Profile') }}</legend>
@@ -12,7 +12,7 @@
             <x-field :label="__('Country')" name="country" :value="$school->country" />
             <label class="block">
                 <span class="mb-1 block text-sm font-medium text-slate-700">{{ __('Time zone') }}</span>
-                <select name="timezone" required class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                <select name="timezone" required class="input w-full text-sm">
                     @foreach ($timezones as $tz)
                         <option value="{{ $tz }}" @selected(old('timezone', $school->timezone) === $tz)>{{ $tz }}</option>
                     @endforeach
@@ -20,7 +20,7 @@
             </label>
             <label class="block">
                 <span class="mb-1 block text-sm font-medium text-slate-700">{{ __('Default language') }}</span>
-                <select name="settings[default_locale]" required class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                <select name="settings[default_locale]" required class="input w-full text-sm">
                     @foreach (\App\Domains\Localization\Locales::SUPPORTED as $code => $name)
                         <option value="{{ $code }}" @selected(old('settings.default_locale', $school->setting('default_locale')) === $code)>{{ $name }}</option>
                     @endforeach
@@ -59,7 +59,7 @@
         <x-button>{{ __('Save settings') }}</x-button>
     </form>
 
-    <section class="mt-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
+    <section class="mt-6 max-w-2xl card p-6">
         <h2 class="mb-4 font-semibold">{{ __('Logo') }}</h2>
         <div class="flex flex-wrap items-start gap-6">
             @if ($school->logo_path)

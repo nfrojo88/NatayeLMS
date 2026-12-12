@@ -5,6 +5,6 @@
         ['school.academics.subjects.index', 'school.academics.subjects.*', __('Subjects')],
     ] as [$route, $pattern, $label])
         <a href="{{ route($route) }}"
-           class="rounded-md px-3 py-1.5 {{ request()->routeIs($pattern) ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white hover:border-indigo-400' }}">{{ $label }}</a>
+           class="rounded-xl px-3 py-1.5 {{ request()->routeIs($pattern) ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-surface hover:border-indigo-400' }}">{{ $label }}</a>
     @endforeach
 </nav>

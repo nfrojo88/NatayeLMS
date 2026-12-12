@@ -54,7 +54,7 @@
                     @unless ($link->isVerified())
                         <form method="POST" action="{{ route('school.students.guardians.verify', [$link->student, $link]) }}" class="mt-3">
                             @csrf
-                            <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Verify') }}</button>
+                            <button class="btn btn-secondary">{{ __('Verify') }}</button>
                         </form>
                     @endunless
                 </x-panel>

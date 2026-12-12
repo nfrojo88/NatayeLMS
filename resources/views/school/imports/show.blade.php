@@ -17,7 +17,7 @@
             <x-table :headers="[__('Row'), __('Problem')]">
                 @foreach ($summary['errors'] as $error)
                     <tr>
-                        <td class="px-4 py-2 align-top font-mono text-xs">{{ $error['row'] ?? '—' }}</td>
+                        <td class="px-4 py-2 align-top font-medium tabular-nums tracking-tight text-xs">{{ $error['row'] ?? '—' }}</td>
                         <td class="px-4 py-2">
                             <ul class="list-inside list-disc">
                                 @foreach ($error['messages'] as $message)

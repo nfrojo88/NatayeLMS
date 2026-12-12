@@ -19,7 +19,7 @@
                     <p class="mt-3 whitespace-pre-line text-slate-700">{{ $video->description }}</p>
                 @endif
                 @if ($video->status === \App\Domains\Video\Enums\VideoStatus::Blocked && $video->blocked_reason)
-                    <p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">{{ __('Blocked: :reason', ['reason' => $video->blocked_reason]) }}</p>
+                    <p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{{ __('Blocked: :reason', ['reason' => $video->blocked_reason]) }}</p>
                 @endif
             </div>
         </div>
@@ -29,7 +29,7 @@
                 <x-panel title="Manage">
                     <p class="mb-3 text-sm text-slate-600">Added by {{ $video->creator?->name ?? 'unknown' }} {{ $video->created_at->diffForHumans() }}.</p>
                     <div class="flex flex-wrap gap-3">
-                        <a href="{{ route('school.videos.edit', $video) }}" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Edit</a>
+                        <a href="{{ route('school.videos.edit', $video) }}" class="btn btn-secondary">Edit</a>
                         @unless ($video->status === \App\Domains\Video\Enums\VideoStatus::Blocked)
                             <form method="POST" action="{{ route('school.videos.publish', $video) }}">
                                 @csrf

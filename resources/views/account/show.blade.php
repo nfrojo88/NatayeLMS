@@ -31,7 +31,7 @@
                 <p class="mb-4 text-sm"><x-badge color="green">{{ __('On') }}</x-badge> {{ __('After your password, you also enter a code from your authenticator app.') }}</p>
 
                 @if ($showRecoveryCodes)
-                    <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm">
+                    <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
                         <p class="mb-2 font-medium">{{ __('Recovery codes') }}</p>
                         <p class="mb-3 text-slate-700">{{ __('Write these down and keep them somewhere safe. Each one signs you in once if you lose your phone. They are shown only now.') }}</p>
                         <ul class="grid grid-cols-2 gap-1 font-mono">
@@ -43,16 +43,16 @@
                 @endif
 
                 @if (! $passwordConfirmed)
-                    <a href="{{ route('account.confirm') }}" class="inline-block rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Confirm your password to change this') }}</a>
+                    <a href="{{ route('account.confirm') }}" class="btn btn-secondary">{{ __('Confirm your password to change this') }}</a>
                 @else
                 <div class="flex flex-wrap gap-3">
                     <form method="POST" action="{{ route('two-factor.regenerate-recovery-codes') }}">
                         @csrf
-                        <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('New recovery codes') }}</button>
+                        <button class="btn btn-secondary">{{ __('New recovery codes') }}</button>
                     </form>
                     <form method="POST" action="{{ route('two-factor.disable') }}" data-confirm="{{ __('Turn off two-step sign-in?') }}">
                         @csrf @method('DELETE')
-                        <button class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50">{{ __('Turn off') }}</button>
+                        <button class="btn btn-secondary text-red-700! shadow-[inset_0_0_0_1px_var(--color-red-300)]! hover:bg-red-50!">{{ __('Turn off') }}</button>
                     </form>
                 </div>
                 @endif
@@ -63,7 +63,7 @@
                     <li>{{ __('Enter the 6-digit code the app shows.') }}</li>
                 </ol>
                 <div class="mb-4 flex flex-wrap items-center gap-6">
-                    <div class="rounded-md border border-slate-200 bg-white p-2">{!! $user->twoFactorQrCodeSvg() !!}</div>
+                    <div class="card p-2">{!! $user->twoFactorQrCodeSvg() !!}</div>
                     <p class="text-sm">{{ __('Setup key') }}<br><span class="font-mono">{{ decrypt($user->two_factor_secret) }}</span></p>
                 </div>
                 @if ($passwordConfirmed)
@@ -73,7 +73,7 @@
                         <x-button>{{ __('Turn on') }}</x-button>
                     </form>
                 @else
-                    <a href="{{ route('account.confirm') }}" class="inline-block rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Confirm your password to change this') }}</a>
+                    <a href="{{ route('account.confirm') }}" class="btn btn-secondary">{{ __('Confirm your password to change this') }}</a>
                 @endif
                 @foreach ($errors->confirmTwoFactorAuthentication->all() as $error)
                     <p class="mt-2 text-sm text-red-600">{{ $error }}</p>
@@ -86,7 +86,7 @@
                         <x-button>{{ __('Set up two-step sign-in') }}</x-button>
                     </form>
                 @else
-                    <a href="{{ route('account.confirm') }}" class="inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('Set up two-step sign-in') }}</a>
+                    <a href="{{ route('account.confirm') }}" class="btn btn-primary">{{ __('Set up two-step sign-in') }}</a>
                 @endif
             @endif
         </x-panel>

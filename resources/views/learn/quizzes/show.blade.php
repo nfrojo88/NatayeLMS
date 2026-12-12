@@ -36,7 +36,7 @@
                         <label class="text-sm"><input type="radio" name="answers[{{ $question->id }}]" value="false"> {{ __('False') }}</label>
                     @else
                         <textarea name="answers[{{ $question->id }}]" rows="3" maxlength="2000" aria-label="{{ __('Answer to question :number', ['number' => $loop->iteration]) }}"
-                                  class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></textarea>
+                                  class="input w-full text-sm"></textarea>
                     @endif
                 </x-panel>
             @endforeach

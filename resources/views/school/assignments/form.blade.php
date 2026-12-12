@@ -30,7 +30,7 @@
 
             <fieldset>
                 <legend class="mb-1 text-sm font-medium text-slate-700">{{ __('Only for these students') }} <span class="font-normal text-slate-500">{{ __('(leave empty for the whole class)') }}</span></legend>
-                <div class="grid max-h-56 gap-1 overflow-y-auto rounded-md border border-slate-200 p-3 text-sm sm:grid-cols-2">
+                <div class="grid max-h-56 gap-1 overflow-y-auto rounded-xl border border-slate-200 p-3 text-sm sm:grid-cols-2">
                     @forelse ($roster as $student)
                         <label class="flex items-center gap-2">
                             <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" @checked(in_array($student->id, old('student_ids', $selected)))>

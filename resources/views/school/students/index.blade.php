@@ -25,8 +25,8 @@
         </form>
         @can('students.manage')
             <div class="flex gap-2">
-                <a href="{{ route('school.students.promote') }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:border-indigo-400">{{ __('Promote') }}</a>
-                <a href="{{ route('school.students.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('Admit student') }}</a>
+                <a href="{{ route('school.students.promote') }}" class="btn btn-secondary">{{ __('Promote') }}</a>
+                <a href="{{ route('school.students.create') }}" class="btn btn-primary">{{ __('Admit student') }}</a>
             </div>
         @endcan
     </div>
@@ -40,7 +40,7 @@
         <x-table :headers="[__('Admission no.'), __('Name'), __('Class'), __('Status')]">
             @foreach ($students as $student)
                 <tr>
-                    <td class="px-4 py-2 font-mono text-xs">{{ $student->admission_number }}</td>
+                    <td class="px-4 py-2 font-medium tabular-nums tracking-tight text-xs">{{ $student->admission_number }}</td>
                     <td class="px-4 py-2"><a href="{{ route('school.students.show', $student) }}" class="text-indigo-700 hover:underline">{{ $student->last_name }}, {{ $student->first_name }}</a></td>
                     <td class="px-4 py-2">{{ $student->activeEnrollment?->section->label() ?? '—' }}</td>
                     <td class="px-4 py-2">@include('school.students._status', ['status' => $student->status])</td>

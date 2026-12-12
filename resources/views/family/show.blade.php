@@ -5,7 +5,7 @@
             <nav aria-label="{{ __('Children') }}" class="flex flex-wrap gap-2">
                 @foreach ($children as $child)
                     <a href="{{ route('family.show', $child->student) }}"
-                       class="rounded-full px-3 py-1 {{ $child->student_id === $student->id ? 'bg-indigo-600 text-white' : 'border border-slate-300 bg-white hover:bg-slate-50' }}">{{ $child->student->first_name }}</a>
+                       class="rounded-full px-3 py-1 {{ $child->student_id === $student->id ? 'bg-indigo-600 text-white' : 'border border-slate-300 bg-surface hover:bg-slate-50' }}">{{ $child->student->first_name }}</a>
                 @endforeach
             </nav>
         @endif

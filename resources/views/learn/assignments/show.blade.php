@@ -47,7 +47,7 @@
                     <a href="{{ \App\Http\Controllers\School\Assessment\AssignmentController::fileUrl($file) }}" class="mr-3 text-indigo-700 hover:underline">{{ $file->original_filename }}</a>
                 @endforeach
                 @if ($submission->grade?->isReleased())
-                    <div class="mt-2 rounded-md bg-green-50 px-3 py-2 text-green-900">
+                    <div class="mt-2 rounded-xl bg-green-50 px-3 py-2 text-green-800">
                         <strong>{{ (float) $submission->grade->score }} / {{ (float) $assignment->max_score }}</strong>
                         @if ($submission->grade->feedback)<p class="mt-1 whitespace-pre-line">{{ $submission->grade->feedback }}</p>@endif
                     </div>

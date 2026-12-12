@@ -15,7 +15,7 @@
             @endunless
             <form method="POST" action="{{ route('school.academics.years.status', $year) }}" class="flex items-center gap-2">
                 @csrf @method('PATCH')
-                <select name="status" class="rounded-md border border-slate-300 px-2 py-1.5 text-sm">
+                <select name="status" class="input px-2 py-1.5 text-sm">
                     @foreach (\App\Domains\Academics\Enums\AcademicYearStatus::cases() as $status)
                         <option value="{{ $status->value }}" @selected($year->status === $status)>{{ $status->label() }}</option>
                     @endforeach

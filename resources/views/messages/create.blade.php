@@ -10,7 +10,7 @@
             @endif
         </x-empty-state>
     @else
-        <form method="POST" action="{{ route('messages.store') }}" class="max-w-2xl space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+        <form method="POST" action="{{ route('messages.store') }}" class="max-w-2xl space-y-4 card p-6">
             @csrf
             <x-select :label="__('To')" name="recipient" :placeholder="__('Choose…')" required>
                 @foreach ($contacts->groupBy(fn ($c) => $c['student']->id) as $group)

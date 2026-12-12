@@ -15,11 +15,11 @@
                         @for ($i = 0; $i < max(8, $bands->count() + 2); $i++)
                             @php($band = $bands->get($i))
                             <tr>
-                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][label]" value="{{ old("bands.$i.label", $band?->label) }}" maxlength="20" aria-label="{{ __('Grade :row', ['row' => $i + 1]) }}" class="w-20 rounded-md border border-slate-300 px-2 py-1"></td>
-                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][min_percent]" type="number" step="0.01" min="0" max="100" value="{{ old("bands.$i.min_percent", $band ? (float) $band->min_percent : '') }}" aria-label="{{ __('From % :row', ['row' => $i + 1]) }}" class="w-24 rounded-md border border-slate-300 px-2 py-1"></td>
-                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][max_percent]" type="number" step="0.01" min="0" max="100" value="{{ old("bands.$i.max_percent", $band ? (float) $band->max_percent : '') }}" aria-label="{{ __('To % :row', ['row' => $i + 1]) }}" class="w-24 rounded-md border border-slate-300 px-2 py-1"></td>
-                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][grade_point]" type="number" step="0.01" min="0" max="10" value="{{ old("bands.$i.grade_point", $band?->grade_point !== null ? (float) $band->grade_point : '') }}" aria-label="{{ __('Points :row', ['row' => $i + 1]) }}" class="w-20 rounded-md border border-slate-300 px-2 py-1"></td>
-                                <td class="py-1"><input name="bands[{{ $i }}][remark]" value="{{ old("bands.$i.remark", $band?->remark) }}" maxlength="255" aria-label="{{ __('Remark :row', ['row' => $i + 1]) }}" class="w-full rounded-md border border-slate-300 px-2 py-1"></td>
+                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][label]" value="{{ old("bands.$i.label", $band?->label) }}" maxlength="20" aria-label="{{ __('Grade :row', ['row' => $i + 1]) }}" class="input w-20 px-2 py-1"></td>
+                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][min_percent]" type="number" step="0.01" min="0" max="100" value="{{ old("bands.$i.min_percent", $band ? (float) $band->min_percent : '') }}" aria-label="{{ __('From % :row', ['row' => $i + 1]) }}" class="input w-24 px-2 py-1"></td>
+                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][max_percent]" type="number" step="0.01" min="0" max="100" value="{{ old("bands.$i.max_percent", $band ? (float) $band->max_percent : '') }}" aria-label="{{ __('To % :row', ['row' => $i + 1]) }}" class="input w-24 px-2 py-1"></td>
+                                <td class="py-1 pr-2"><input name="bands[{{ $i }}][grade_point]" type="number" step="0.01" min="0" max="10" value="{{ old("bands.$i.grade_point", $band?->grade_point !== null ? (float) $band->grade_point : '') }}" aria-label="{{ __('Points :row', ['row' => $i + 1]) }}" class="input w-20 px-2 py-1"></td>
+                                <td class="py-1"><input name="bands[{{ $i }}][remark]" value="{{ old("bands.$i.remark", $band?->remark) }}" maxlength="255" aria-label="{{ __('Remark :row', ['row' => $i + 1]) }}" class="input w-full px-2 py-1"></td>
                             </tr>
                         @endfor
                     </tbody>

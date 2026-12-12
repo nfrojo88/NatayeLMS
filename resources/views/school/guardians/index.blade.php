@@ -9,7 +9,7 @@
             ['no_email', __('No email'), $summary['no_email']],
         ] as [$status, $label, $count])
             <a href="{{ route('school.guardians.index', array_filter(['status' => $status])) }}"
-               class="rounded-xl border bg-white p-4 hover:border-indigo-400 {{ ($filters['status'] ?? '') === $status ? 'border-indigo-500 ring-1 ring-indigo-200' : 'border-slate-200' }}">
+               class="rounded-xl border bg-surface p-4 hover:border-indigo-400 {{ ($filters['status'] ?? '') === $status ? 'border-indigo-500 ring-1 ring-indigo-200' : 'border-slate-200' }}">
                 <span class="block text-2xl font-semibold tabular-nums">{{ $count }}</span>
                 <span class="text-sm text-slate-600">{{ $label }}</span>
             </a>
@@ -63,7 +63,7 @@
             </x-table>
 
             <div class="mt-4 flex flex-wrap items-center gap-3">
-                <button type="button" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50" data-check-boxes="[data-verify-link]">{{ __('Select all waiting on this page') }}</button>
+                <button type="button" class="btn btn-secondary" data-check-boxes="[data-verify-link]">{{ __('Select all waiting on this page') }}</button>
                 <x-button data-confirm="{{ __('Verify the selected links? Only do this after checking each relationship. Guardians with an email are invited to the parent portal.') }}">{{ __('Verify selected') }}</x-button>
                 @error('link_ids') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
             </div>

@@ -27,7 +27,7 @@
                                 <span class="flex items-center gap-2">
                                     <form method="POST" action="{{ route('school.academics.offerings.teacher', $offering) }}" class="flex items-center gap-1">
                                         @csrf @method('PUT')
-                                        <select name="teacher_membership_id" class="rounded border border-slate-300 px-2 py-1 text-xs" data-auto-submit>
+                                        <select name="teacher_membership_id" class="input px-2 py-1 text-xs" data-auto-submit>
                                             <option value="">{{ __('No teacher') }}</option>
                                             @foreach ($teachers as $teacher)
                                                 <option value="{{ $teacher->id }}" @selected($offering->teacher_membership_id === $teacher->id)>{{ $teacher->user->name }}</option>
@@ -87,7 +87,7 @@
                             @else
                                 {{ $enrollment->student->fullName() }}
                             @endcan
-                            <span class="font-mono text-xs text-slate-500">{{ $enrollment->student->admission_number }}</span>
+                            <span class="font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $enrollment->student->admission_number }}</span>
                         </li>
                     @endforeach
                 </ul>

@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Add a school')">
-    <form method="POST" action="{{ route('platform.schools.store') }}" class="max-w-2xl space-y-6 rounded-xl border border-slate-200 bg-white p-6">
+    <form method="POST" action="{{ route('platform.schools.store') }}" class="max-w-2xl space-y-6 card p-6">
         @csrf
         <fieldset class="grid gap-4 sm:grid-cols-2">
             <legend class="mb-2 font-semibold">{{ __('School') }}</legend>
@@ -7,7 +7,7 @@
             <x-field :label="__('Code')" name="code" required maxlength="32" />
             <label class="block">
                 <span class="mb-1 block text-sm font-medium text-slate-700">{{ __('Time zone') }} <span class="text-red-600">*</span></span>
-                <select name="timezone" required class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                <select name="timezone" required class="input w-full text-sm">
                     @foreach ($timezones as $tz)
                         <option value="{{ $tz }}" @selected(old('timezone', 'Africa/Addis_Ababa') === $tz)>{{ $tz }}</option>
                     @endforeach

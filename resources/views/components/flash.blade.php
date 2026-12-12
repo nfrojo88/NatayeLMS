@@ -11,12 +11,13 @@
     };
 @endphp
 @if ($status)
-    <div class="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
-        {{ $status }}
+    <div class="mb-5 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+        <x-icon name="check-badge" class="mt-px h-5 w-5 shrink-0" />
+        <span>{{ $status }}</span>
     </div>
 @endif
 @if ($errors->any())
-    <div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+    <div class="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
         <ul class="list-inside list-disc space-y-1">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>

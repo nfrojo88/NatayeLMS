@@ -4,7 +4,7 @@
     </p>
 
     @unless ($school->setting('campuses_enabled'))
-        <div class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             {{ __('Campuses are turned off in the school settings, so campus choices are hidden on student and staff pages.') }}
         </div>
     @endunless

@@ -9,7 +9,7 @@
                 <x-table :headers="[__('Code'), __('Name'), __('Status'), '']">
                     @foreach ($subjects as $subject)
                         <tr>
-                            <td class="px-4 py-2 font-mono text-xs">{{ $subject->code }}</td>
+                            <td class="px-4 py-2 font-medium tabular-nums tracking-tight text-xs">{{ $subject->code }}</td>
                             <td class="px-4 py-2">{{ $subject->name }}</td>
                             <td class="px-4 py-2"><x-badge :color="$subject->status === 'active' ? 'green' : 'slate'">{{ __(ucfirst($subject->status)) }}</x-badge></td>
                             <td class="px-4 py-2 text-right">

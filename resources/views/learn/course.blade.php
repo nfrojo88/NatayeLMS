@@ -5,7 +5,7 @@
     @endif
 
     @if ($next)
-        <a href="{{ route('learn.lessons.show', $next) }}" class="mb-6 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('Continue') }}: {{ $next->title }}</a>
+        <a href="{{ route('learn.lessons.show', $next) }}" class="btn btn-primary mb-6">{{ __('Continue') }}: {{ $next->title }}</a>
     @endif
 
     @forelse ($modules as $item)

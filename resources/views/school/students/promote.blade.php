@@ -26,7 +26,7 @@
                             <li>
                                 <label class="flex items-center gap-2">
                                     <input type="checkbox" name="students[]" value="{{ $enrollment->student_id }}" checked class="rounded border-slate-300">
-                                    {{ $enrollment->student->fullName() }} <span class="font-mono text-xs text-slate-500">{{ $enrollment->student->admission_number }}</span>
+                                    {{ $enrollment->student->fullName() }} <span class="font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $enrollment->student->admission_number }}</span>
                                 </label>
                             </li>
                         @endforeach

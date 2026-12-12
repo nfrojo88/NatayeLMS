@@ -11,7 +11,7 @@
         </div>
     @endif
 
-    <article class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 text-slate-800 [&_a]:text-indigo-700 [&_a]:underline [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc">
+    <article class="max-w-3xl rounded-xl border border-slate-200 bg-surface p-6 text-slate-800 [&_a]:text-indigo-700 [&_a]:underline [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc">
         @if (filled($lesson->content_body))
             {{ $lesson->bodyHtml() }}
         @endif

@@ -1,0 +1,100 @@
+@php
+    use App\Domains\Access\SystemRoles;
+    use App\Http\Controllers\School\Classroom\ClassController;
+
+    // Each group: a heading and its links [route, label, icon, active route patterns].
+    $groups = [];
+
+    if (isset($currentSchool)) {
+        $overview = [['dashboard', __('Dashboard'), 'home', ['dashboard']]];
+        if ($currentMembership->hasRole(SystemRoles::PARENT)) {
+            $overview[] = ['family.index', __('My children'), 'heart', ['family.*']];
+        }
+        $groups[] = [__('Overview'), $overview];
+
+        $learning = [];
+        if ($currentMembership->hasRole(SystemRoles::STUDENT)) {
+            $learning[] = ['learn.index', __('My learning'), 'book', ['learn.index', 'learn.courses.*', 'learn.lessons.*', 'learn.quizzes.*']];
+            $learning[] = ['learn.assignments.index', __('My work'), 'pencil', ['learn.assignments.*']];
+            $learning[] = ['learn.results', __('My results'), 'star', ['learn.results']];
+        }
+        if ($currentMembership->hasRole(SystemRoles::STUDENT) || Gate::allows('attendance.record')) {
+            $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];
+        }
+        if (Gate::any(ClassController::PERMISSIONS)) {
+            $learning[] = ['school.classes.index', __('Classes'), 'rectangle-group', ['school.classes.*', 'school.assessments.*', 'school.assignments.*', 'school.submissions.*', 'school.timetable.*']];
+        }
+        if (Gate::any(['courses.manage', 'courses.manage_all'])) {
+            $learning[] = ['school.courses.index', __('Courses'), 'squares', ['school.courses.*', 'school.modules.*', 'school.lessons.*', 'school.resources.*']];
+        }
+        $learning[] = ['school.videos.index', __('Videos'), 'video', ['school.videos.*']];
+        if (Gate::any(['attendance.view_all', 'attendance.approve'])) {
+            $learning[] = ['school.attendance.index', __('Attendance'), 'check-badge', ['school.attendance.*', 'school.absence-notes.*']];
+        }
+        $groups[] = [__('Teaching and learning'), $learning];
+
+        $records = [];
+        if (Gate::allows('results.approve')) {
+            $records[] = ['school.results.index', __('Results'), 'trophy', ['school.results.*']];
+        }
+        if (Gate::allows('report_cards.manage')) {
+            $records[] = ['school.report-cards.index', __('Report cards'), 'document', ['school.report-cards.*']];
+        }
+        if (Gate::allows('grading.manage')) {
+            $records[] = ['school.grading.index', __('Grading'), 'scale', ['school.grading.*']];
+        }
+        if (Gate::any(['reports.view', 'school.audit.view'])) {
+            $records[] = ['school.reports.index', __('Reports'), 'chart', ['school.reports.*']];
+        }
+        $groups[] = [__('Records'), $records];
+
+        $people = [];
+        if (Gate::allows('students.view')) {
+            $people[] = ['school.students.index', __('Students'), 'academic-cap', ['school.students.*']];
+        }
+        if (Gate::allows('guardians.manage')) {
+            $people[] = ['school.guardians.index', __('Guardians'), 'user-group', ['school.guardians.*']];
+        }
+        if (Gate::allows('staff.view')) {
+            $people[] = ['school.staff.index', __('Staff'), 'briefcase', ['school.staff.*', 'school.members.*']];
+        }
+        if (Gate::any(['students.manage', 'staff.invite'])) {
+            $people[] = ['school.imports.index', __('Imports'), 'upload', ['school.imports.*']];
+        }
+        $groups[] = [__('People'), $people];
+
+        $school = [
+            ['school.announcements.index', __('Announcements'), 'megaphone', ['school.announcements.*']],
+            ['school.calendar.index', __('Calendar'), 'calendar', ['school.calendar.*']],
+        ];
+        if (Gate::allows('academics.view')) {
+            array_unshift($school, ['school.academics.years.index', __('Academics'), 'building', ['school.academics.*', 'school.campuses.*']]);
+        }
+        if (Gate::allows('school.settings.manage')) {
+            $school[] = ['school.settings.edit', __('Settings'), 'cog', ['school.settings.*']];
+        }
+        $groups[] = [__('School'), $school];
+    }
+
+    if (Gate::allows('platform.manage')) {
+        $groups[] = [__('Platform'), [['platform.schools.index', __('Schools'), 'globe', ['platform.*']]]];
+    }
+@endphp
+<nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="{{ __('Main') }}">
+    @foreach ($groups as [$heading, $links])
+        @continue(empty($links))
+        <div>
+            <p class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{{ $heading }}</p>
+            <ul class="space-y-0.5">
+                @foreach ($links as [$route, $label, $icon, $patterns])
+                    <li>
+                        <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs(...$patterns)) aria-current="page" @endif>
+                            <x-icon :name="$icon" />
+                            <span class="truncate">{{ $label }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endforeach
+</nav>

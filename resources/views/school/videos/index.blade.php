@@ -1,7 +1,7 @@
 <x-layouts.app :title="__('Videos')">
     <div class="mb-6 flex flex-wrap items-center gap-4 text-sm">
         @can('videos.manage')
-            <a href="{{ route('school.videos.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">{{ __('Add video') }}</a>
+            <a href="{{ route('school.videos.create') }}" class="btn btn-primary">{{ __('Add video') }}</a>
             <a href="{{ route('school.videos.index', ['mine' => 1]) }}" class="text-indigo-700 hover:underline">{{ __('My videos') }}</a>
         @endcan
         @can('videos.moderate')
@@ -11,7 +11,7 @@
         @endcan
     </div>
 
-    <form method="GET" class="mb-6 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
+    <form method="GET" class="mb-6 grid gap-3 card p-4 sm:grid-cols-4">
         <x-field :label="__('Search')" name="q" :value="$filters['q'] ?? null" :placeholder="__('Title or topic')" />
         <x-select :label="__('Subject')" name="subject" :placeholder="__('All subjects')">
             @foreach ($subjects as $subject)
@@ -37,7 +37,7 @@
     @else
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($videos as $video)
-                <a href="{{ route('school.videos.show', $video) }}" class="block rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300">
+                <a href="{{ route('school.videos.show', $video) }}" class="block card p-4 hover:border-indigo-300">
                     <div class="mb-2 flex flex-wrap items-center gap-2">
                         @unless ($video->isPublished())
                             <x-badge :color="$video->status->color()">{{ $video->status->label() }}</x-badge>

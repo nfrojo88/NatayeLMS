@@ -5,24 +5,24 @@
             'green' => 'bg-green-100 text-green-800',
             'amber' => 'bg-amber-100 text-amber-800',
             'red' => 'bg-red-100 text-red-800',
-            'indigo' => 'bg-indigo-100 text-indigo-800',
+            'indigo' => 'bg-indigo-100 text-indigo-700',
         ];
     @endphp
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
-        <a href="{{ route('school.calendar.index', ['month' => $month->subMonth()->format('Y-m')]) }}" class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50" aria-label="{{ __('Previous month') }}">←</a>
+        <a href="{{ route('school.calendar.index', ['month' => $month->subMonth()->format('Y-m')]) }}" class="btn btn-secondary btn-sm" aria-label="{{ __('Previous month') }}">←</a>
         <h2 class="min-w-40 text-center text-lg font-semibold">{{ $month->translatedFormat('F Y') }}</h2>
-        <a href="{{ route('school.calendar.index', ['month' => $month->addMonth()->format('Y-m')]) }}" class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50" aria-label="{{ __('Next month') }}">→</a>
+        <a href="{{ route('school.calendar.index', ['month' => $month->addMonth()->format('Y-m')]) }}" class="btn btn-secondary btn-sm" aria-label="{{ __('Next month') }}">→</a>
         @unless ($month->isSameMonth($today))
             <a href="{{ route('school.calendar.index') }}" class="text-sm text-indigo-700 hover:underline">{{ __('This month') }}</a>
         @endunless
         @can('calendar.manage')
-            <a href="{{ route('school.calendar.create') }}" class="ml-auto rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('Add to calendar') }}</a>
+            <a href="{{ route('school.calendar.create') }}" class="btn btn-primary ml-auto">{{ __('Add to calendar') }}</a>
         @endcan
     </div>
 
     {{-- Month grid on wider screens; the list below is enough on phones. --}}
-    <div class="mb-6 hidden overflow-hidden rounded-xl border border-slate-200 bg-white md:block">
+    <div class="mb-6 hidden overflow-hidden card md:block">
         <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-medium text-slate-600">
             @foreach ($weeks[0] as $cell)
                 <div class="py-2">{{ $cell['date']->translatedFormat('D') }}</div>

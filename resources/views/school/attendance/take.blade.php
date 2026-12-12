@@ -3,7 +3,7 @@
         <p class="text-sm"><a href="{{ route('school.classes.show', $offering) }}" class="text-indigo-700 hover:underline">← {{ $offering->label() }}</a></p>
         <form method="GET" class="flex items-end gap-2">
             <x-field :label="__('Date')" name="date" type="date" :value="$date->toDateString()" :max="$today->toDateString()" />
-            <button class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">{{ __('Change') }}</button>
+            <button class="btn btn-secondary">{{ __('Change') }}</button>
         </form>
     </div>
 
@@ -36,7 +36,7 @@
                     <tr @if ($note?->status === \App\Domains\Attendance\Enums\AbsenceNoteStatus::Approved) data-keep-status @endif>
                         <td class="px-4 py-2">
                             <span class="font-medium">{{ $student->fullName() }}</span>
-                            <span class="block font-mono text-xs text-slate-500">{{ $student->admission_number }}</span>
+                            <span class="block font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $student->admission_number }}</span>
                             @if ($note)
                                 <x-badge :color="$note->status->color()">{{ $note->isPending() ? __('Absence reported: :reason', ['reason' => $note->reason->label()]) : __('Absence note: :reason', ['reason' => $note->reason->label()]) }}</x-badge>
                             @endif
@@ -55,13 +55,13 @@
                         <td class="px-4 py-2">
                             <input type="number" min="0" max="600" name="marks[{{ $student->id }}][minutes_late]"
                                 value="{{ old("marks.{$student->id}.minutes_late", $record?->minutes_late) }}"
-                                class="w-20 rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                class="w-20 input px-2 py-1 text-sm">
                             @error("marks.{$student->id}.minutes_late") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
                         </td>
                         <td class="px-4 py-2">
                             <input type="text" maxlength="255" name="marks[{{ $student->id }}][remarks]"
                                 value="{{ old("marks.{$student->id}.remarks", $record?->remarks) }}"
-                                class="w-full rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                class="w-full input px-2 py-1 text-sm">
                         </td>
                     </tr>
                 @endforeach
@@ -69,7 +69,7 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-3">
                 <x-button name="action" value="submit">{{ __('Submit attendance') }}</x-button>
-                <button type="submit" name="action" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Save draft') }}</button>
+                <button type="submit" name="action" value="save" class="btn btn-secondary">{{ __('Save draft') }}</button>
                 <span class="text-xs text-slate-500">{{ __('After submitting, changes need an approver and a reason.') }}</span>
             </div>
         </form>

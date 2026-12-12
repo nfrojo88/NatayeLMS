@@ -10,17 +10,17 @@
 
     <div class="mb-6 flex flex-wrap gap-3">
         @if ($assignment->status !== \App\Domains\Assignments\Enums\AssignmentStatus::Closed)
-            <a href="{{ route('school.assignments.edit', $assignment) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Edit') }}</a>
+            <a href="{{ route('school.assignments.edit', $assignment) }}" class="btn btn-secondary">{{ __('Edit') }}</a>
         @endif
         @if ($assignment->status === \App\Domains\Assignments\Enums\AssignmentStatus::Draft)
             <form method="POST" action="{{ route('school.assignments.publish', $assignment) }}">@csrf <x-button>{{ __('Publish to students') }}</x-button></form>
         @elseif ($assignment->status === \App\Domains\Assignments\Enums\AssignmentStatus::Published)
             <form method="POST" action="{{ route('school.assignments.close', $assignment) }}">@csrf
-                <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Close submissions') }}</button></form>
+                <button class="btn btn-secondary">{{ __('Close submissions') }}</button></form>
         @endif
         @if ($assignment->status !== \App\Domains\Assignments\Enums\AssignmentStatus::Draft)
             <form method="POST" action="{{ route('school.assignments.release', $assignment) }}">@csrf
-                <button class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">{{ __('Release all grades') }}</button></form>
+                <button class="btn btn-secondary">{{ __('Release all grades') }}</button></form>
         @endif
     </div>
 
@@ -55,11 +55,11 @@
                         <form method="POST" action="{{ route('school.submissions.grade', $latest) }}" class="flex flex-wrap items-end gap-2">
                             @csrf @method('PUT')
                             <input type="number" name="score" step="0.5" min="0" max="{{ (float) $assignment->max_score }}" value="{{ $latest->grade ? (float) $latest->grade->score : '' }}" aria-label="{{ __('Score for :name', ['name' => $student->fullName()]) }}"
-                                   class="w-20 rounded-md border border-slate-300 px-2 py-1 text-sm" required>
+                                   class="input w-20 px-2 py-1 text-sm" required>
                             <input type="text" name="feedback" value="{{ $latest->grade?->feedback }}" placeholder="{{ __('Feedback') }}" aria-label="{{ __('Feedback for :name', ['name' => $student->fullName()]) }}"
-                                   class="w-56 rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                   class="input w-56 px-2 py-1 text-sm">
                             <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="release" value="1" @checked($latest->grade?->isReleased())> {{ __('Release') }}</label>
-                            <button class="rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700">{{ __('Save') }}</button>
+                            <button class="btn btn-primary btn-sm">{{ __('Save') }}</button>
                         </form>
                         @if ($latest->grade?->isReleased())<p class="mt-1 text-xs text-green-700">{{ __('Released to the student') }}</p>@endif
                     @endif

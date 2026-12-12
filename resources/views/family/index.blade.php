@@ -4,7 +4,7 @@
     @else
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($links as $link)
-                <a href="{{ route('family.show', $link->student) }}" class="block rounded-xl border border-slate-200 bg-white p-5 hover:border-indigo-300">
+                <a href="{{ route('family.show', $link->student) }}" class="block card p-5 hover:border-indigo-300">
                     <p class="font-semibold">{{ $link->student->fullName() }}</p>
                     <p class="text-sm text-slate-500">{{ $link->relationship }}</p>
                 </a>

@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Grading scales')">
     <div class="mb-6 flex justify-end">
-        <a href="{{ route('school.grading.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{{ __('New scale') }}</a>
+        <a href="{{ route('school.grading.create') }}" class="btn btn-primary">{{ __('New scale') }}</a>
     </div>
 
     @forelse ($scales as $scale)

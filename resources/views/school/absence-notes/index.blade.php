@@ -3,7 +3,7 @@
     <nav class="mb-4 flex flex-wrap gap-2 text-sm">
         @foreach (AbsenceNoteStatus::cases() as $case)
             <a href="{{ route('school.absence-notes.index', ['status' => $case->value]) }}"
-               class="rounded-full px-3 py-1 {{ $status === $case ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50' }}">
+               class="rounded-full px-3 py-1 {{ $status === $case ? 'bg-indigo-600 text-white' : 'bg-surface text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50' }}">
                 {{ $case->label() }}@if ($case === AbsenceNoteStatus::Pending) ({{ $waiting }})@endif
             </a>
         @endforeach
@@ -19,7 +19,7 @@
             @error('note') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
 
             @forelse ($notes as $note)
-                <div class="mb-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <div class="mb-3 card p-4 text-sm">
                     <div class="flex flex-wrap items-center gap-2">
                         <a href="{{ route('school.students.show', $note->student) }}" class="font-medium text-indigo-700 hover:underline">{{ $note->student->fullName() }}</a>
                         <span class="text-slate-500">{{ $note->student->admission_number }}</span>
@@ -40,9 +40,9 @@
                         <form method="POST" action="{{ route('school.absence-notes.review', $note) }}" class="mt-3 flex flex-wrap items-end gap-2">
                             @csrf
                             <input type="text" name="review_note" maxlength="500" placeholder="{{ __('Reply to the family (needed when not accepting)') }}"
-                                class="min-w-64 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm">
+                                class="input min-w-64 flex-1 text-sm">
                             <x-button name="decision" value="accept">{{ __('Accept') }}</x-button>
-                            <button name="decision" value="decline" class="rounded-md border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50">{{ __('Do not accept') }}</button>
+                            <button name="decision" value="decline" class="btn btn-secondary text-red-700! shadow-[inset_0_0_0_1px_var(--color-red-300)]! hover:bg-red-50!">{{ __('Do not accept') }}</button>
                         </form>
                     @endif
                 </div>

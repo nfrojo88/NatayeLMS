@@ -1,7 +1,7 @@
 <x-layouts.app :title="$student->fullName()">
     <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
         @include('school.students._photo', ['student' => $student, 'size' => 'h-14 w-14'])
-        <span class="font-mono">{{ $student->admission_number }}</span>
+        <span class="font-medium tabular-nums tracking-tight">{{ $student->admission_number }}</span>
         @include('school.students._status', ['status' => $student->status])
         @if ($activeEnrollment)
             <span>{{ $activeEnrollment->section->label() }} · {{ $activeEnrollment->academicYear->name }}</span>
