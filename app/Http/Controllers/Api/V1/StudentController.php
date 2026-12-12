@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domains\Academics\Agenda;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Models\AssessmentMark;
@@ -209,6 +210,43 @@ class StudentController extends Controller
                     'published_at' => $c->published_at?->toIso8601String(),
                 ])->values(),
         ];
+    }
+
+    public function agenda(Agenda $agenda): JsonResponse
+    {
+        $student = $this->student();
+
+        return response()->json(self::agendaJson($agenda, $this->currentSchool->require(), $student, true));
+    }
+
+    /**
+     * Today's classes and work due soon (Decision #79). Work is left out for
+     * guardians without academic access.
+     *
+     * @return array<string, mixed>
+     */
+    public static function agendaJson(Agenda $agenda, School $school, Student $student, bool $withWork): array
+    {
+        $today = $agenda->studentToday($school, $student);
+
+        return ['data' => [
+            'date' => $school->today()->toDateString(),
+            'no_classes' => $today['noClasses']?->title,
+            'periods' => $today['periods']->map(fn ($p) => [
+                'starts_at' => substr((string) $p->starts_at, 0, 5),
+                'ends_at' => substr((string) $p->ends_at, 0, 5),
+                'subject' => $p->subject->name,
+                'room' => $p->room,
+            ])->values(),
+            'due' => $withWork ? $agenda->studentDue($student)->map(fn (array $item) => [
+                'kind' => $item['kind'],
+                'id' => $item['id'],
+                'title' => $item['title'],
+                'subject' => $item['subject'],
+                'due_at' => $item['due']?->toIso8601String(),
+                'overdue' => $item['overdue'],
+            ])->values() : null,
+        ]];
     }
 
     public function timetable(WeekTimetable $timetable): JsonResponse

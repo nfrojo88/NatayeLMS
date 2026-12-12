@@ -36,11 +36,13 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
                 Route::get('/assignments', [StudentController::class, 'assignments'])->name('assignments.index');
                 Route::get('/results', [StudentController::class, 'results'])->name('results');
                 Route::get('/timetable', [StudentController::class, 'timetable'])->name('timetable');
+                Route::get('/agenda', [StudentController::class, 'agenda'])->name('agenda');
             });
 
             Route::get('/children', [FamilyController::class, 'index'])->name('children.index');
             Route::get('/children/{student}', [FamilyController::class, 'show'])->name('children.show');
             Route::get('/children/{student}/timetable', [FamilyController::class, 'timetable'])->name('children.timetable');
+            Route::get('/children/{student}/agenda', [FamilyController::class, 'agenda'])->name('children.agenda');
 
             Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
             Route::get('/videos/{video}', [VideoController::class, 'show'])->name('videos.show');

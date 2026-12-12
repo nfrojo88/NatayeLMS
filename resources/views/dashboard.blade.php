@@ -77,6 +77,32 @@
             </x-panel>
         @endif
 
+        @if ($todo && ($todo['toGrade']->isNotEmpty() || $todo['toMark']->isNotEmpty() || $todo['registers']->isNotEmpty()))
+            <x-panel :title="__('To do')">
+                @foreach ($todo['registers']->take(8) as $missing)
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 py-2 text-sm first:border-0">
+                        <span>{{ $missing['draft'] ? __('Register not submitted') : __('Register missing') }} · {{ $missing['offering']->label() }}</span>
+                        <a href="{{ route('school.classes.attendance', [$missing['offering'], 'date' => $missing['date']->toDateString()]) }}" class="text-indigo-700 hover:underline">{{ $missing['date']->translatedFormat('D, M j') }}</a>
+                    </div>
+                @endforeach
+                @if ($todo['registers']->count() > 8)
+                    <p class="py-1 text-xs text-slate-500">{{ __('and :count more registers', ['count' => $todo['registers']->count() - 8]) }}</p>
+                @endif
+                @foreach ($todo['toGrade'] as $row)
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 py-2 text-sm first:border-0">
+                        <span>{{ $row['assignment']->title }} <span class="text-xs text-slate-500">· {{ $row['assignment']->offering->label() }}</span></span>
+                        <a href="{{ route('school.assignments.show', $row['assignment']) }}" class="text-indigo-700 hover:underline">{{ trans_choice('{1} :count to grade|[2,*] :count to grade', $row['count']) }}</a>
+                    </div>
+                @endforeach
+                @foreach ($todo['toMark'] as $row)
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 py-2 text-sm first:border-0">
+                        <span>{{ $row['assessment']->title }} <span class="text-xs text-slate-500">· {{ $row['assessment']->offering->label() }}</span></span>
+                        <a href="{{ route('school.assessments.show', $row['assessment']) }}" class="text-indigo-700 hover:underline">{{ trans_choice('{1} :count quiz to mark|[2,*] :count quizzes to mark', $row['count']) }}</a>
+                    </div>
+                @endforeach
+            </x-panel>
+        @endif
+
         @if ($children !== null)
             <x-panel :title="__('My children')">
                 @forelse ($children as $link)
@@ -84,6 +110,17 @@
                 @empty
                     <p class="text-sm text-slate-500">{{ __('No children are linked to your account yet. Once the school verifies the link, they appear here.') }}</p>
                 @endforelse
+            </x-panel>
+        @endif
+
+        @if ($agenda)
+            <x-panel :title="__('Today')">
+                @include('agenda._today', ['today' => $agenda['today']])
+                <a href="{{ route('timetable.mine') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('My timetable') }}</a>
+            </x-panel>
+            <x-panel :title="__('Due soon')">
+                @include('agenda._due', ['items' => $agenda['due'], 'links' => true])
+                <a href="{{ route('learn.assignments.index') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('All my work') }}</a>
             </x-panel>
         @endif
 

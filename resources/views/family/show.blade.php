@@ -19,6 +19,16 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
+        <x-panel :title="__('Today')">
+            @include('agenda._today', ['today' => $today])
+        </x-panel>
+
+        @if ($due !== null)
+            <x-panel :title="__('Due soon')">
+                @include('agenda._due', ['items' => $due, 'links' => false])
+            </x-panel>
+        @endif
+
         <x-panel :title="__('Attendance this year')">
             @if ($attendance['total'] === 0)
                 <p class="text-sm text-slate-500">{{ __('No attendance recorded yet.') }}</p>

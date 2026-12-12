@@ -339,6 +339,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Account help for guardians**: a "Sign-in help" link next to each guardian with an account on the student page (`guardians.manage`)
 - [x] **No inline JavaScript**: confirm dialogs, the phone menu, filters that submit on change, "mark everyone present" and the video source switch moved to `resources/js/app.js` with data attributes; the Content-Security-Policy now refuses inline scripts. A test fails if a view adds an inline script or `on…=` handler
 
+### Phase 12 — Daily overview
+- [x] **Students**: "Today" (today's periods, or the holiday) and "Due soon" on the dashboard: assignments not handed in that are due in the next 7 days or overdue by up to 14 days (only where late work is still accepted), and open online quizzes not yet taken
+- [x] **Guardians**: the same "Today" on each child's page; "Due soon" only with academic access
+- [x] **Teachers**: a "To do" panel: hand-ins waiting for a grade (latest attempt per student), quiz attempts waiting for marking, and registers missing or left as drafts for timetabled classes in the last 7 days (holidays and closures skipped), each linking to the page that resolves it
+- [x] Mobile API: `GET /api/v1/student/agenda` and `GET /api/v1/children/{student}/agenda` (work left out without academic access)
+
 ---
 
 ## 10. Progress Tracker
@@ -357,3 +363,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 9 | Security and data care | Done — My account, two-step sign-in (school can require it for staff), security headers, retention command, student data download; 209 tests passing |
 | 10 | School calendar and account help | Done — calendar with holidays that stop attendance, dashboard "Coming up", calendar API; correcting emails, resending invitations, resetting two-step sign-in; 218 tests passing |
 | 11 | Timetables for everyone, stricter browser security | Done — weekly timetables for students, teachers and guardians (web and API), guardian account help, no inline JavaScript; 226 tests passing |
+| 12 | Daily overview | Done — today's classes and work due for students and guardians, a to-do list for teachers (grading, marking, missing registers), agenda API; 229 tests passing |

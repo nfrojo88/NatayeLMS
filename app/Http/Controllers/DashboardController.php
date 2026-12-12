@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domains\Academics\Agenda;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Grade;
@@ -18,6 +19,7 @@ use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
+use App\Domains\Tenancy\Models\School;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Timetable\Models\TimetableEntry;
 use App\Http\Controllers\Learn\LearnController;
@@ -29,7 +31,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience, GuardianAccess $guardianAccess): View
+    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience, GuardianAccess $guardianAccess, Agenda $agenda): View
     {
         $school = $currentSchool->require();
         $membership = $currentSchool->membership();
@@ -51,17 +53,21 @@ class DashboardController extends Controller
             ];
         }
 
+        $teaching = $this->teaching($currentSchool, $currentYear);
+
         return view('dashboard', [
             'school' => $school,
             'roles' => $membership->roles()->pluck('name'),
             'setup' => $setup,
-            'teaching' => $this->teaching($currentSchool, $currentYear),
+            'teaching' => $teaching,
             'learning' => $this->learning($currentSchool),
             'children' => $guardianAccess->isParent() ? $guardianAccess->links($membership->user) : null,
             'awaitingApproval' => Gate::allows('attendance.approve')
                 ? AttendanceSession::where('status', AttendanceSessionStatus::Submitted)->count()
                 : null,
             'announcements' => $audience->visibleTo(Announcement::live(), $membership)->latest('published_at')->limit(5)->get(),
+            'agenda' => $this->studentAgenda($membership, $agenda, $school),
+            'todo' => $teaching !== null ? $agenda->teacherTodo($school, $membership->id) : null,
             'upcoming' => SchoolEvent::visibleTo($membership)->between($school->today(), $school->today()->addDays(30))->limit(6)->get(),
         ]);
     }
@@ -122,5 +128,24 @@ class DashboardController extends Controller
         $student = Student::where('user_id', $membership->user_id)->first();
 
         return $student === null ? collect() : LearnController::coursesWithProgress($student);
+    }
+
+    /**
+     * Today's classes and work due soon, for a student (Decision #79).
+     *
+     * @return array{today: array<string, mixed>, due: Collection<int, array<string, mixed>>}|null
+     */
+    private function studentAgenda(SchoolMembership $membership, Agenda $agenda, School $school): ?array
+    {
+        if (! $membership->hasRole(SystemRoles::STUDENT)) {
+            return null;
+        }
+
+        $student = Student::where('user_id', $membership->user_id)->first();
+
+        return $student === null ? null : [
+            'today' => $agenda->studentToday($school, $student),
+            'due' => $agenda->studentDue($student),
+        ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domains\Academics\Agenda;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Assignments\Models\Assignment;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
@@ -36,6 +37,13 @@ class FamilyController extends Controller
             'relationship' => $link->relationship,
             'can_view_academic' => (bool) $link->can_view_academic,
         ])->values()]);
+    }
+
+    public function agenda(Request $request, Student $student, Agenda $agenda, CurrentSchool $currentSchool): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+
+        return response()->json(StudentController::agendaJson($agenda, $currentSchool->require(), $student, (bool) $link->can_view_academic));
     }
 
     public function timetable(Request $request, Student $student, WeekTimetable $timetable, CurrentSchool $currentSchool): JsonResponse

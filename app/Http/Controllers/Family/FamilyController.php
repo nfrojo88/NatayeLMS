@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Family;
 
+use App\Domains\Academics\Agenda;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Models\AssessmentMark;
@@ -48,7 +49,7 @@ class FamilyController extends Controller
         return view('family.index', ['links' => $links]);
     }
 
-    public function show(Request $request, Student $student, AnnouncementAudienceResolver $audience): View
+    public function show(Request $request, Student $student, AnnouncementAudienceResolver $audience, Agenda $agenda): View
     {
         $link = $this->access->link($request->user(), $student) ?? abort(404);
         $academic = $link->can_view_academic;
@@ -78,6 +79,8 @@ class FamilyController extends Controller
             ],
             'announcements' => $audience->visibleTo(Announcement::live(), $this->currentSchool->membership())->latest('published_at')->limit(5)->get(),
             'school' => $this->currentSchool->require(),
+            'today' => $agenda->studentToday($this->currentSchool->require(), $student),
+            'due' => $academic ? $agenda->studentDue($student) : null,
         ];
 
         if ($academic) {
