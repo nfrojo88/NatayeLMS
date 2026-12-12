@@ -48,6 +48,12 @@
                 {{ __('Let teachers and parents send each other messages') }}
             </label>
             <p class="ml-6 text-xs text-slate-500">{{ __('Students cannot send or receive messages. School admins can read a conversation once a message in it is reported.') }}</p>
+            <input type="hidden" name="settings[require_two_factor_staff]" value="0">
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="settings[require_two_factor_staff]" value="1" @checked(old('settings.require_two_factor_staff', $school->setting('require_two_factor_staff'))) class="rounded border-slate-300">
+                {{ __('Staff must use two-step sign-in') }}
+            </label>
+            <p class="ml-6 text-xs text-slate-500">{{ __('Staff without it are sent to their account page to set it up before they can continue. Turn it on for yourself first.') }}</p>
         </fieldset>
 
         <x-button>{{ __('Save settings') }}</x-button>

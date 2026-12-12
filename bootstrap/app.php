@@ -6,6 +6,7 @@ use App\Domains\Localization\Http\Middleware\SetApiLocale;
 use App\Domains\Localization\Http\Middleware\SetLocale;
 use App\Domains\Tenancy\Http\Middleware\ResolveApiSchool;
 use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.locale' => SetApiLocale::class,
         ]);
 
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
 
         // The current school must be known before route model binding runs,
         // so bound school-owned models are looked up inside that school only.

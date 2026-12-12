@@ -320,6 +320,13 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Reporting and review**: either side can report a message; reviewers (`messages.review`, School Admin) are notified, can open that conversation, hide the message with a reason, or dismiss the report
 - [x] **Amharic everywhere a school member works**: admin and setup pages, status messages after saving, validation messages from the system, and status labels (Draft, Published, Active…). Still English: PDF report cards and reports, CSV exports, emails, and history notes saved earlier
 
+### Phase 9 — Security and data care
+- [x] **My account** (`/account`, every signed-in user): change name and phone (not the email: no screen yet for the school to change it, the platform team does it on request), change password, signed-in devices with "sign out other devices", mobile app tokens with revoke
+- [x] **Two-step sign-in** (authenticator app codes, Fortify): optional per person, with 8 one-time recovery codes; changes need the password confirmed in the last 3 hours. A school can **require it for staff** (settings); staff without it are sent to My account before any school page
+- [x] **Security headers** on every page: Content-Security-Policy, no framing, no MIME sniffing, referrer and permissions policy, HSTS over HTTPS
+- [x] **Retention command** `php artisan nataye:retention` (report) / `--apply` (delete): notifications, audit log, attendance, submission files and written answers, quiz answers, with periods from the draft policy in `config/retention.php`. Not scheduled until the policy is signed off
+- [x] **Student data download** (JSON) for a family's request to see their data: `students.manage`, recorded in the audit log
+
 ---
 
 ## 10. Progress Tracker
@@ -331,7 +338,8 @@ Items deferred from earlier phases that needed no outside decision.
 | 2 | School Operations | Done — 99 tests passing (student photos and campuses added in Phase 7) |
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
-| 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging added in Phase 8; retention policy awaiting sign-off) |
+| 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging added in Phase 8; retention command added in Phase 9, policy awaiting sign-off) |
 | 6 | Extended Learning | Done for now — video library, mobile API and Amharic, 184 tests passing; SMS/push and AI tutor postponed |
 | 7 | Pilot completion | Done — isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages; 193 tests passing |
 | 8 | Messaging and full Amharic | Done — teacher–parent messages with reporting, Amharic admin pages and messages; 199 tests passing |
+| 9 | Security and data care | Done — My account, two-step sign-in (school can require it for staff), security headers, retention command, student data download; 209 tests passing |

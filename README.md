@@ -4,7 +4,7 @@
 
 It is part of the **Nataye Education** family (with the Nataye Smart Education System and Nataye EduTube).
 
-> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Phases 6–8 added the video library, a mobile API, Amharic, student photos, campuses, Docker and teacher–parent messages. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)). See the [Build Plan](docs/BUILD_PLAN.md).
+> **Status:** Phases 1–5 built: school isolation, sign-in, roles and permissions, onboarding, staff, academic structure, students and guardians, enrollment, timetables, CSV imports, attendance, courses and lessons, announcements and notifications, assignments, tests and online quizzes, grading scales, term results with approval, PDF report cards, the parent portal, email notification settings, and school reports with CSV/PDF export. Phases 6–9 added the video library, a mobile API, Amharic, student photos, campuses, Docker, teacher–parent messages, two-step sign-in and data retention tools. Next: a pilot with one school (see [Pilot Readiness](docs/PILOT_READINESS.md)). See the [Build Plan](docs/BUILD_PLAN.md).
 
 ---
 
@@ -34,6 +34,7 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 - **Video library:** YouTube links or uploaded videos, by subject and grade, with moderation and watch progress; videos can be lessons
 - **Mobile API:** token-based REST API (`/api/v1`) for student and parent apps
 - **Languages:** English and Amharic (አማርኛ), chosen per user with a school-wide default
+- **Security and privacy:** My account page (password, devices, app tokens), optional two-step sign-in that a school can require for staff, security headers, a data retention command, and a per-student data download for families' requests
 
 ## User Roles
 
@@ -143,6 +144,15 @@ php artisan nataye:platform-admin you@example.com --name="Your Name"
 
 The command prints a link for choosing a password.
 
+### Data retention
+
+```bash
+php artisan nataye:retention          # shows what is past its retention period; deletes nothing
+php artisan nataye:retention --apply  # deletes it (take a backup first)
+```
+
+Periods are in `config/retention.php` (see [Pilot Readiness §1](docs/PILOT_READINESS.md)).
+
 ### Mobile API
 
 ```bash
@@ -224,6 +234,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 6 | Video library ✅, mobile API ✅, Amharic ✅ (SMS/push and AI tutor postponed) |
 | 7 | Pilot completion ✅: isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages |
 | 8 | Messaging and full Amharic ✅: teacher–parent messages with reporting, Amharic admin pages and messages |
+| 9 | Security and data care ✅: My account, two-step sign-in, security headers, retention command, student data download |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

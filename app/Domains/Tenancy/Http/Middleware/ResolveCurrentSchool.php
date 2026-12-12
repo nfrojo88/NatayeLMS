@@ -53,6 +53,11 @@ class ResolveCurrentSchool
         }
 
         $request->session()->put(self::SESSION_KEY, $membership->school_id);
+
+        // A school can require two-step sign-in for its staff (Decision #71).
+        if ($membership->school->setting('require_two_factor_staff') && ! $user->hasEnabledTwoFactorAuthentication() && $membership->isStaff()) {
+            return redirect()->route('account.show')->with('status', __('Your school requires two-step sign-in for staff. Set it up below to continue.'));
+        }
         $this->currentSchool->set($membership->school, $membership);
         Locales::apply(Locales::resolve($user, $request->session()->get(Locales::SESSION_KEY), $membership->school));
 

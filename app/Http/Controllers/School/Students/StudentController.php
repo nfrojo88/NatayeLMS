@@ -8,6 +8,7 @@ use App\Domains\Academics\Models\Section;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\People\Actions\AdmitStudent;
+use App\Domains\People\Actions\ExportStudentData;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -182,5 +184,21 @@ class StudentController extends Controller
             ->get()
             ->sortBy([fn ($a, $b) => $a->grade->sequence <=> $b->grade->sequence, ['name', 'asc']])
             ->values();
+    }
+
+    /**
+     * A JSON copy of what the school holds about the student, for a family's
+     * request to see their data (Decision #74). Recorded in the audit log.
+     */
+    public function export(Student $student, ExportStudentData $export): Response
+    {
+        $json = json_encode($export->handle($student), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $name = 'student-'.preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $student->admission_number).'-'.now()->format('Y-m-d').'.json';
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$name.'"',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

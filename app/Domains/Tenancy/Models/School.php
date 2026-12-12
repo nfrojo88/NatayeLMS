@@ -30,6 +30,7 @@ class School extends Model
         'allow_late_submissions' => true,
         'default_locale' => 'en',
         'messaging_enabled' => false,
+        'require_two_factor_staff' => false,
     ];
 
     protected $fillable = [

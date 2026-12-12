@@ -30,7 +30,7 @@ Nothing else is collected. Nataye LMS has no advertising, no tracking scripts, a
 ### Consent
 - **Parents/guardians** are told, at enrollment, what the school stores in Nataye LMS and why (a short notice to be written by the school). Where the law requires consent for processing a minor's data, the school collects it and keeps a record.
 - **Parent portal access** is given only after staff verify the relationship (already enforced). A guardian's academic access and notifications can be switched off per link.
-- **Students** under the school's chosen age see only their own data. Messaging between users stays off in the pilot (Decision #34).
+- **Students** under the school's chosen age see only their own data. Messages between staff and verified guardians are off until the school turns them on (Decision #68); students never take part.
 
 ### Retention (proposed defaults)
 | Record | Keep for | Then |
@@ -45,13 +45,20 @@ Nothing else is collected. Nataye LMS has no advertising, no tracking scripts, a
 | Staff accounts | While employed + **1 year** | Deactivate, then delete personal details |
 | Backups | **35 days** (rolling) | Overwritten |
 
-Deletion jobs for these periods are **not built yet**. Until they are, retention is applied by hand at year end, and this is noted in the pilot agreement.
+The periods in the rows for attendance, submissions, quiz answers, notifications and the audit log are applied by **`php artisan nataye:retention`** (periods in `config/retention.php`, Decision #73):
+
+```bash
+php artisan nataye:retention          # report only: what is past its period, per record type
+php artisan nataye:retention --apply  # delete it (take a backup first)
+```
+
+It is **not scheduled**: run it by hand at year end, once this policy is signed off. Grades, marks, results and report cards are never removed by it. Enrollment history, student identity and staff accounts are still handled by hand.
 
 ### Rights requests
-A parent (or an adult student) can ask to see, correct, or delete their data. The school's data protection contact handles the request within 30 days. Official records (results, report cards) are corrected, not deleted, and the correction is audited.
+A parent (or an adult student) can ask to see, correct, or delete their data. The school's data protection contact handles the request within 30 days. For a request to **see** the data, staff with `students.manage` use **Download data (JSON)** on the student's page: one file with the student's details, account, guardians, enrollments, attendance, submissions (file names, not the files), quiz attempts, marks, results and report cards. Each download is recorded in the audit log (Decision #74). Official records (results, report cards) are corrected, not deleted, and the correction is audited.
 
 ### Breach response
-If personal data may have been exposed: contain it (revoke sessions, rotate keys), tell the school's data protection contact **within 24 hours**, assess who is affected, and notify affected families and the authority as the law requires. Record what happened and what was changed.
+If personal data may have been exposed: contain it (revoke sessions, rotate keys; each person can also sign out their other devices and mobile app tokens under **My account**), tell the school's data protection contact **within 24 hours**, assess who is affected, and notify affected families and the authority as the law requires. Record what happened and what was changed.
 
 ---
 
@@ -119,7 +126,9 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 ### Application
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, a fresh `APP_KEY` stored safely
 - [ ] `APP_URL` is the real HTTPS address (links in emails and signed download links use it)
-- [ ] `SESSION_SECURE_COOKIE=true`; sessions in the database or Redis
+- [ ] `SESSION_SECURE_COOKIE=true`; sessions in the **database** (My account lists signed-in devices only with the database driver)
+- [ ] Served over HTTPS so the security headers include HSTS (Decision #72); if a CDN or proxy adds its own Content-Security-Policy, keep YouTube (`www.youtube-nocookie.com`) allowed in frames
+- [ ] School admins and platform admins have **two-step sign-in** turned on (My account); consider requiring it for all staff in the school's settings (Decision #71)
 - [ ] `QUEUE_CONNECTION=database` (or `redis`) with a **supervised worker** (`php artisan queue:work --tries=3`); without it, imports, notifications, emails and report cards never run
 - [ ] The **scheduler** runs every minute (`* * * * * php /path/to/artisan schedule:run`); it removes expired API tokens daily
 - [ ] PHP `upload_max_filesize` and `post_max_size` allow video uploads (e.g. `512M`), and the web server's body limit matches (nginx `client_max_body_size 512m`)
@@ -138,7 +147,7 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 - [ ] Log rotation for `storage/logs`
 
 ### Before the school starts
-- [ ] Data retention and consent policy signed off (section 1), privacy notice given to families
+- [ ] Data retention and consent policy signed off (section 1), privacy notice given to families; `config/retention.php` matches the signed-off periods
 - [ ] Data processing agreement with the school signed
 - [ ] School onboarded; admin invited; settings, year, terms, grading scale checked
 - [ ] Staff and students imported from CSV; guardian links verified

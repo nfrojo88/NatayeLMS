@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -21,11 +22,11 @@ use Laravel\Sanctum\HasApiTokens;
  * comes from their memberships in schools.
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'status'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * Defaults matching the database, so new instances are complete.
@@ -36,6 +37,10 @@ class User extends Authenticatable
         'status' => 'active',
         'is_platform_admin' => false,
         'locale' => null,
+        'phone' => null,
+        'two_factor_secret' => null,
+        'two_factor_recovery_codes' => null,
+        'two_factor_confirmed_at' => null,
     ];
 
     protected function casts(): array
@@ -47,6 +52,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status' => UserStatus::class,
             'is_platform_admin' => 'boolean',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 

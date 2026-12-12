@@ -26,6 +26,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn () => view('auth.login'));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
+        Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge'));
+        Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
 
         Fortify::authenticateUsing(function (Request $request): ?User {
             $user = User::where('email', mb_strtolower((string) $request->input(Fortify::username())))->first();
@@ -41,6 +43,10 @@ class FortifyServiceProvider extends ServiceProvider
             $user->forceFill(['last_login_at' => now()])->save();
 
             return $user;
+        });
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
         RateLimiter::for('login', function (Request $request) {

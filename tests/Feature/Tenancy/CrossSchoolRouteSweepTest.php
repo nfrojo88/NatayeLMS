@@ -146,6 +146,9 @@ class CrossSchoolRouteSweepTest extends TestCase
         foreach ($route->parameterNames() as $name) {
             if ($name === 'notification') {
                 $values[$name] = $this->victimNotificationId();
+            } elseif ($name === 'token') {
+                // Another person's mobile app token: must not be revocable.
+                $values[$name] = User::where('email', 'teacher@nataye.test')->firstOrFail()->createToken('victim')->accessToken->getKey();
             } elseif (isset($types[$name]) && is_subclass_of($types[$name], Model::class)) {
                 $values[$name] = $this->victimId($types[$name]);
             } elseif (array_key_exists($name, self::SCALARS)) {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\InvitationController;
@@ -51,6 +52,13 @@ Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
+    // The user's own account (Phase 9). Not tied to a school.
+    Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+    // Fortify's two-step routes are POST only; confirm the password here first so it can return to a page.
+    Route::get('/account/confirm', fn () => redirect()->route('account.show'))->middleware('password.confirm')->name('account.confirm');
+    Route::post('/account/logout-other-devices', [AccountController::class, 'logoutOtherDevices'])->middleware('throttle:6,1')->name('account.logout-other-devices');
+    Route::delete('/account/tokens/{token}', [AccountController::class, 'destroyToken'])->whereNumber('token')->name('account.tokens.destroy');
+
     Route::get('/schools/select', [SchoolSelectionController::class, 'index'])->name('schools.select');
     Route::post('/schools/select', [SchoolSelectionController::class, 'store'])->name('schools.select.store');
 
@@ -142,6 +150,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/{student}/enrollments', [EnrollmentController::class, 'store'])->name('enroll');
                 Route::post('/{student}/move', [EnrollmentController::class, 'move'])->name('move');
                 Route::post('/{student}/leave', [EnrollmentController::class, 'leave'])->name('leave');
+                Route::post('/{student}/export', [StudentController::class, 'export'])->middleware('throttle:10,1')->name('export');
             });
 
             Route::middleware('can:guardians.manage')->group(function () {

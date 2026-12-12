@@ -111,7 +111,7 @@
                     <a href="{{ route('schools.select') }}" class="hover:text-indigo-700">{{ __('Switch school') }}</a>
                 @endif
                 <x-language-switcher />
-                <span class="text-slate-500">{{ auth()->user()->name }}</span>
+                <a href="{{ route('account.show') }}" class="text-slate-500 hover:text-indigo-700" title="{{ __('My account') }}">{{ auth()->user()->name }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-slate-600 hover:text-indigo-700">{{ __('Sign out') }}</button>

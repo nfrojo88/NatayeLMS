@@ -23,11 +23,17 @@ class SettingsController extends Controller
         $school = $currentSchool->require();
         $data = $request->validated();
 
+        // Whoever turns the requirement on must not lock themselves out.
+        if ($request->boolean('settings.require_two_factor_staff') && ! $request->user()->hasEnabledTwoFactorAuthentication()) {
+            return back()->withInput()->withErrors(['settings.require_two_factor_staff' => __('Turn on two-step sign-in for your own account first (My account).')]);
+        }
+
         $school->fill(collect($data)->except('settings')->all());
         $school->settings_json = array_merge($school->settings_json ?? [], [
             'campuses_enabled' => $request->boolean('settings.campuses_enabled'),
             'allow_late_submissions' => $request->boolean('settings.allow_late_submissions'),
             'messaging_enabled' => $request->boolean('settings.messaging_enabled'),
+            'require_two_factor_staff' => $request->boolean('settings.require_two_factor_staff'),
             'default_locale' => $data['settings']['default_locale'] ?? $school->setting('default_locale'),
         ]);
         $school->save();
