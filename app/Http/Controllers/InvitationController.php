@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Fortify\PasswordValidationRules;
 use App\Domains\Access\Actions\AcceptInvitation;
+use App\Domains\Access\Notifications\SchoolInvitation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ class InvitationController extends Controller
             return redirect()->route('login')->with('status', __('Your invitation was already accepted. Please sign in.'));
         }
 
+        abort_unless(SchoolInvitation::linkMatches($user, $request->query('for')), 403, __('This invitation link is no longer valid. Ask your school to send a new one.'));
+
         return view('invitations.accept', ['user' => $user, 'action' => $request->fullUrl()]);
     }
 
@@ -32,7 +35,7 @@ class InvitationController extends Controller
             return redirect()->route('login')->with('status', __('Your invitation was already accepted. Please sign in.'));
         }
 
-        abort_unless($user->isActive(), 403);
+        abort_unless($user->isActive() && SchoolInvitation::linkMatches($user, $request->query('for')), 403);
 
         $validated = $request->validate(['password' => $this->passwordRules()]);
 

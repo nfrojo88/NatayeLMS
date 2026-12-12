@@ -53,7 +53,21 @@ class SchoolInvitation extends Notification implements ShouldQueue
         return URL::temporarySignedRoute(
             'invitations.show',
             now()->addDays(self::LINK_VALID_DAYS),
-            ['user' => $user->id],
+            ['user' => $user->id, 'for' => self::addressCheck($user)],
         );
+    }
+
+    /**
+     * Ties a link to the address it was sent to: after the school corrects
+     * a mistyped email, links sent to the old address stop working.
+     */
+    public static function addressCheck(User $user): string
+    {
+        return substr(hash_hmac('sha256', 'invitation|'.mb_strtolower($user->email), (string) config('app.key')), 0, 20);
+    }
+
+    public static function linkMatches(User $user, mixed $check): bool
+    {
+        return is_string($check) && hash_equals(self::addressCheck($user), $check);
     }
 }

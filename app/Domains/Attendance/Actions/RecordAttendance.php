@@ -9,6 +9,7 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
+use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\Communication\Actions\NotifyStudents;
 use App\Domains\Communication\Notifications\SchoolNotification;
 use App\Domains\Tenancy\CurrentSchool;
@@ -45,6 +46,13 @@ class RecordAttendance
 
         if ($date->lt($year->start_date) || $date->gt($year->end_date)) {
             throw ValidationException::withMessages(['attendance_date' => __('The date must be within the :year academic year.', ['year' => $year->name])]);
+        }
+
+        // No registers on holidays and closures (Decision #75); a register started
+        // before the day was marked can still be finished.
+        $noClasses = SchoolEvent::noClassesOn($date);
+        if ($noClasses !== null && ! AttendanceSession::where('class_offering_id', $offering->id)->whereDate('attendance_date', $date)->exists()) {
+            throw ValidationException::withMessages(['attendance_date' => __('There are no classes on this day (:event). Attendance is not taken.', ['event' => $noClasses->title])]);
         }
 
         $roster = self::roster($offering);

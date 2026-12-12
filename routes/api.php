@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\FamilyController;
 use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\StudentController;
@@ -24,6 +25,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/notifications', [InboxController::class, 'notifications'])->name('notifications.index');
             Route::post('/notifications/{notification}/read', [InboxController::class, 'markRead'])->name('notifications.read');
             Route::get('/announcements', [InboxController::class, 'announcements'])->name('announcements.index');
+            Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
             Route::get('/resources/{resource}/download', [InboxController::class, 'download'])->name('resources.download');
 
             Route::prefix('student')->name('student.')->group(function () {

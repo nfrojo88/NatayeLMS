@@ -30,6 +30,8 @@
             <div class="mt-4"><x-button>{{ __('Save profile') }}</x-button></div>
         </form>
 
+        @include('school.members._account_help', ['membership' => $membership])
+
         <div class="rounded-xl border border-slate-200 bg-white p-6">
             <h2 class="mb-2 font-semibold">{{ __('Access') }}</h2>
             @if ($membership->membership_status === \App\Domains\Tenancy\Enums\MembershipStatus::Suspended)

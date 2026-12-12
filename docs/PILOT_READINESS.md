@@ -149,7 +149,7 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 ### Before the school starts
 - [ ] Data retention and consent policy signed off (section 1), privacy notice given to families; `config/retention.php` matches the signed-off periods
 - [ ] Data processing agreement with the school signed
-- [ ] School onboarded; admin invited; settings, year, terms, grading scale checked
+- [ ] School onboarded; admin invited; settings, year, terms, grading scale checked; the year's **holidays and closures entered in the calendar**
 - [ ] Staff and students imported from CSV; guardian links verified
 - [ ] One full test cycle with test accounts: attendance → assignment → test → results approval → report card → parent view
 - [ ] A named contact at the school for support and data requests

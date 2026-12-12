@@ -10,6 +10,7 @@ use App\Domains\Academics\Models\Subject;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Models\AttendanceSession;
+use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
 use App\Domains\Communication\Models\Announcement;
 use App\Domains\ParentPortal\GuardianAccess;
@@ -61,6 +62,7 @@ class DashboardController extends Controller
                 ? AttendanceSession::where('status', AttendanceSessionStatus::Submitted)->count()
                 : null,
             'announcements' => $audience->visibleTo(Announcement::live(), $membership)->latest('published_at')->limit(5)->get(),
+            'upcoming' => SchoolEvent::visibleTo($membership)->between($school->today(), $school->today()->addDays(30))->limit(6)->get(),
         ]);
     }
 
@@ -75,7 +77,7 @@ class DashboardController extends Controller
     /**
      * Today's periods for a teacher, with the attendance state of each class.
      *
-     * @return array{today: CarbonImmutable, periods: Collection<int, TimetableEntry>, sessions: Collection<int, AttendanceSession>}|null
+     * @return array{today: CarbonImmutable, noClasses: ?SchoolEvent, periods: Collection<int, TimetableEntry>, sessions: Collection<int, AttendanceSession>}|null
      */
     private function teaching(CurrentSchool $currentSchool, ?AcademicYear $year): ?array
     {
@@ -97,6 +99,7 @@ class DashboardController extends Controller
 
         return [
             'today' => $today,
+            'noClasses' => SchoolEvent::noClassesOn($today),
             'periods' => $periods,
             'sessions' => AttendanceSession::whereIn('class_offering_id', $periods->pluck('class_offering_id'))
                 ->whereDate('attendance_date', $today)

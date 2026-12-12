@@ -7,7 +7,9 @@
         </form>
     </div>
 
-    @if ($students->isEmpty())
+    @if ($noClasses)
+        <x-empty-state :title="__('No classes on this day')">{{ __(':event (:dates). Attendance is not taken.', ['event' => $noClasses->title, 'dates' => $noClasses->dateLabel()]) }}</x-empty-state>
+    @elseif ($students->isEmpty())
         <x-empty-state :title="__('No students')">{{ __('No students are enrolled in :section.', ['section' => $offering->section->label()]) }}</x-empty-state>
     @else
         <form method="POST" action="{{ route('school.classes.attendance.store', $offering) }}">

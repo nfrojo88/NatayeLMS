@@ -47,7 +47,7 @@ final class SystemRoles
                     'staff.view', 'academics.view', 'academics.manage', 'students.view',
                     'timetable.view', 'timetable.manage', 'attendance.approve', 'attendance.view_all',
                     'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage',
-                    'announcements.manage', 'reports.view', 'messages.send',
+                    'announcements.manage', 'reports.view', 'messages.send', 'calendar.manage',
                 ],
             ],
             self::TEACHER => [

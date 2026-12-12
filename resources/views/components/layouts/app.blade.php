@@ -81,6 +81,7 @@
                         <a href="{{ route('school.imports.index') }}" class="hover:text-indigo-700">{{ __('Imports') }}</a>
                     @endif
                     <a href="{{ route('school.announcements.index') }}" class="hover:text-indigo-700">{{ __('Announcements') }}</a>
+                    <a href="{{ route('school.calendar.index') }}" class="hover:text-indigo-700">{{ __('Calendar') }}</a>
                     @can('school.settings.manage')
                         <a href="{{ route('school.settings.edit') }}" class="hover:text-indigo-700">{{ __('Settings') }}</a>
                     @endcan

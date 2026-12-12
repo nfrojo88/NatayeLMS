@@ -52,6 +52,9 @@
     <div class="grid gap-6 lg:grid-cols-2">
         @if ($teaching)
             <x-panel :title="__('Today · :date', ['date' => $teaching['today']->translatedFormat('l, M j')])">
+                @if ($teaching['noClasses'])
+                    <p class="mb-3 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('No classes today: :event.', ['event' => $teaching['noClasses']->title]) }}</p>
+                @endif
                 @if ($teaching['periods']->isEmpty())
                     <p class="text-sm text-slate-500">{{ __('No periods on your timetable today.') }}</p>
                 @else
@@ -107,6 +110,19 @@
                 </a>
             </x-panel>
         @endif
+
+        <x-panel :title="__('Coming up')">
+            @forelse ($upcoming as $event)
+                <div class="mb-2 flex flex-wrap items-baseline gap-2 text-sm">
+                    <span class="w-40 shrink-0 text-xs text-slate-500">{{ $event->dateLabel() }}</span>
+                    <span class="font-medium">{{ $event->title }}</span>
+                    <x-badge :color="$event->category->color()">{{ $event->category->label() }}</x-badge>
+                </div>
+            @empty
+                <p class="text-sm text-slate-500">{{ __('Nothing on the calendar in the next 30 days.') }}</p>
+            @endforelse
+            <a href="{{ route('school.calendar.index') }}" class="mt-2 inline-block text-sm text-indigo-700 hover:underline">{{ __('Open the calendar') }}</a>
+        </x-panel>
 
         <x-panel :title="__('Announcements')">
             @forelse ($announcements as $announcement)

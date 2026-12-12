@@ -64,6 +64,9 @@ final class PermissionRegistry
         'reports' => [
             'reports.view' => 'View school reports',
         ],
+        'calendar' => [
+            'calendar.manage' => 'Add and change school calendar events (holidays, closures, exams, events)',
+        ],
     ];
 
     /**

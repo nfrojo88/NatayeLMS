@@ -10,6 +10,7 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
+use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
@@ -45,6 +46,7 @@ class AttendanceController extends Controller
             'date' => $date,
             'today' => $currentSchool->require()->today(),
             'session' => $session,
+            'noClasses' => $session === null ? SchoolEvent::noClassesOn($date) : null,
             'students' => Student::whereIn('id', RecordAttendance::roster($offering))
                 ->orderBy('last_name')->orderBy('first_name')
                 ->get(),

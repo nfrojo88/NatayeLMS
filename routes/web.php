@@ -15,12 +15,14 @@ use App\Http\Controllers\School\Academics\OfferingController;
 use App\Http\Controllers\School\Academics\SectionController;
 use App\Http\Controllers\School\Academics\StructureController;
 use App\Http\Controllers\School\Academics\SubjectController;
+use App\Http\Controllers\School\AccountHelpController;
 use App\Http\Controllers\School\AnnouncementController;
 use App\Http\Controllers\School\Assessment\AssessmentController;
 use App\Http\Controllers\School\Assessment\AssignmentController;
 use App\Http\Controllers\School\Assessment\GradingScaleController;
 use App\Http\Controllers\School\Assessment\ReportCardController;
 use App\Http\Controllers\School\Assessment\ResultController;
+use App\Http\Controllers\School\CalendarController;
 use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
 use App\Http\Controllers\School\Classroom\ClassController;
@@ -310,6 +312,25 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('edit');
             Route::put('/{announcement}', [AnnouncementController::class, 'update'])->name('update');
             Route::post('/{announcement}/archive', [AnnouncementController::class, 'archive'])->name('archive');
+        });
+
+        // Account help for a member (Phase 10): permission checked per member.
+        Route::prefix('members/{membership}/account')->name('school.members.account.')->middleware('throttle:10,1')->group(function () {
+            Route::put('/email', [AccountHelpController::class, 'email'])->name('email');
+            Route::post('/invitation', [AccountHelpController::class, 'invitation'])->name('invitation');
+            Route::delete('/two-factor', [AccountHelpController::class, 'twoFactor'])->name('two-factor');
+        });
+
+        // School calendar (Phase 10): everyone reads; staff-only events are filtered.
+        Route::prefix('calendar')->name('school.calendar.')->group(function () {
+            Route::get('/', [CalendarController::class, 'index'])->name('index');
+            Route::middleware('can:calendar.manage')->group(function () {
+                Route::get('/create', [CalendarController::class, 'create'])->name('create');
+                Route::post('/', [CalendarController::class, 'store'])->name('store');
+                Route::get('/{event}/edit', [CalendarController::class, 'edit'])->name('edit');
+                Route::put('/{event}', [CalendarController::class, 'update'])->name('update');
+                Route::delete('/{event}', [CalendarController::class, 'destroy'])->name('destroy');
+            });
         });
 
         // Reports (Phase 5): permission checked per report.

@@ -13,6 +13,7 @@ use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\Campus;
+use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Tenancy\Rules\InSchool;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,7 +113,7 @@ class StudentController extends Controller
         return redirect()->route('school.students.show', $student)->with('status', __(':student was admitted.', ['student' => $student->fullName()]));
     }
 
-    public function show(Student $student): View
+    public function show(Request $request, Student $student): View
     {
         $student->load([
             'enrollments' => fn ($q) => $q->with(['academicYear', 'section.grade'])->orderByDesc('enrollment_date')->orderByDesc('id'),
@@ -126,6 +127,9 @@ class StudentController extends Controller
 
         return view('school.students.show', [
             'student' => $student,
+            // The student's own sign-in, for account help (Decision #76).
+            'accountMembership' => $student->user_id === null || $request->user()->cannot('students.manage') ? null
+                : SchoolMembership::where('user_id', $student->user_id)->with('user')->first(),
             'activeEnrollment' => $active,
             'attendance' => $active === null ? collect() : AttendanceRecord::where('student_id', $student->id)
                 ->whereHas('session', fn ($q) => $q->where('academic_year_id', $active->academic_year_id)

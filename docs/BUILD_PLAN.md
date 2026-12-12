@@ -321,11 +321,17 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Amharic everywhere a school member works**: admin and setup pages, status messages after saving, validation messages from the system, and status labels (Draft, Published, Active…). Still English: PDF report cards and reports, CSV exports, emails, and history notes saved earlier
 
 ### Phase 9 — Security and data care
-- [x] **My account** (`/account`, every signed-in user): change name and phone (not the email: no screen yet for the school to change it, the platform team does it on request), change password, signed-in devices with "sign out other devices", mobile app tokens with revoke
+- [x] **My account** (`/account`, every signed-in user): change name and phone (not the email: the school corrects it, see Phase 10), change password, signed-in devices with "sign out other devices", mobile app tokens with revoke
 - [x] **Two-step sign-in** (authenticator app codes, Fortify): optional per person, with 8 one-time recovery codes; changes need the password confirmed in the last 3 hours. A school can **require it for staff** (settings); staff without it are sent to My account before any school page
 - [x] **Security headers** on every page: Content-Security-Policy, no framing, no MIME sniffing, referrer and permissions policy, HSTS over HTTPS
 - [x] **Retention command** `php artisan nataye:retention` (report) / `--apply` (delete): notifications, audit log, attendance, submission files and written answers, quiz answers, with periods from the draft policy in `config/retention.php`. Not scheduled until the policy is signed off
 - [x] **Student data download** (JSON) for a family's request to see their data: `students.manage`, recorded in the audit log
+
+### Phase 10 — School calendar and account help
+- [x] **School calendar** (`school_events`): holidays, school closures, exam periods, events and meetings, one day or several (up to 120 days); for everyone or staff only. Everyone sees the month view and a "Coming up" list on the dashboard; changes need `calendar.manage` (School Admin, Academic Director). Mobile API `GET /api/v1/calendar?month=YYYY-MM`
+- [x] **No attendance on holidays and closures**: the register page says there are no classes, saving is refused, and the teacher's dashboard says so (a register started before the day was marked can still be finished)
+- [x] **Account help** on the staff page and the student page: correct the sign-in email (both addresses are told; a pending invitation is sent again to the corrected address), send an invitation again, turn off two-step sign-in for someone who lost their phone. Only for people who belong to this school alone; audited
+- [x] **Invitation links are tied to the address** they were sent to: after a correction, the old link stops working
 
 ---
 
@@ -343,3 +349,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 7 | Pilot completion | Done — isolation sweep, school time zone, photos and logo, campuses, Docker, Amharic teacher pages; 193 tests passing |
 | 8 | Messaging and full Amharic | Done — teacher–parent messages with reporting, Amharic admin pages and messages; 199 tests passing |
 | 9 | Security and data care | Done — My account, two-step sign-in (school can require it for staff), security headers, retention command, student data download; 209 tests passing |
+| 10 | School calendar and account help | Done — calendar with holidays that stop attendance, dashboard "Coming up", calendar API; correcting emails, resending invitations, resetting two-step sign-in; 218 tests passing |

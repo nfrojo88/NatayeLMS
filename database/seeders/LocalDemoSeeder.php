@@ -23,6 +23,9 @@ use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assignments\Actions\SaveAssignment;
 use App\Domains\Assignments\Enums\AssignmentStatus;
 use App\Domains\Attendance\Actions\RecordAttendance;
+use App\Domains\Calendar\Enums\EventAudience;
+use App\Domains\Calendar\Enums\EventCategory;
+use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
 use App\Domains\Communication\Models\Announcement;
@@ -82,6 +85,7 @@ class LocalDemoSeeder extends Seeder
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
             $this->messaging($school, $teacher);
+            $this->calendar($school);
         });
     }
 
@@ -109,6 +113,34 @@ class LocalDemoSeeder extends Seeder
         $conversation->messages()->create(['sender_user_id' => $teacher->user_id, 'body' => 'Hello, Abel counted to 20 on his own today. Well done to him!', 'created_at' => now()->subHours(2)]);
         $conversation->messages()->create(['sender_user_id' => $parent->id, 'body' => 'Thank you, teacher. We practise at home every evening.']);
         $conversation->update(['last_message_at' => now()]);
+    }
+
+    /**
+     * Holidays, an exam week and meetings in the coming weeks.
+     */
+    private function calendar(School $school): void
+    {
+        if (SchoolEvent::exists()) {
+            return;
+        }
+
+        $today = $school->today();
+        $next = fn (int $month, int $day) => ($d = $today->setDate($today->year, $month, $day))->lte($today) ? $d->addYear() : $d;
+
+        $events = [
+            ['Ethiopian Christmas (Genna)', EventCategory::Holiday, $next(1, 7), null, EventAudience::Everyone],
+            ['Epiphany (Timket)', EventCategory::Holiday, $next(1, 19), $next(1, 20), EventAudience::Everyone],
+            ['Parent–teacher meeting', EventCategory::Event, $today->addDays(8), null, EventAudience::Everyone],
+            ['Mid-term exams', EventCategory::Exams, $today->addDays(14), $today->addDays(18), EventAudience::Everyone],
+            ['Staff meeting', EventCategory::Meeting, $today->addDays(3), null, EventAudience::Staff],
+        ];
+
+        foreach ($events as [$title, $category, $start, $end, $audience]) {
+            SchoolEvent::create([
+                'title' => $title, 'category' => $category, 'audience' => $audience,
+                'starts_on' => $start->toDateString(), 'ends_on' => ($end ?? $start)->toDateString(),
+            ]);
+        }
     }
 
     /**

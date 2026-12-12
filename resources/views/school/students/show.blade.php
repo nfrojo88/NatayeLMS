@@ -189,5 +189,9 @@
                 @endunless
             @endcan
         </x-panel>
+
+        @if ($accountMembership)
+            @include('school.members._account_help', ['membership' => $accountMembership])
+        @endif
     </div>
 </x-layouts.app>
