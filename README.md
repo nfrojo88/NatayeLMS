@@ -242,6 +242,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 14 | Absence notes ✅: parents report absences, the school accepts them, and the absences are marked excused |
 | 15 | Live lessons ✅: teachers schedule online or in-room lessons, students get a join button when it starts |
 | 16 | Brand interface refresh ✅: Nataye brand look, sidebar navigation, dark theme, new sign-in and dashboard, branded error pages |
+| 17 | Quick search ✅: find any student, parent, staff member, class or section from the top bar |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

@@ -375,6 +375,13 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Branded error pages** for 403, 404, 419, 429, 500 and 503
 - [x] Accessibility: skip-to-content link, visible keyboard focus, current page marked with `aria-current`, labelled icon buttons, reduced motion respected
 
+### Phase 17 — Quick search
+- [x] **One search box** in the top bar (a search button on phones); press `/` on any page to jump to it (Decision #84)
+- [x] Finds **students** by name, full name or admission number, **guardians** by name, phone or email, **staff** by name or email, and this year's **classes** and **sections** ("Grade 3 B", "Mathematics")
+- [x] **Only what the user may already see**: each group follows the permission of its list; teachers find only their own classes; students and guardians do not get search
+- [x] Results grouped with a count, up to 8 per group, "see all" to the full student or guardian list; clear messages for too-short and no-result searches
+- [x] Safe input: inside the current school only, `%` and `_` matched literally, at most 100 characters, 60 searches a minute
+
 ---
 
 ## 10. Progress Tracker
@@ -398,3 +405,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 14 | Absence notes | Done — guardians report absences (web and API), the school accepts or declines, accepted notes excuse absences and pre-fill registers; notes taken by phone; 242 tests passing |
 | 15 | Live lessons | Done — online or in-room lessons scheduled per class, class notified, join link shown to students only when it is time, schedule for guardians, agenda API; 247 tests passing |
 | 16 | Brand interface refresh | Done — Nataye brand fonts, colours and logo, sidebar navigation, dark theme, new sign-in and dashboard, shared components, branded error pages; 251 tests passing |
+| 17 | Quick search | Done — one search box for students, guardians, staff, classes and sections, limited to what each user may see, `/` shortcut; 257 tests passing |

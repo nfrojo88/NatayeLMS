@@ -35,6 +35,7 @@ use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
 use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\ReportController;
+use App\Http\Controllers\School\SearchController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\EnrollmentController;
@@ -83,6 +84,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::get('/school/logo', [PictureController::class, 'logo'])->name('school.logo');
+
+        // Quick search across the school (Phase 17).
+        Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
 
         Route::middleware('can:school.settings.manage')->group(function () {
             Route::get('/school/settings', [SettingsController::class, 'edit'])->name('school.settings.edit');

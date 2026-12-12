@@ -60,7 +60,26 @@
                 </button>
                 <a href="{{ route('dashboard') }}" class="lg:hidden" aria-label="{{ __('Dashboard') }}"><x-logo-mark class="h-8 w-8" /></a>
 
+                @if ($canSearch ?? false)
+                    <form method="GET" action="{{ route('search') }}" role="search" class="relative ml-2 hidden w-full max-w-sm md:block">
+                        <label for="quick-search" class="sr-only">{{ __('Search') }}</label>
+                        <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input id="quick-search" type="search" name="q" maxlength="100" autocomplete="off" data-search-input
+                               value="{{ request()->routeIs('search') ? request('q') : '' }}"
+                               placeholder="{{ __('Search students, guardians, staff…') }}"
+                               class="input h-10 py-0 pl-9 pr-10 text-sm">
+                        <kbd class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 px-1.5 text-[11px] font-semibold text-slate-400">/</kbd>
+                    </form>
+                @endif
+
                 <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                    @if ($canSearch ?? false)
+                        <a href="{{ route('search') }}" title="{{ __('Search') }}" data-search-link
+                           class="rounded-xl p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden {{ request()->routeIs('search') ? 'bg-slate-100 text-slate-900' : '' }}">
+                            <x-icon name="search" class="h-6 w-6" />
+                            <span class="sr-only">{{ __('Search') }}</span>
+                        </a>
+                    @endif
                     @if ($showMessages ?? false)
                         <a href="{{ route('messages.index') }}" title="{{ __('Messages') }}"
                            class="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 {{ request()->routeIs('messages.*') ? 'bg-slate-100 text-slate-900' : '' }}">

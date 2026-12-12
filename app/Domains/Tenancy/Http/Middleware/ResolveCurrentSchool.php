@@ -4,6 +4,7 @@ namespace App\Domains\Tenancy\Http\Middleware;
 
 use App\Domains\Communication\MessagingAccess;
 use App\Domains\Localization\Locales;
+use App\Domains\Search\QuickSearch;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use Closure;
@@ -69,6 +70,7 @@ class ResolveCurrentSchool
         $messaging = app(MessagingAccess::class);
         View::share('showMessages', $messaging->canUse());
         View::share('unreadMessages', $messaging->unreadCount($user));
+        View::share('canSearch', app(QuickSearch::class)->available($user));
 
         return $next($request);
     }
