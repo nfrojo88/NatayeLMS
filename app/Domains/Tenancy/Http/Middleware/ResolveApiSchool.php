@@ -32,8 +32,8 @@ class ResolveApiSchool
         if ($membership === null) {
             return response()->json([
                 'message' => $chosen === null
-                    ? 'Choose a school: send its id in the '.self::HEADER.' header.'
-                    : 'You do not have access to this school.',
+                    ? __('Choose a school: send its id in the :header header.', ['header' => self::HEADER])
+                    : __('You do not have access to this school.'),
                 'schools' => $memberships->map(fn (SchoolMembership $m) => ['id' => $m->school_id, 'name' => $m->school->name])->values(),
             ], $chosen === null ? 409 : 403);
         }

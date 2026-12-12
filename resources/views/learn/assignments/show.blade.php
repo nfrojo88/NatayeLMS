@@ -1,47 +1,47 @@
 @php use App\Domains\Assignments\Actions\SubmitAssignment; @endphp
 <x-layouts.app :title="$assignment->title">
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-        <a href="{{ route('learn.assignments.index') }}" class="text-indigo-700 hover:underline">← My work</a>
+        <a href="{{ route('learn.assignments.index') }}" class="text-indigo-700 hover:underline">← {{ __('My work') }}</a>
         <span>{{ $assignment->offering->subject->name }}</span>
-        <span>Out of {{ (float) $assignment->max_score }}</span>
-        <span>Due {{ $assignment->due_at ? $school->local($assignment->due_at) : '—' }}</span>
-        <span>{{ $submissions->count() }} / {{ $assignment->max_attempts }} {{ Str::plural('attempt', $assignment->max_attempts) }} used</span>
+        <span>{{ __('Out of :score', ['score' => (float) $assignment->max_score]) }}</span>
+        <span>{{ __('Due :date', ['date' => $assignment->due_at ? $school->local($assignment->due_at) : '—']) }}</span>
+        <span>{{ __(':used / :max attempts used', ['used' => $submissions->count(), 'max' => $assignment->max_attempts]) }}</span>
     </div>
 
     @if ($assignment->instructions)
-        <x-panel title="Instructions" class="mb-6">
+        <x-panel :title="__('Instructions')" class="mb-6">
             <p class="whitespace-pre-line text-sm text-slate-700">{{ $assignment->instructions }}</p>
         </x-panel>
     @endif
 
     @if ($canSubmit)
-        <x-panel title="Submit your work" class="mb-6 max-w-3xl">
+        <x-panel :title="__('Submit your work')" class="mb-6 max-w-3xl">
             @if ($assignment->isPastDue())
-                <p class="mb-3 text-sm text-amber-700">The due date has passed. Your submission will be marked late.</p>
+                <p class="mb-3 text-sm text-amber-700">{{ __('The due date has passed. Your submission will be marked late.') }}</p>
             @endif
             <form method="POST" action="{{ route('learn.assignments.submit', $assignment) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @if ($assignment->submission_type->allowsText())
-                    <x-textarea label="Your answer" name="text_response" rows="8" />
+                    <x-textarea :label="__('Your answer')" name="text_response" rows="8" />
                 @endif
                 @if ($assignment->submission_type->allowsFiles())
                     <label class="block text-sm">
-                        <span class="mb-1 block font-medium text-slate-700">Files (up to {{ SubmitAssignment::MAX_FILES }}, {{ SubmitAssignment::MAX_KILOBYTES / 1024 }} MB each)</span>
+                        <span class="mb-1 block font-medium text-slate-700">{{ __('Files (up to :count, :size MB each)', ['count' => SubmitAssignment::MAX_FILES, 'size' => SubmitAssignment::MAX_KILOBYTES / 1024]) }}</span>
                         <input type="file" name="files[]" multiple accept=".{{ implode(',.', SubmitAssignment::EXTENSIONS) }}">
                         @error('files') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
                         @error('files.*') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
                     </label>
                 @endif
-                <x-button>Submit</x-button>
+                <x-button>{{ __('Submit') }}</x-button>
             </form>
         </x-panel>
     @endif
 
-    <x-panel title="Your submissions">
+    <x-panel :title="__('Your submissions')">
         @forelse ($submissions as $submission)
             <div class="border-b border-slate-100 py-3 text-sm last:border-0">
-                <p class="text-slate-500">Attempt {{ $submission->attempt_number }} · {{ $school->local($submission->submitted_at) }}
-                    @if ($submission->is_late) <x-badge color="amber">Late</x-badge> @endif</p>
+                <p class="text-slate-500">{{ __('Attempt :number', ['number' => $submission->attempt_number]) }} · {{ $school->local($submission->submitted_at) }}
+                    @if ($submission->is_late) <x-badge color="amber">{{ __('Late') }}</x-badge> @endif</p>
                 @if ($submission->text_response)<p class="mt-1 whitespace-pre-line">{{ $submission->text_response }}</p>@endif
                 @foreach ($submission->files as $file)
                     <a href="{{ \App\Http\Controllers\School\Assessment\AssignmentController::fileUrl($file) }}" class="mr-3 text-indigo-700 hover:underline">{{ $file->original_filename }}</a>
@@ -54,7 +54,7 @@
                 @endif
             </div>
         @empty
-            <p class="text-sm text-slate-500">You haven't submitted anything yet.</p>
+            <p class="text-sm text-slate-500">{{ __('You have not submitted anything yet.') }}</p>
         @endforelse
     </x-panel>
 </x-layouts.app>

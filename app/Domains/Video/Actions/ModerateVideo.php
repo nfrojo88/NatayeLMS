@@ -37,7 +37,7 @@ class ModerateVideo
             ->first();
 
         if ($existing) {
-            throw ValidationException::withMessages(['reason' => 'You have already reported this video. A moderator will review it.']);
+            throw ValidationException::withMessages(['reason' => __('You have already reported this video. A moderator will review it.')]);
         }
 
         return VideoReport::create([

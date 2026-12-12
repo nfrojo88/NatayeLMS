@@ -12,8 +12,8 @@ enum VideoVisibility: string
     public function label(): string
     {
         return match ($this) {
-            self::Private => 'Lessons only',
-            self::School => 'Whole school library',
+            self::Private => __('Lessons only'),
+            self::School => __('Whole school library'),
         };
     }
 }

@@ -28,6 +28,7 @@ class School extends Model
     public const DEFAULT_SETTINGS = [
         'campuses_enabled' => false,
         'allow_late_submissions' => true,
+        'default_locale' => 'en',
     ];
 
     protected $fillable = [
@@ -65,7 +66,7 @@ class School extends Model
      */
     public function local(?\DateTimeInterface $value, string $format = 'M j, Y H:i'): string
     {
-        return $value === null ? '' : CarbonImmutable::instance($value)->setTimezone($this->tz())->format($format);
+        return $value === null ? '' : CarbonImmutable::instance($value)->setTimezone($this->tz())->translatedFormat($format);
     }
 
     public function today(): CarbonImmutable

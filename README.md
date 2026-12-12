@@ -33,6 +33,7 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 - **Reports:** enrollment, attendance, performance, and audit
 - **Video library:** YouTube links or uploaded videos, by subject and grade, with moderation and watch progress; videos can be lessons
 - **Mobile API:** token-based REST API (`/api/v1`) for student and parent apps
+- **Languages:** English and Amharic (አማርኛ), chosen per user with a school-wide default
 
 ## User Roles
 
@@ -147,6 +148,10 @@ curl http://localhost:8000/api/v1/student/courses -H "Accept: application/json" 
 
 Users in more than one school add `X-School-Id: <id>` (the ids are in `GET /api/v1/me`). Routes are listed with `php artisan route:list --path=api`.
 
+### Languages
+
+English and Amharic are built in. Use the switcher in the header (or on the sign-in page); a School Admin sets the school's default under Settings. Translations live in `lang/am.json` (English phrase → Amharic) and `lang/am/*.php` (sign-in, password and validation messages). To translate a new phrase, wrap it in `__('…')` and add it to `lang/am.json`; `LocalizationTest` fails if one is missing. Amharic text needs a font with Ethiopic script (Noto Sans Ethiopic, Nyala); phones and recent Windows/macOS/Linux have one.
+
 ### Running tests and code style
 
 ```bash
@@ -177,6 +182,7 @@ app/
 │   ├── Grading/     # Grading scales, term results workflow, report cards (queued PDFs)
 │   ├── ParentPortal/ # Which verified children a parent may see
 │   ├── Reporting/   # School reports, shown on screen or exported as CSV/PDF
+│   ├── Localization/ # Supported languages and how one is chosen (web and API)
 │   ├── Video/       # EduTube video library: videos, metadata, reports, watch progress
 │   └── Audit/       # AuditLog, AuditLogger, Auditable trait
 ├── Http/            # Controllers (Platform/, School/, Learn/, Family/, Api/V1/)
@@ -207,7 +213,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 3 | Attendance, courses and lessons, announcements ✅ |
 | 4 | Assignments, exams, grading, report cards ✅ |
 | 5 | Parent portal, notifications, reports, pilot readiness ✅ |
-| 6 | Video library ✅, mobile API ✅, multilingual support, SMS/push, AI tutor |
+| 6 | Video library ✅, mobile API ✅, Amharic ✅ (SMS/push and AI tutor postponed) |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

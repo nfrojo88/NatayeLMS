@@ -211,9 +211,9 @@ class StudentController extends Controller
     private function student(): Student
     {
         $membership = $this->currentSchool->membership();
-        abort_unless($membership?->hasRole(SystemRoles::STUDENT), 403, 'Only students can use this.');
+        abort_unless($membership?->hasRole(SystemRoles::STUDENT), 403, __('Only students can use this.'));
 
-        return Student::where('user_id', $membership->user_id)->first() ?? abort(403, 'Your account is not linked to a student record.');
+        return Student::where('user_id', $membership->user_id)->first() ?? abort(403, __('Your account is not linked to a student record.'));
     }
 
     private function ensureVisible(Student $student, Lesson $lesson): void

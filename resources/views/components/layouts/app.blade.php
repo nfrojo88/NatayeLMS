@@ -19,11 +19,11 @@
             {{-- Small screens: unread count and a menu button; the menu opens below. --}}
             <div class="ml-auto flex items-center gap-3 text-sm lg:hidden">
                 @if ($unreadNotifications ?? 0)
-                    <a href="{{ route('notifications.index') }}" class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white" aria-label="{{ $unreadNotifications }} unread notifications">{{ $unreadNotifications }}</a>
+                    <a href="{{ route('notifications.index') }}" class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white" aria-label="{{ __(':count unread notifications', ['count' => $unreadNotifications]) }}">{{ $unreadNotifications }}</a>
                 @endif
                 <button type="button" aria-controls="main-menu" aria-expanded="false"
                         onclick="const m = document.getElementById('main-menu'); m.classList.toggle('hidden'); this.setAttribute('aria-expanded', !m.classList.contains('hidden'));"
-                        class="rounded-md border border-slate-300 px-3 py-1.5 font-medium">Menu</button>
+                        class="rounded-md border border-slate-300 px-3 py-1.5 font-medium">{{ __('Menu') }}</button>
             </div>
 
             <div id="main-menu" class="hidden w-full flex-col gap-4 border-t border-slate-100 pt-3 lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:pt-0">
@@ -32,75 +32,76 @@
             @endisset
             <nav class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm lg:flex lg:flex-1 lg:flex-wrap lg:items-center lg:gap-y-1">
                 @isset($currentSchool)
-                    <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="hover:text-indigo-700">{{ __('Dashboard') }}</a>
                     @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::PARENT))
-                        <a href="{{ route('family.index') }}" class="hover:text-indigo-700">My children</a>
+                        <a href="{{ route('family.index') }}" class="hover:text-indigo-700">{{ __('My children') }}</a>
                     @endif
                     @if ($currentMembership->hasRole(\App\Domains\Access\SystemRoles::STUDENT))
-                        <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">My learning</a>
-                        <a href="{{ route('learn.assignments.index') }}" class="hover:text-indigo-700">My work</a>
-                        <a href="{{ route('learn.results') }}" class="hover:text-indigo-700">My results</a>
+                        <a href="{{ route('learn.index') }}" class="hover:text-indigo-700">{{ __('My learning') }}</a>
+                        <a href="{{ route('learn.assignments.index') }}" class="hover:text-indigo-700">{{ __('My work') }}</a>
+                        <a href="{{ route('learn.results') }}" class="hover:text-indigo-700">{{ __('My results') }}</a>
                     @endif
                     @if (Gate::any(\App\Http\Controllers\School\Classroom\ClassController::PERMISSIONS))
-                        <a href="{{ route('school.classes.index') }}" class="hover:text-indigo-700">Classes</a>
+                        <a href="{{ route('school.classes.index') }}" class="hover:text-indigo-700">{{ __('Classes') }}</a>
                     @endif
                     @if (Gate::any(['courses.manage', 'courses.manage_all']))
-                        <a href="{{ route('school.courses.index') }}" class="hover:text-indigo-700">Courses</a>
+                        <a href="{{ route('school.courses.index') }}" class="hover:text-indigo-700">{{ __('Courses') }}</a>
                     @endif
-                    <a href="{{ route('school.videos.index') }}" class="hover:text-indigo-700">Videos</a>
+                    <a href="{{ route('school.videos.index') }}" class="hover:text-indigo-700">{{ __('Videos') }}</a>
                     @if (Gate::any(['attendance.view_all', 'attendance.approve']))
-                        <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">Attendance</a>
+                        <a href="{{ route('school.attendance.index') }}" class="hover:text-indigo-700">{{ __('Attendance') }}</a>
                     @endif
                     @if (Gate::any(['reports.view', 'school.audit.view']))
-                        <a href="{{ route('school.reports.index') }}" class="hover:text-indigo-700">Reports</a>
+                        <a href="{{ route('school.reports.index') }}" class="hover:text-indigo-700">{{ __('Reports') }}</a>
                     @endif
                     @can('results.approve')
-                        <a href="{{ route('school.results.index') }}" class="hover:text-indigo-700">Results</a>
+                        <a href="{{ route('school.results.index') }}" class="hover:text-indigo-700">{{ __('Results') }}</a>
                     @endcan
                     @can('report_cards.manage')
-                        <a href="{{ route('school.report-cards.index') }}" class="hover:text-indigo-700">Report cards</a>
+                        <a href="{{ route('school.report-cards.index') }}" class="hover:text-indigo-700">{{ __('Report cards') }}</a>
                     @endcan
                     @can('grading.manage')
-                        <a href="{{ route('school.grading.index') }}" class="hover:text-indigo-700">Grading</a>
+                        <a href="{{ route('school.grading.index') }}" class="hover:text-indigo-700">{{ __('Grading') }}</a>
                     @endcan
                     @can('students.view')
-                        <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">Students</a>
+                        <a href="{{ route('school.students.index') }}" class="hover:text-indigo-700">{{ __('Students') }}</a>
                     @endcan
                     @can('academics.view')
-                        <a href="{{ route('school.academics.years.index') }}" class="hover:text-indigo-700">Academics</a>
+                        <a href="{{ route('school.academics.years.index') }}" class="hover:text-indigo-700">{{ __('Academics') }}</a>
                     @endcan
                     @can('staff.view')
-                        <a href="{{ route('school.staff.index') }}" class="hover:text-indigo-700">Staff</a>
+                        <a href="{{ route('school.staff.index') }}" class="hover:text-indigo-700">{{ __('Staff') }}</a>
                     @endcan
                     @if (Gate::any(['students.manage', 'staff.invite']))
-                        <a href="{{ route('school.imports.index') }}" class="hover:text-indigo-700">Imports</a>
+                        <a href="{{ route('school.imports.index') }}" class="hover:text-indigo-700">{{ __('Imports') }}</a>
                     @endif
-                    <a href="{{ route('school.announcements.index') }}" class="hover:text-indigo-700">Announcements</a>
+                    <a href="{{ route('school.announcements.index') }}" class="hover:text-indigo-700">{{ __('Announcements') }}</a>
                     @can('school.settings.manage')
-                        <a href="{{ route('school.settings.edit') }}" class="hover:text-indigo-700">Settings</a>
+                        <a href="{{ route('school.settings.edit') }}" class="hover:text-indigo-700">{{ __('Settings') }}</a>
                     @endcan
                 @endisset
                 @can('platform.manage')
-                    <a href="{{ route('platform.schools.index') }}" class="hover:text-indigo-700">Platform</a>
+                    <a href="{{ route('platform.schools.index') }}" class="hover:text-indigo-700">{{ __('Platform') }}</a>
                 @endcan
             </nav>
 
             <div class="flex flex-wrap items-center gap-4 text-sm">
                 @isset($currentSchool)
                     <a href="{{ route('notifications.index') }}" class="hover:text-indigo-700">
-                        Notifications
+                        {{ __('Notifications') }}
                         @if ($unreadNotifications ?? 0)
                             <span class="ml-1 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs font-medium text-white">{{ $unreadNotifications }}</span>
                         @endif
                     </a>
                 @endisset
                 @if ($switchableSchools ?? false)
-                    <a href="{{ route('schools.select') }}" class="hover:text-indigo-700">Switch school</a>
+                    <a href="{{ route('schools.select') }}" class="hover:text-indigo-700">{{ __('Switch school') }}</a>
                 @endif
+                <x-language-switcher />
                 <span class="text-slate-500">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-slate-600 hover:text-indigo-700">Sign out</button>
+                    <button type="submit" class="text-slate-600 hover:text-indigo-700">{{ __('Sign out') }}</button>
                 </form>
             </div>
             </div>

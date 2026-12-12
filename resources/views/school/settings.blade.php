@@ -18,6 +18,15 @@
                     @endforeach
                 </select>
             </label>
+            <label class="block">
+                <span class="mb-1 block text-sm font-medium text-slate-700">Default language</span>
+                <select name="settings[default_locale]" required class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                    @foreach (\App\Domains\Localization\Locales::SUPPORTED as $code => $name)
+                        <option value="{{ $code }}" @selected(old('settings.default_locale', $school->setting('default_locale')) === $code)>{{ $name }}</option>
+                    @endforeach
+                </select>
+                <span class="mt-1 block text-xs text-slate-500">Used for members who have not chosen a language themselves.</span>
+            </label>
         </fieldset>
 
         <fieldset class="space-y-3">

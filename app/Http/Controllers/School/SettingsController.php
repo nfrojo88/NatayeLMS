@@ -27,6 +27,7 @@ class SettingsController extends Controller
         $school->settings_json = array_merge($school->settings_json ?? [], [
             'campuses_enabled' => $request->boolean('settings.campuses_enabled'),
             'allow_late_submissions' => $request->boolean('settings.allow_late_submissions'),
+            'default_locale' => $data['settings']['default_locale'] ?? $school->setting('default_locale'),
         ]);
         $school->save();
 

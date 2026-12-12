@@ -27,7 +27,7 @@ class TakeQuiz
 
         if (! $attempt->exists) {
             if (! $assessment->isOpen()) {
-                throw ValidationException::withMessages(['answers' => 'This quiz is not open.']);
+                throw ValidationException::withMessages(['answers' => __('This quiz is not open.')]);
             }
 
             $attempt->fill(['started_at' => now(), 'status' => AttemptStatus::InProgress])->save();
@@ -44,11 +44,11 @@ class TakeQuiz
         $assessment = $attempt->assessment;
 
         if ($attempt->status !== AttemptStatus::InProgress) {
-            throw ValidationException::withMessages(['answers' => 'You have already submitted this quiz.']);
+            throw ValidationException::withMessages(['answers' => __('You have already submitted this quiz.')]);
         }
 
         if (! $assessment->isOpen()) {
-            throw ValidationException::withMessages(['answers' => 'This quiz has closed.']);
+            throw ValidationException::withMessages(['answers' => __('This quiz has closed.')]);
         }
 
         return DB::transaction(function () use ($attempt, $assessment, $answers) {

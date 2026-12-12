@@ -1,6 +1,6 @@
 <x-layouts.app :title="$video->title">
     <p class="mb-6 text-sm">
-        <a href="{{ route('school.videos.index') }}" class="text-indigo-700 hover:underline">← Videos</a>
+        <a href="{{ route('school.videos.index') }}" class="text-indigo-700 hover:underline">← {{ __('Videos') }}</a>
     </p>
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -10,7 +10,7 @@
                 <div class="mb-2 flex flex-wrap items-center gap-2">
                     <x-badge :color="$video->status->color()">{{ $video->status->label() }}</x-badge>
                     <x-badge>{{ $video->visibility->label() }}</x-badge>
-                    @if ($progress?->completed) <x-badge color="green">Watched</x-badge> @endif
+                    @if ($progress?->completed) <x-badge color="green">{{ __('Watched') }}</x-badge> @endif
                 </div>
                 <p class="text-sm text-slate-500">
                     {{ collect([$video->metadata?->subject?->name, $video->metadata?->grade?->name, $video->metadata?->topic, $video->metadata?->curriculum_reference, $video->durationLabel(), $video->language_code])->filter()->join(' · ') }}
@@ -19,7 +19,7 @@
                     <p class="mt-3 whitespace-pre-line text-slate-700">{{ $video->description }}</p>
                 @endif
                 @if ($video->status === \App\Domains\Video\Enums\VideoStatus::Blocked && $video->blocked_reason)
-                    <p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">Blocked: {{ $video->blocked_reason }}</p>
+                    <p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">{{ __('Blocked: :reason', ['reason' => $video->blocked_reason]) }}</p>
                 @endif
             </div>
         </div>
@@ -83,19 +83,19 @@
             @endcan
 
             @if ($video->isPublished())
-                <x-panel title="Report a problem">
+                <x-panel :title="__('Report a problem')">
                     @if ($myOpenReport)
-                        <p class="text-sm text-slate-600">You reported this video. A moderator will review it.</p>
+                        <p class="text-sm text-slate-600">{{ __('You reported this video. A moderator will review it.') }}</p>
                     @else
                         <form method="POST" action="{{ route('school.videos.report', $video) }}" class="space-y-3">
                             @csrf
-                            <x-select label="What is wrong?" name="reason" required>
+                            <x-select :label="__('What is wrong?')" name="reason" required>
                                 @foreach (\App\Domains\Video\Enums\ReportReason::cases() as $reason)
                                     <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
                                 @endforeach
                             </x-select>
-                            <x-textarea label="Details (optional)" name="details" rows="2" />
-                            <x-button>Send report</x-button>
+                            <x-textarea :label="__('Details (optional)')" name="details" rows="2" />
+                            <x-button>{{ __('Send report') }}</x-button>
                         </form>
                     @endif
                 </x-panel>

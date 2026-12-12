@@ -41,7 +41,7 @@ class NotificationController extends Controller
 
         $currentSchool->membership()->update(['notification_preferences_json' => ['email' => $email]]);
 
-        return back()->with('status', 'Notification settings saved.');
+        return back()->with('status', __('Notification settings saved.'));
     }
 
     public function open(Request $request, CurrentSchool $currentSchool, string $notification): RedirectResponse
@@ -62,7 +62,7 @@ class NotificationController extends Controller
     {
         $this->query($request, $currentSchool)->whereNull('read_at')->update(['read_at' => now()]);
 
-        return back()->with('status', 'All notifications marked as read.');
+        return back()->with('status', __('All notifications marked as read.'));
     }
 
     /**

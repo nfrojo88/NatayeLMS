@@ -1,6 +1,6 @@
-<x-layouts.guest title="Choose a school">
+<x-layouts.guest :title="__('Choose a school')">
     @if ($memberships->isEmpty())
-        <p class="text-sm text-slate-600">You don't have access to any school right now.</p>
+        <p class="text-sm text-slate-600">{{ __('You do not have access to any school right now.') }}</p>
     @else
         <ul class="space-y-2">
             @foreach ($memberships as $membership)

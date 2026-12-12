@@ -35,6 +35,7 @@ class User extends Authenticatable
     protected $attributes = [
         'status' => 'active',
         'is_platform_admin' => false,
+        'locale' => null,
     ];
 
     protected function casts(): array

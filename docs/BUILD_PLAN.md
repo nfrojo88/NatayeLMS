@@ -255,10 +255,10 @@ Each phase ends with a demoable increment and must meet the Definition of Done (
 
 ### Phase 6 — Extended Learning (after pilot)
 - [x] EduTube video integration: school video library (YouTube links or uploaded MP4/WebM), subject/grade/topic metadata, draft → published, viewer reports and moderation (block/restore), watch progress, video lessons
-- [ ] Multilingual UI (Laravel localization). **Waiting for a decision:** the first additional language (Amharic?)
+- [x] Multilingual UI: **Amharic** (`lang/am.json`, `lang/am/*.php`), language switcher, per-user and per-school default, API `Accept-Language`. Student and parent pages, menus and sign-in are translated; staff/admin pages still English (Decision #59)
 - [x] REST API via Sanctum for mobile apps (`/api/v1`): device tokens, school chosen by header, student learning, results, notifications, announcements, parent child views, videos
-- [ ] SMS / push notifications. **Waiting for a decision:** the SMS provider (and push: Firebase or other)
-- [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11). **Waiting for** that review
+- [ ] SMS / push notifications. **Postponed** by the product owner (2026-12-12)
+- [ ] AI tutor (group 14), **only after** the child-safety, consent, and retention review (Blueprint §6.11). **Postponed** by the product owner (2026-12-12)
 
 ---
 
@@ -317,4 +317,4 @@ From Blueprint §13. A module is done when:
 | 3 | Classroom Operations | Done — 126 tests passing (direct messages deferred) |
 | 4 | Assessment | Done — 143 tests passing (parent result notifications move to Phase 5) |
 | 5 | Parent Portal & Reporting | Done — 156 tests passing (messaging deferred; retention policy awaiting sign-off) |
-| 6 | Extended Learning | In progress — video library and API done, 175 tests passing; multilingual UI, SMS/push and AI tutor await decisions |
+| 6 | Extended Learning | Done for now — video library, mobile API and Amharic, 184 tests passing; SMS/push and AI tutor postponed |

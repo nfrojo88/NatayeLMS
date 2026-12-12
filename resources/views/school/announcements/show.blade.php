@@ -1,11 +1,11 @@
 <x-layouts.app :title="$announcement->title">
-    <p class="mb-4 text-sm"><a href="{{ route('school.announcements.index') }}" class="text-indigo-700 hover:underline">← Announcements</a></p>
+    <p class="mb-4 text-sm"><a href="{{ route('school.announcements.index') }}" class="text-indigo-700 hover:underline">← {{ __('Announcements') }}</a></p>
     <x-panel class="max-w-3xl">
         <p class="mb-4 text-xs text-slate-500">
-            {{ $announcement->published_at?->format('l, F j, Y H:i') ?? 'Not published' }}
+            {{ $announcement->published_at?->translatedFormat('l, F j, Y H:i') ?? __('Not published') }}
             · {{ $announcement->createdBy?->name ?? '—' }}
             · {{ $announcement->audience_type->label() }}@if ($offerings->isNotEmpty()): {{ $offerings->join(', ') }}@endif
-            @if ($announcement->expires_at) · until {{ $announcement->expires_at->format('M j, Y H:i') }} @endif
+            @if ($announcement->expires_at) · {{ __('until :date', ['date' => $announcement->expires_at->translatedFormat('M j, Y H:i')]) }} @endif
         </p>
         <div class="whitespace-pre-line text-slate-800">{{ $announcement->body }}</div>
     </x-panel>

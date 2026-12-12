@@ -10,7 +10,11 @@ enum VideoStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Published => __('Published'),
+            self::Blocked => __('Blocked'),
+        };
     }
 
     public function color(): string

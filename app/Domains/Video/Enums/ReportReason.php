@@ -12,10 +12,10 @@ enum ReportReason: string
     public function label(): string
     {
         return match ($this) {
-            self::Inappropriate => 'Not suitable for students',
-            self::Inaccurate => 'Wrong or misleading',
-            self::Copyright => 'Copyright problem',
-            self::Other => 'Something else',
+            self::Inappropriate => __('Not suitable for students'),
+            self::Inaccurate => __('Wrong or misleading'),
+            self::Copyright => __('Copyright problem'),
+            self::Other => __('Something else'),
         };
     }
 }

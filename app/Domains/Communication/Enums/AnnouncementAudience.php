@@ -13,11 +13,11 @@ enum AnnouncementAudience: string
     public function label(): string
     {
         return match ($this) {
-            self::All => 'Everyone in the school',
-            self::Staff => 'Staff',
-            self::Students => 'Students',
-            self::Parents => 'Parents and guardians',
-            self::Classes => 'Selected classes (students and their guardians)',
+            self::All => __('Everyone in the school'),
+            self::Staff => __('Staff'),
+            self::Students => __('Students'),
+            self::Parents => __('Parents and guardians'),
+            self::Classes => __('Selected classes (students and their guardians)'),
         };
     }
 

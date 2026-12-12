@@ -65,6 +65,11 @@ Record each approved product or technical decision here. Use one row per decisio
 | 56 | 2026-12-12 | Mobile API: `/api/v1`, **Sanctum personal access tokens**, one per device, expiring after **30 days** (`SANCTUM_TOKEN_MINUTES`), pruned daily. The school is chosen with the `X-School-Id` header (optional for users of one school); the user must be an active member. Suspended accounts lose their token. Sign-in is limited to 6 tries a minute | Proposed (in use) | — | Simple for native apps; the same tenancy and permission rules as the web | API |
 | 57 | 2026-12-12 | API v1 is **read-mostly**: lesson completion, video progress and marking notifications read. Assignment submission, quizzes and staff features stay web-only for now | Proposed | — | Covers what students and parents need on a phone first | API |
 
+| 58 | 2026-12-12 | The first additional language is **Amharic**. SMS/push and the AI tutor are postponed | Confirmed | Product owner | Owner's decision | Localization, Communication |
+| 59 | 2026-12-12 | Language order: the user's saved choice (`users.locale`), then the choice made before signing in, then the school's default (`settings_json.default_locale`), then English. The API uses `Accept-Language`, then the saved choice. Translations use English phrases as keys (`lang/am.json`); a test fails if any phrase in the code has no Amharic translation. **First pass:** student and parent pages, menus, sign-in and their messages; staff/admin pages stay English and are translated next. Text written by the school (titles, subjects, announcements) and notifications already sent are not translated | Proposed (in use) | — | Students and parents benefit most; staff pages follow | Localization |
+| 60 | 2026-12-12 | Dates use the **Gregorian calendar** with Amharic month and day names. The **Ethiopian calendar** is not supported yet | Proposed | — | Needs a calendar conversion library and a decision on which dates to show in it | Localization |
+| 61 | 2026-12-12 | The Amharic text was written by the developer and **must be reviewed by a native speaker** (ideally a teacher) before the pilot | Proposed | — | Wording for children and parents must be natural and correct | Localization |
+
 ## Template
 
 ```

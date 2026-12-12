@@ -49,7 +49,7 @@ class InboxController extends Controller
     {
         $this->notificationQuery($request)->whereKey($notification)->firstOrFail()->markAsRead();
 
-        return response()->json(['message' => 'Marked as read.']);
+        return response()->json(['message' => __('Marked as read.')]);
     }
 
     public function announcements(AnnouncementAudienceResolver $audience): JsonResponse

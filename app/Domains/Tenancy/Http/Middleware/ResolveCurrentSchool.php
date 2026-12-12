@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tenancy\Http\Middleware;
 
+use App\Domains\Localization\Locales;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use Closure;
@@ -52,6 +53,7 @@ class ResolveCurrentSchool
 
         $request->session()->put(self::SESSION_KEY, $membership->school_id);
         $this->currentSchool->set($membership->school, $membership);
+        Locales::apply(Locales::resolve($user, $request->session()->get(Locales::SESSION_KEY), $membership->school));
 
         View::share('currentSchool', $membership->school);
         View::share('currentMembership', $membership);

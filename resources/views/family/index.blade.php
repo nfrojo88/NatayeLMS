@@ -1,6 +1,6 @@
-<x-layouts.app title="My children">
+<x-layouts.app :title="__('My children')">
     @if ($links->isEmpty())
-        <x-empty-state title="No children linked yet">Once the school verifies that you are a child's parent or guardian, the child appears here. Please contact the school office.</x-empty-state>
+        <x-empty-state :title="__('No children linked yet')">{{ __('Once the school verifies that you are a child\'s parent or guardian, the child appears here. Please contact the school office.') }}</x-empty-state>
     @else
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($links as $link)

@@ -91,8 +91,8 @@ class LearnController extends Controller
         $next = $lessons->get($position + 1);
 
         return $next !== null
-            ? redirect()->route('learn.lessons.show', $next)->with('status', 'Lesson completed. On to the next one.')
-            : redirect()->route('learn.courses.show', $course)->with('status', 'Lesson completed. You have reached the end of this course.');
+            ? redirect()->route('learn.lessons.show', $next)->with('status', __('Lesson completed. On to the next one.'))
+            : redirect()->route('learn.courses.show', $course)->with('status', __('Lesson completed. You have reached the end of this course.'));
     }
 
     /**
@@ -174,7 +174,7 @@ class LearnController extends Controller
         $membership = $currentSchool->membership();
         abort_unless($membership?->hasRole(SystemRoles::STUDENT), 403);
 
-        return Student::where('user_id', $membership->user_id)->first() ?? abort(403, 'Your account is not linked to a student record.');
+        return Student::where('user_id', $membership->user_id)->first() ?? abort(403, __('Your account is not linked to a student record.'));
     }
 
     private function ensureEnrolled(Student $student, Course $course): void

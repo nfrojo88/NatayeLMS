@@ -179,7 +179,7 @@ class VideoController extends Controller
 
         $moderate->report($video, $request->user(), ReportReason::from($data['reason']), $data['details'] ?? null);
 
-        return back()->with('status', 'Thank you. A moderator will review this video.');
+        return back()->with('status', __('Thank you. A moderator will review this video.'));
     }
 
     public function progress(Request $request, Video $video, RecordWatchProgress $record): JsonResponse

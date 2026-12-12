@@ -2,6 +2,8 @@
 
 use App\Domains\Identity\Http\Middleware\EnsureApiUserIsActive;
 use App\Domains\Identity\Http\Middleware\EnsureUserIsActive;
+use App\Domains\Localization\Http\Middleware\SetApiLocale;
+use App\Domains\Localization\Http\Middleware\SetLocale;
 use App\Domains\Tenancy\Http\Middleware\ResolveApiSchool;
 use App\Domains\Tenancy\Http\Middleware\ResolveCurrentSchool;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -24,7 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
             'api.school' => ResolveApiSchool::class,
             'api.active' => EnsureApiUserIsActive::class,
+            'api.locale' => SetApiLocale::class,
         ]);
+
+        $middleware->web(append: [SetLocale::class]);
 
         // The current school must be known before route model binding runs,
         // so bound school-owned models are looked up inside that school only.

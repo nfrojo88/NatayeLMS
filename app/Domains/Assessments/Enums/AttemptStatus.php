@@ -10,6 +10,10 @@ enum AttemptStatus: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::InProgress => __('In progress'),
+            self::Submitted => __('Submitted'),
+            self::Marked => __('Marked'),
+        };
     }
 }

@@ -1,11 +1,11 @@
-<x-layouts.guest title="Accept your invitation">
+<x-layouts.guest :title="__('Accept your invitation')">
     <p class="mb-4 text-sm text-slate-600">
-        Welcome, {{ $user->name }}. Choose a password for <strong>{{ $user->email }}</strong> to activate your account.
+        {{ __('Welcome, :name. Choose a password for :email to activate your account.', ['name' => $user->name, 'email' => $user->email]) }}
     </p>
     <form method="POST" action="{{ $action }}" class="space-y-4">
         @csrf
-        <x-field label="Password" name="password" type="password" required autocomplete="new-password" />
-        <x-field label="Confirm password" name="password_confirmation" type="password" required autocomplete="new-password" />
-        <x-button class="w-full">Activate account</x-button>
+        <x-field :label="__('Password')" name="password" type="password" required autocomplete="new-password" />
+        <x-field :label="__('Confirm password')" name="password_confirmation" type="password" required autocomplete="new-password" />
+        <x-button class="w-full">{{ __('Activate account') }}</x-button>
     </form>
 </x-layouts.guest>

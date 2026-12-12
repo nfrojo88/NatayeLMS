@@ -1,8 +1,8 @@
 <x-layouts.app :title="$lesson->title">
     <p class="mb-6 text-sm text-slate-600">
         <a href="{{ route('learn.courses.show', $course) }}" class="text-indigo-700 hover:underline">← {{ $course->title }}</a>
-        · {{ $lesson->module->title }} · lesson {{ $position }} of {{ $total }}
-        @if ($lesson->estimated_minutes) · about {{ $lesson->estimated_minutes }} min @endif
+        · {{ $lesson->module->title }} · {{ __('lesson :position of :total', ['position' => $position, 'total' => $total]) }}
+        @if ($lesson->estimated_minutes) · {{ __('about :count min', ['count' => $lesson->estimated_minutes]) }} @endif
     </p>
 
     @if ($lesson->video)
@@ -16,12 +16,12 @@
             {{ $lesson->bodyHtml() }}
         @endif
         @if ($lesson->external_url)
-            <p><a href="{{ $lesson->external_url }}" target="_blank" rel="noopener noreferrer nofollow">Open the lesson link ↗</a></p>
+            <p><a href="{{ $lesson->external_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Open the lesson link') }} ↗</a></p>
         @endif
     </article>
 
     @if ($lesson->resources->isNotEmpty())
-        <x-panel title="Files" class="mt-6 max-w-3xl">
+        <x-panel :title="__('Files')" class="mt-6 max-w-3xl">
             <ul class="divide-y divide-slate-100 text-sm">
                 @foreach ($lesson->resources as $resource)
                     <li class="flex items-center justify-between py-2">
@@ -41,14 +41,14 @@
         </div>
         <div class="flex items-center gap-4">
             @if ($progress->isCompleted())
-                <span class="text-sm text-green-700">Completed {{ $progress->completed_at->diffForHumans() }}</span>
+                <span class="text-sm text-green-700">{{ __('Completed :when', ['when' => $progress->completed_at->diffForHumans()]) }}</span>
                 @if ($next)
                     <a href="{{ route('learn.lessons.show', $next) }}" class="text-sm text-indigo-700 hover:underline">{{ $next->title }} →</a>
                 @endif
             @else
                 <form method="POST" action="{{ route('learn.lessons.complete', $lesson) }}">
                     @csrf
-                    <x-button>Mark as complete{{ $next ? ' and continue' : '' }}</x-button>
+                    <x-button>{{ $next ? __('Mark as complete and continue') : __('Mark as complete') }}</x-button>
                 </form>
             @endif
         </div>

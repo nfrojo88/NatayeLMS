@@ -20,7 +20,7 @@ class InvitationController extends Controller
     public function show(Request $request, User $user): View|RedirectResponse
     {
         if ($user->hasAcceptedInvitation()) {
-            return redirect()->route('login')->with('status', 'Your invitation was already accepted. Please sign in.');
+            return redirect()->route('login')->with('status', __('Your invitation was already accepted. Please sign in.'));
         }
 
         return view('invitations.accept', ['user' => $user, 'action' => $request->fullUrl()]);
@@ -29,7 +29,7 @@ class InvitationController extends Controller
     public function store(Request $request, User $user, AcceptInvitation $acceptInvitation): RedirectResponse
     {
         if ($user->hasAcceptedInvitation()) {
-            return redirect()->route('login')->with('status', 'Your invitation was already accepted. Please sign in.');
+            return redirect()->route('login')->with('status', __('Your invitation was already accepted. Please sign in.'));
         }
 
         abort_unless($user->isActive(), 403);

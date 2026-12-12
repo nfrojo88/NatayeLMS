@@ -34,13 +34,13 @@ class SubmitAssignment
     public function handle(Assignment $assignment, Student $student, ?string $text, array $files = []): AssignmentSubmission
     {
         if (! $assignment->isAvailable() || ! $assignment->isFor($student->id)) {
-            throw ValidationException::withMessages(['text_response' => 'This assignment is not open for you.']);
+            throw ValidationException::withMessages(['text_response' => __('This assignment is not open for you.')]);
         }
 
         $late = $assignment->isPastDue();
 
         if ($late && ! $assignment->allow_late) {
-            throw ValidationException::withMessages(['text_response' => 'The due date has passed and late work is not accepted.']);
+            throw ValidationException::withMessages(['text_response' => __('The due date has passed and late work is not accepted.')]);
         }
 
         $text = trim((string) $text);
@@ -55,8 +55,8 @@ class SubmitAssignment
 
         if ($text === '' && $files === []) {
             throw ValidationException::withMessages(['text_response' => $type->allowsFiles() && ! $type->allowsText()
-                ? 'Attach at least one file.'
-                : 'Write your answer or attach a file.']);
+                ? __('Attach at least one file.')
+                : __('Write your answer or attach a file.')]);
         }
 
         $school = $this->currentSchool->require();
@@ -70,7 +70,7 @@ class SubmitAssignment
                     ->max('attempt_number');
 
                 if ((int) $previous >= $assignment->max_attempts) {
-                    throw ValidationException::withMessages(['text_response' => 'You have used all your attempts for this assignment.']);
+                    throw ValidationException::withMessages(['text_response' => __('You have used all your attempts for this assignment.')]);
                 }
 
                 $submission = AssignmentSubmission::create([

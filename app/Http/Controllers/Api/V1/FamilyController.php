@@ -26,7 +26,7 @@ class FamilyController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        abort_unless($this->access->isParent(), 403, 'Only parents can use this.');
+        abort_unless($this->access->isParent(), 403, __('Only parents can use this.'));
 
         return response()->json(['data' => $this->access->links($request->user())->map(fn ($link) => [
             'id' => $link->student_id,

@@ -11,11 +11,12 @@ use Illuminate\Support\Facades\Route;
 | Mobile app API, version 1. Sign in with POST /api/v1/auth/token and send
 | the token as "Authorization: Bearer …". School-scoped endpoints take the
 | school in the X-School-Id header (optional for users of one school).
+| Messages follow Accept-Language (en, am), then the user's saved language.
 */
-Route::prefix('v1')->name('api.v1.')->group(function () {
+Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function () {
     Route::post('/auth/token', [AuthController::class, 'token'])->middleware('throttle:6,1')->name('auth.token');
 
-    Route::middleware(['auth:sanctum', 'api.active', 'throttle:120,1'])->group(function () {
+    Route::middleware(['auth:sanctum', 'api.active', 'api.locale', 'throttle:120,1'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
 

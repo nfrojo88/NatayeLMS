@@ -85,7 +85,7 @@ class WorkController extends Controller
 
         $submission = $submit->handle($assignment, $student, $request->input('text_response'), $request->file('files', []));
 
-        return back()->with('status', $submission->is_late ? 'Submitted (late).' : 'Submitted. Your teacher will grade it.');
+        return back()->with('status', $submission->is_late ? __('Submitted (late).') : __('Submitted. Your teacher will grade it.'));
     }
 
     public function quiz(Assessment $assessment): View
@@ -126,7 +126,7 @@ class WorkController extends Controller
         $request->validate(['answers' => ['nullable', 'array']]);
         $quiz->submit($attempt, (array) $request->input('answers', []));
 
-        return redirect()->route('learn.quizzes.show', $assessment)->with('status', 'Quiz submitted.');
+        return redirect()->route('learn.quizzes.show', $assessment)->with('status', __('Quiz submitted.'));
     }
 
     public function results(): View

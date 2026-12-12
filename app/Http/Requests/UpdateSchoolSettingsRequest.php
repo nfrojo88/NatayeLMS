@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Domains\Localization\Locales;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateSchoolSettingsRequest extends FormRequest
 {
@@ -28,6 +30,7 @@ class UpdateSchoolSettingsRequest extends FormRequest
             'settings' => ['array'],
             'settings.campuses_enabled' => ['boolean'],
             'settings.allow_late_submissions' => ['boolean'],
+            'settings.default_locale' => ['nullable', Rule::in(array_keys(Locales::SUPPORTED))],
         ];
     }
 }

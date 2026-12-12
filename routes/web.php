@@ -5,6 +5,7 @@ use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
@@ -37,6 +38,8 @@ use App\Http\Controllers\SchoolSelectionController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
 
 // Invitation links (signed, valid for a limited time).
 Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {

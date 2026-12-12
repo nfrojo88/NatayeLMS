@@ -16,11 +16,11 @@ enum LessonContentType: string
     public function label(): string
     {
         return match ($this) {
-            self::Text => 'Text',
-            self::File => 'File',
-            self::Link => 'Link',
-            self::Mixed => 'Text, files and links',
-            self::Video => 'Video',
+            self::Text => __('Text'),
+            self::File => __('File'),
+            self::Link => __('Link'),
+            self::Mixed => __('Text, files and links'),
+            self::Video => __('Video'),
         };
     }
 }

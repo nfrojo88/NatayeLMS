@@ -33,7 +33,7 @@ class AuthController extends Controller
         }
 
         if (! $user->isActive()) {
-            throw ValidationException::withMessages(['email' => 'Your account has been suspended.']);
+            throw ValidationException::withMessages(['email' => __('Your account has been suspended.')]);
         }
 
         $token = $user->createToken($data['device_name'], ['*'], now()->addMinutes((int) config('sanctum.expiration')));
@@ -54,7 +54,7 @@ class AuthController extends Controller
             $token->delete();
         }
 
-        return response()->json(['message' => 'Signed out.']);
+        return response()->json(['message' => __('Signed out.')]);
     }
 
     public function me(Request $request): JsonResponse
