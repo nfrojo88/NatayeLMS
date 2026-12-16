@@ -243,6 +243,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 15 | Live lessons ✅: teachers schedule online or in-room lessons, students get a join button when it starts |
 | 16 | Brand interface refresh ✅: Nataye brand look, sidebar navigation, dark theme, new sign-in and dashboard, branded error pages |
 | 17 | Quick search ✅: find any student, parent, staff member, class or section from the top bar |
+| 18 | Install on phones ✅: add Nataye to a phone's home screen like an app, with an offline page |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

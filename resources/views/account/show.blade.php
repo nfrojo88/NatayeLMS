@@ -123,5 +123,25 @@
                 </ul>
             @endif
         </x-panel>
+
+        <x-panel id="install" :title="__('Use Nataye like an app')" :description="__('Add Nataye to your phone\'s home screen. It opens full screen, like an app, and needs no app store.')">
+            <div class="grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                    <p class="font-semibold text-slate-800">{{ __('Android (Chrome)') }}</p>
+                    <ol class="mt-1 list-decimal space-y-1 pl-5 text-slate-600">
+                        <li>{{ __('Open Nataye in Chrome and sign in.') }}</li>
+                        <li>{{ __('Tap “Install the app on this device” in the menu, or Chrome\'s ⋮ menu, then “Install app”.') }}</li>
+                    </ol>
+                </div>
+                <div>
+                    <p class="font-semibold text-slate-800">{{ __('iPhone and iPad (Safari)') }}</p>
+                    <ol class="mt-1 list-decimal space-y-1 pl-5 text-slate-600">
+                        <li>{{ __('Open Nataye in Safari and sign in.') }}</li>
+                        <li>{{ __('Tap the Share button, then “Add to Home Screen”.') }}</li>
+                    </ol>
+                </div>
+            </div>
+            <p class="mt-4 text-xs text-slate-500">{{ __('Nothing about your school is saved on the phone: pages always load fresh, so sign out on a shared phone as usual.') }}</p>
+        </x-panel>
     </div>
 </x-layouts.app>

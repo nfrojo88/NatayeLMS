@@ -120,3 +120,32 @@ document.addEventListener('keydown', (event) => {
         window.location.href = link.href;
     }
 });
+
+// Installable app (Decision #85): the service worker caches only the offline
+// page and built files, never school pages.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+// "Install the app" button, shown only when the browser offers installing.
+let installPrompt = null;
+const installButtons = document.querySelectorAll('[data-install-app]');
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButtons.forEach((button) => { button.hidden = false; });
+});
+installButtons.forEach((button) => {
+    button.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButtons.forEach((b) => { b.hidden = true; });
+    });
+});
+window.addEventListener('appinstalled', () => {
+    installButtons.forEach((button) => { button.hidden = true; });
+});

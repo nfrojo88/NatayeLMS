@@ -48,6 +48,11 @@
                     <span class="hidden dark:inline">{{ __('Light mode') }}</span>
                 </span>
             </button>
+            <button type="button" data-install-app hidden
+                    class="flex w-full items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:border-indigo-300">
+                <x-icon name="device" class="h-4 w-4" />
+                <span>{{ __('Install the app on this device') }}</span>
+            </button>
         </div>
     </aside>
 

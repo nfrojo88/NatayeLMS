@@ -135,6 +135,7 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 - [ ] `/api/*` is served over **HTTPS only**; API tokens are bearer secrets
 - [ ] Real SMTP settings (`MAIL_MAILER=smtp`, sender address on the school's or platform's domain, SPF/DKIM set)
 - [ ] `storage/` and `bootstrap/cache/` writable by the web user only; `storage/app/private` **not** web-accessible
+- [ ] `/sw.js` is served with `Cache-Control: no-cache` (so a new version of the service worker reaches phones at once) and `/manifest.webmanifest` as `application/manifest+json`; the site must be on HTTPS for phones to install it (Decision #85)
 - [ ] Deploy steps: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan db:seed --class=AccessSeeder --force`, `php artisan config:cache route:cache view:cache`, `php artisan queue:restart`
 - [ ] Create the first platform admin: `php artisan nataye:platform-admin you@example.com --name="…"`
 - [ ] **Never** run `LocalDemoSeeder` or `migrate:fresh` in production (the demo seeder only runs with `APP_ENV=local`)

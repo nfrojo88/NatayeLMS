@@ -382,6 +382,13 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Results grouped with a count, up to 8 per group, "see all" to the full student or guardian list; clear messages for too-short and no-result searches
 - [x] Safe input: inside the current school only, `%` and `_` matched literally, at most 100 characters, 60 searches a minute
 
+### Phase 18 — Install on phones
+- [x] **Web app manifest** with the Nataye name, navy theme and icons (192 and 512 px, normal and "maskable" for Android, plus an Apple touch icon), opening full screen at the dashboard (Decision #85)
+- [x] **Service worker** that keeps only the offline page and built files; school pages and API answers are never stored on the device
+- [x] **Offline page** in English and Amharic when a page cannot load
+- [x] **"Install the app on this device"** button in the menu, shown only when the browser offers installing; install steps for Android and iPhone on My account
+- [x] Checked in Chrome: the app is installable with no manifest errors, and only the offline page and built files are cached
+
 ---
 
 ## 10. Progress Tracker
@@ -406,3 +413,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 15 | Live lessons | Done — online or in-room lessons scheduled per class, class notified, join link shown to students only when it is time, schedule for guardians, agenda API; 247 tests passing |
 | 16 | Brand interface refresh | Done — Nataye brand fonts, colours and logo, sidebar navigation, dark theme, new sign-in and dashboard, shared components, branded error pages; 251 tests passing |
 | 17 | Quick search | Done — one search box for students, guardians, staff, classes and sections, limited to what each user may see, `/` shortcut; 257 tests passing |
+| 18 | Install on phones | Done — installable web app (manifest, icons, service worker that stores no school pages), offline page in English and Amharic, install steps on My account; 262 tests passing |
