@@ -6,6 +6,7 @@ use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Enrollment;
+use App\Domains\Academics\Models\Section;
 use App\Domains\Communication\Actions\NotifyStudents;
 use App\Domains\Communication\Notifications\SchoolNotification;
 use App\Domains\Meetings\Models\MeetingSlot;
@@ -107,15 +108,29 @@ class MeetingBooking
             ->with(['subject', 'teacher.user'])
             ->get();
 
-        return $offerings->groupBy('teacher_membership_id')
+        $teachers = $offerings->groupBy('teacher_membership_id')
             ->map(function (Collection $taught) {
                 $teacher = $taught->first()->teacher;
                 $teacher->setAttribute('subjects', $taught->pluck('subject.name')->unique()->sort()->values()->join(', '));
+                $teacher->setAttribute('is_homeroom', false);
 
                 return $teacher;
-            })
+            });
+
+        // The section's homeroom teacher, first in the list (Decision #93).
+        $homeroom = Section::whereIn('id', $sectionIds)->whereNotNull('homeroom_membership_id')->with('homeroomTeacher.user')->get()
+            ->mapWithKeys(function (Section $section) use ($teachers) {
+                $teacher = $teachers->get($section->homeroom_membership_id) ?? $section->homeroomTeacher;
+                $subjects = $teachers->has($section->homeroom_membership_id) ? $teacher->getAttribute('subjects') : null;
+                $teacher->setAttribute('subjects', trim(__('Homeroom teacher').($subjects ? ' · '.$subjects : '')));
+                $teacher->setAttribute('is_homeroom', true);
+
+                return [$teacher->id => $teacher];
+            });
+
+        return $homeroom->union($teachers)
             ->filter(fn (SchoolMembership $t) => $t->user !== null)
-            ->sortBy(fn (SchoolMembership $t) => $t->user->name)
+            ->sortBy(fn (SchoolMembership $t) => [$t->getAttribute('is_homeroom') ? 0 : 1, $t->user->name])
             ->values();
     }
 

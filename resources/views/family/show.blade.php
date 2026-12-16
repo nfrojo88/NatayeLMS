@@ -12,6 +12,9 @@
         @include('school.students._photo', ['student' => $student, 'size' => 'h-14 w-14'])
         <span>{{ $enrollment ? $enrollment->section->label().' · '.$enrollment->academicYear->name : __('Not currently enrolled') }}</span>
         <span>{{ __('Admission no. :number', ['number' => $student->admission_number]) }}</span>
+        @if ($enrollment?->section->homeroomTeacher?->user)
+            <span>{{ __('Homeroom teacher: :name', ['name' => $enrollment->section->homeroomTeacher->user->name]) }}</span>
+        @endif
         <a href="{{ route('family.timetable', $student) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
         <a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Report an absence') }}</a>
         <a href="{{ route('family.meetings', $student) }}" class="text-indigo-700 hover:underline">{{ __('Book a meeting') }}</a>

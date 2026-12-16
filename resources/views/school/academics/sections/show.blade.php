@@ -11,6 +11,26 @@
         @endcan
     </div>
 
+    <div class="card mb-6 flex flex-wrap items-center gap-3 p-4 text-sm">
+        <span class="font-medium">{{ __('Homeroom teacher') }}</span>
+        @can('academics.manage')
+            <form method="POST" action="{{ route('school.academics.sections.homeroom', $section) }}" class="flex items-center gap-2">
+                @csrf @method('PUT')
+                <select name="homeroom_membership_id" class="input px-2 py-1 text-sm" data-auto-submit aria-label="{{ __('Homeroom teacher') }}">
+                    <option value="">{{ __('None yet') }}</option>
+                    @foreach ($teachers as $teacher)
+                        <option value="{{ $teacher->id }}" @selected($section->homeroom_membership_id === $teacher->id)>{{ $teacher->user->name }}</option>
+                    @endforeach
+                </select>
+                <noscript><button class="text-xs text-indigo-700">{{ __('Save') }}</button></noscript>
+            </form>
+            @error('homeroom_membership_id') <span class="text-red-600">{{ $message }}</span> @enderror
+        @else
+            <span>{{ $section->homeroomTeacher?->user?->name ?? __('None yet') }}</span>
+        @endcan
+        <span class="text-xs text-slate-500">{{ __('Follows the whole section: attendance in every subject, families and meetings.') }}</span>
+    </div>
+
     <div class="grid gap-6 lg:grid-cols-2">
         <x-panel :title="__('Subjects and teachers')">
             @if ($offerings->isEmpty())

@@ -35,6 +35,7 @@ use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\Classroom\DiaryController;
 use App\Http\Controllers\School\DataChecksController;
 use App\Http\Controllers\School\FollowUpController;
+use App\Http\Controllers\School\HomeroomController;
 use App\Http\Controllers\School\ImportController;
 use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
@@ -97,6 +98,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Gaps in the school's records (Phase 21).
         Route::get('/data-checks', DataChecksController::class)->name('school.data-checks');
         Route::get('/follow-up', FollowUpController::class)->name('school.follow-up');
+        Route::get('/homeroom', HomeroomController::class)->name('school.homeroom');
 
         // Parent–teacher meeting times (Phase 23).
         Route::prefix('meetings')->name('school.meetings.')->middleware('can:attendance.record')->group(function () {
@@ -154,6 +156,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/subjects', [SubjectController::class, 'store'])->name('subjects.store');
                 Route::put('/subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
                 Route::post('/sections', [SectionController::class, 'store'])->name('sections.store');
+                Route::put('/sections/{section}/homeroom', [SectionController::class, 'updateHomeroom'])->name('sections.homeroom');
                 Route::post('/sections/{section}/offerings', [OfferingController::class, 'store'])->name('offerings.store');
                 Route::put('/offerings/{offering}/teacher', [OfferingController::class, 'updateTeacher'])->name('offerings.teacher');
                 Route::delete('/offerings/{offering}', [OfferingController::class, 'destroy'])->name('offerings.destroy');

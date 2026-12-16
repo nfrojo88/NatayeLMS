@@ -257,6 +257,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 23 | Parent–teacher meetings ✅: teachers offer times, parents book and cancel from their phone |
 | 24 | Learning progress ✅: teachers see who finished each online lesson; parents see their child's progress |
 | 25 | Class diary ✅: what each class covered and the homework, so students who were away can catch up |
+| 26 | Homeroom teachers ✅: one class teacher per section who sees every subject and is the families' first contact |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

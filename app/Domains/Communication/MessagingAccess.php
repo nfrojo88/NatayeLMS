@@ -5,6 +5,7 @@ namespace App\Domains\Communication;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Enrollment;
+use App\Domains\Academics\Models\Section;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Communication\Models\Conversation;
 use App\Domains\Communication\Models\ConversationParticipant;
@@ -149,9 +150,11 @@ class MessagingAccess
 
     private function teaches(SchoolMembership $membership, Student $student): bool
     {
-        return ClassOffering::where('teacher_membership_id', $membership->id)
-            ->whereIn('section_id', Enrollment::where('student_id', $student->id)->where('status', EnrollmentStatus::Active)->select('section_id'))
-            ->exists();
+        $sections = Enrollment::where('student_id', $student->id)->where('status', EnrollmentStatus::Active)->select('section_id');
+
+        // Teachers of the student's classes, and the section's homeroom teacher (Decision #93).
+        return ClassOffering::where('teacher_membership_id', $membership->id)->whereIn('section_id', $sections)->exists()
+            || Section::where('homeroom_membership_id', $membership->id)->whereIn('id', $sections)->exists();
     }
 
     /**
@@ -164,7 +167,9 @@ class MessagingAccess
         $students = Student::query()
             ->when($only, fn ($q) => $q->whereKey($only->id))
             ->when(! $membership->hasPermission('students.view'), fn ($q) => $q->whereIn('id', Enrollment::where('status', EnrollmentStatus::Active)
-                ->whereIn('section_id', ClassOffering::where('teacher_membership_id', $membership->id)->select('section_id'))
+                ->where(fn ($q) => $q
+                    ->whereIn('section_id', ClassOffering::where('teacher_membership_id', $membership->id)->select('section_id'))
+                    ->orWhereIn('section_id', Section::where('homeroom_membership_id', $membership->id)->select('id')))
                 ->select('student_id')))
             ->select('id');
 
@@ -188,17 +193,24 @@ class MessagingAccess
         return $this->guardians->links($user)
             ->when($only, fn (Collection $links) => $links->where('student_id', $only->id))
             ->flatMap(function (StudentGuardian $link) {
-                return ClassOffering::whereIn('section_id', Enrollment::where('student_id', $link->student_id)->where('status', EnrollmentStatus::Active)->select('section_id'))
+                $sections = Enrollment::where('student_id', $link->student_id)->where('status', EnrollmentStatus::Active)->select('section_id');
+                $subjects = ClassOffering::whereIn('section_id', $sections)
                     ->whereNotNull('teacher_membership_id')
                     ->with(['subject', 'teacher.user'])
                     ->get()
-                    ->filter(fn (ClassOffering $offering) => $offering->teacher?->hasPermission('messages.send'))
                     ->groupBy('teacher_membership_id')
-                    ->map(fn (Collection $offerings) => [
-                        'student' => $link->student,
-                        'user' => $offerings->first()->teacher->user,
-                        'detail' => $offerings->pluck('subject.name')->sort()->join(', '),
-                    ])
+                    ->map(fn (Collection $offerings) => ['teacher' => $offerings->first()->teacher, 'detail' => $offerings->pluck('subject.name')->sort()->join(', ')]);
+
+                // The homeroom teacher is listed first (Decision #93).
+                $homeroom = Section::whereIn('id', $sections)->whereNotNull('homeroom_membership_id')->with('homeroomTeacher.user')->get()
+                    ->mapWithKeys(fn (Section $section) => [$section->homeroom_membership_id => [
+                        'teacher' => $section->homeroomTeacher,
+                        'detail' => trim(__('Homeroom teacher').(isset($subjects[$section->homeroom_membership_id]) ? ' · '.$subjects[$section->homeroom_membership_id]['detail'] : '')),
+                    ]]);
+
+                return $homeroom->union($subjects)
+                    ->filter(fn (array $row) => $row['teacher']?->hasPermission('messages.send') && $row['teacher']->user !== null)
+                    ->map(fn (array $row) => ['student' => $link->student, 'user' => $row['teacher']->user, 'detail' => $row['detail']])
                     ->values();
             });
     }

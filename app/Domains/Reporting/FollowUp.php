@@ -6,6 +6,7 @@ use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Enrollment;
+use App\Domains\Academics\Models\Section;
 use App\Domains\Assignments\Enums\AssignmentStatus;
 use App\Domains\Assignments\Models\Assignment;
 use App\Domains\Assignments\Models\AssignmentSubmission;
@@ -99,14 +100,12 @@ class FollowUp
             return collect();
         }
 
-        $own = ClassOffering::where('academic_year_id', $year->id)
-            ->where('teacher_membership_id', $membership->id)
-            ->get(['id', 'section_id']);
+        $own = $this->ownOfferingIds($membership, $year);
 
         $attendance = $scope['attendance'] === null ? collect()
-            : $this->attendance($year, $window, $scope['attendance'] === 'own' ? $own->pluck('id') : null);
+            : $this->attendance($year, $window, $scope['attendance'] === 'own' ? $own : null);
         $missing = $scope['work'] === null ? collect()
-            : $this->missingWork($year, $window, $scope['work'] === 'own' ? $own->pluck('id') : null);
+            : $this->missingWork($year, $window, $scope['work'] === 'own' ? $own : null);
 
         // Only students still in a section of the current year count.
         $students = Enrollment::where('academic_year_id', $year->id)
@@ -116,43 +115,83 @@ class FollowUp
             ->pluck('student_id')
             ->unique();
 
-        $c = config('followup');
-
-        return $students->map(function (int $id) use ($attendance, $missing, $c) {
-            $a = $attendance->get($id);
-            $absentDays = (int) ($a->absent_days ?? 0);
-            $late = (int) ($a->late ?? 0);
-            $counted = (int) ($a->present ?? 0) + $late + (int) ($a->absent ?? 0);
-            $rate = $counted > 0 ? (int) floor(((int) ($a->present ?? 0) + $late) * 100 / $counted) : null;
-            $work = (int) $missing->get($id, 0);
-
-            $reasons = [];
-            if ($absentDays >= $c['absent_days']) {
-                $reasons[] = 'absent';
-            }
-            if ($rate !== null && $counted >= $c['min_marks'] && $rate < $c['rate_below']) {
-                $reasons[] = 'rate';
-            }
-            if ($late >= $c['late']) {
-                $reasons[] = 'late';
-            }
-            if ($work >= $c['missing_work']) {
-                $reasons[] = 'work';
-            }
-
-            return [
-                'student_id' => $id,
-                'absent_days' => $absentDays,
-                'rate' => $rate,
-                'late' => $late,
-                'missing' => $work,
-                'reasons' => $reasons,
-                'weight' => count($reasons) * 1000 + $absentDays * 10 + $work,
-            ];
-        })
+        return $students->map(fn (int $id) => $this->row($id, $attendance->get($id), (int) $missing->get($id, 0)))
             ->filter(fn (array $row) => $row['reasons'] !== [])
             ->sortByDesc('weight')
             ->values();
+    }
+
+    /**
+     * The same figures for given students, counted from all their section's
+     * classes, flagged or not: for a homeroom teacher's section (Decision #93).
+     *
+     * @param  Collection<int, int>  $studentIds
+     * @param  Collection<int, int>  $offeringIds
+     * @return Collection<int, array{student_id: int, absent_days: int, rate: ?int, late: int, missing: int, reasons: list<string>, weight: int}>
+     */
+    public function forStudents(Collection $studentIds, Collection $offeringIds): Collection
+    {
+        $year = AcademicYear::where('is_current', true)->first();
+        $window = $this->window($year);
+
+        if ($window === null || $studentIds->isEmpty()) {
+            return collect();
+        }
+
+        $attendance = $this->attendance($year, $window, $offeringIds);
+        $missing = $this->missingWork($year, $window, $offeringIds);
+
+        return $studentIds->mapWithKeys(fn (int $id) => [$id => $this->row($id, $attendance->get($id), (int) $missing->get($id, 0))]);
+    }
+
+    /**
+     * Classes a member counts as their own: those they teach, and every
+     * class of the sections they are homeroom teacher of.
+     *
+     * @return Collection<int, int>
+     */
+    public function ownOfferingIds(SchoolMembership $membership, AcademicYear $year): Collection
+    {
+        return ClassOffering::where('academic_year_id', $year->id)
+            ->where(fn ($q) => $q->where('teacher_membership_id', $membership->id)
+                ->orWhereIn('section_id', Section::where('homeroom_membership_id', $membership->id)->where('academic_year_id', $year->id)->select('id')))
+            ->pluck('id');
+    }
+
+    /**
+     * @return array{student_id: int, absent_days: int, rate: ?int, late: int, missing: int, reasons: list<string>, weight: int}
+     */
+    private function row(int $id, ?object $a, int $work): array
+    {
+        $c = config('followup');
+        $absentDays = (int) ($a->absent_days ?? 0);
+        $late = (int) ($a->late ?? 0);
+        $counted = (int) ($a->present ?? 0) + $late + (int) ($a->absent ?? 0);
+        $rate = $counted > 0 ? (int) floor(((int) ($a->present ?? 0) + $late) * 100 / $counted) : null;
+
+        $reasons = [];
+        if ($absentDays >= $c['absent_days']) {
+            $reasons[] = 'absent';
+        }
+        if ($rate !== null && $counted >= $c['min_marks'] && $rate < $c['rate_below']) {
+            $reasons[] = 'rate';
+        }
+        if ($late >= $c['late']) {
+            $reasons[] = 'late';
+        }
+        if ($work >= $c['missing_work']) {
+            $reasons[] = 'work';
+        }
+
+        return [
+            'student_id' => $id,
+            'absent_days' => $absentDays,
+            'rate' => $rate,
+            'late' => $late,
+            'missing' => $work,
+            'reasons' => $reasons,
+            'weight' => count($reasons) * 1000 + $absentDays * 10 + $work,
+        ];
     }
 
     /**

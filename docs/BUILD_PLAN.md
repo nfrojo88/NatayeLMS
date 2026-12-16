@@ -428,6 +428,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] App API: `GET /api/v1/student/diary` and `GET /api/v1/children/{student}/diary`
 - [x] Demo data has three Mathematics diary entries
 
+### Phase 26 — Homeroom teachers
+- [x] **Homeroom teacher per section** (`sections.homeroom_membership_id`), chosen on the section page by `academics.manage` from Teacher-role staff (Decision #93)
+- [x] **My homeroom** page: today's marks and the last 30 days in every subject, missing work and verified parents per student
+- [x] Follow-up list, messages and meeting booking include the homeroom teacher's whole section; parents see the homeroom teacher first and on the child's page
+- [x] Data check "Sections without a homeroom teacher"; demo section A has one
+
 ---
 
 ## 10. Progress Tracker
@@ -460,3 +466,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 23 | Parent–teacher meetings | Done — teachers offer times, parents book one per teacher and child, either side cancels, notifications, dashboard, 12-month retention; 287 tests passing |
 | 24 | Learning progress | Done — per-class lesson progress grid for teachers, course progress for parents with academic access; 290 tests passing |
 | 25 | Class diary | Done — what each class covered and the homework, for teachers, students and parents (web and app API); 293 tests passing |
+| 26 | Homeroom teachers | Done — one class teacher per section who follows every subject and is the families' first contact; 296 tests passing |

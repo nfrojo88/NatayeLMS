@@ -37,6 +37,7 @@ class DataChecks
         'links_waiting' => 'guardians.manage',
         'guardians_without_email' => 'guardians.manage',
         'classes_without_teacher' => 'academics.manage',
+        'sections_without_homeroom' => 'academics.manage',
         'sections_without_timetable' => 'timetable.manage',
         'sections_over_capacity' => 'students.manage',
         'staff_not_signed_in' => 'staff.view',
@@ -176,6 +177,23 @@ class DataChecks
             (clone $query)->count(),
             $query->with(['subject', 'section.grade'])->limit(self::SAMPLE)->get()
                 ->map(fn (ClassOffering $o) => ['label' => $o->label(), 'url' => route('school.academics.sections.show', $o->section_id)]),
+        );
+    }
+
+    private function sectionsWithoutHomeroom(?AcademicYear $year): ?array
+    {
+        if ($year === null) {
+            return null;
+        }
+
+        $query = Section::where('academic_year_id', $year->id)->where('status', 'active')->whereNull('homeroom_membership_id');
+
+        return $this->check(
+            __('Sections without a homeroom teacher'),
+            __('The homeroom teacher follows the whole section and is the first contact for its families.'),
+            (clone $query)->count(),
+            $query->with('grade')->limit(self::SAMPLE)->get()
+                ->map(fn (Section $s) => ['label' => $s->label(), 'url' => route('school.academics.sections.show', $s)]),
         );
     }
 

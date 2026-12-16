@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SectionController extends Controller
@@ -37,7 +38,7 @@ class SectionController extends Controller
 
     public function show(Section $section): View
     {
-        $section->load(['grade', 'academicYear.terms']);
+        $section->load(['grade', 'academicYear.terms', 'homeroomTeacher.user']);
 
         return view('school.academics.sections.show', [
             'section' => $section,
@@ -46,6 +47,23 @@ class SectionController extends Controller
             'subjects' => Subject::where('status', 'active')->orderBy('name')->get(),
             'teachers' => self::teacherOptions(),
         ]);
+    }
+
+    /**
+     * Choose the section's homeroom teacher, or none (Decision #93).
+     */
+    public function updateHomeroom(Request $request, Section $section): RedirectResponse
+    {
+        $data = $request->validate(['homeroom_membership_id' => ['nullable', 'integer']]);
+        $id = $data['homeroom_membership_id'] ?? null;
+
+        if ($id !== null && ! self::teacherOptions()->contains('id', $id)) {
+            throw ValidationException::withMessages(['homeroom_membership_id' => __('Choose a member of staff with the Teacher role.')]);
+        }
+
+        $section->update(['homeroom_membership_id' => $id]);
+
+        return back()->with('status', __('Homeroom teacher saved.'));
     }
 
     /**

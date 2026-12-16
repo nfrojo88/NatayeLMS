@@ -454,7 +454,7 @@ class LocalDemoSeeder extends Seeder
             ->map(fn ($s) => Subject::create(['name' => $s[0], 'code' => $s[1]]));
 
         $grade1 = Grade::where('grade_number', 1)->firstOrFail();
-        $sectionA = Section::create(['academic_year_id' => $year->id, 'grade_id' => $grade1->id, 'name' => 'A', 'capacity' => 40, 'room' => '101']);
+        $sectionA = Section::create(['academic_year_id' => $year->id, 'grade_id' => $grade1->id, 'name' => 'A', 'capacity' => 40, 'room' => '101', 'homeroom_membership_id' => $teacher->id]);
         Section::create(['academic_year_id' => $year->id, 'grade_id' => $grade1->id, 'name' => 'B', 'capacity' => 40, 'room' => '102']);
 
         $offerings = app(SaveClassOffering::class);

@@ -55,7 +55,7 @@ class FamilyController extends Controller
         $link = $this->access->link($request->user(), $student) ?? abort(404);
         $academic = $link->can_view_academic;
 
-        $enrollment = $student->enrollments()->where('status', EnrollmentStatus::Active)->with(['section.grade', 'academicYear'])->first();
+        $enrollment = $student->enrollments()->where('status', EnrollmentStatus::Active)->with(['section.grade', 'section.homeroomTeacher.user', 'academicYear'])->first();
         $records = AttendanceRecord::where('student_id', $student->id)
             ->whereHas('session', fn (Builder $q) => $q->where('status', '!=', AttendanceSessionStatus::Draft)
                 ->when($enrollment, fn (Builder $q) => $q->where('academic_year_id', $enrollment->academic_year_id)));
