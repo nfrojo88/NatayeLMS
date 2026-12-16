@@ -40,6 +40,7 @@ use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Actions\RecordLessonProgress;
 use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Enums\LiveLessonMode;
+use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\Meetings\MeetingBooking;
@@ -99,6 +100,7 @@ class LocalDemoSeeder extends Seeder
             $this->absenceNotes($school);
             $this->liveLessons($school, $teacher);
             $this->meetings($school, $teacher);
+            $this->diary($school, $teacher);
         });
     }
 
@@ -150,6 +152,40 @@ class LocalDemoSeeder extends Seeder
             'ends_at' => $start->addMinutes(40),
             'created_by_membership_id' => $teacher->id,
         ]);
+    }
+
+    /**
+     * Class diary entries for Mathematics on the last school days.
+     */
+    private function diary(School $school, SchoolMembership $teacher): void
+    {
+        if (ClassDiaryEntry::exists()) {
+            return;
+        }
+
+        $math = ClassOffering::where('teacher_membership_id', $teacher->id)
+            ->whereHas('subject', fn ($q) => $q->where('code', 'MATH'))->firstOrFail();
+        $year = $math->academicYear;
+        $entries = [
+            ['Counting to 20 with bottle tops', 'Most students counted to 20 without help.', 'Count 20 things at home and draw them.'],
+            ['Counting to 10 again', null, null],
+            ['Numbers 1 to 10: writing them', 'We practised writing 6 and 9.', 'Write the numbers 1 to 10 three times.'],
+        ];
+
+        $day = $school->today();
+        foreach ($entries as [$topic, $notes, $homework]) {
+            while ($day->isWeekend()) {
+                $day = $day->subDay();
+            }
+            if ($day->lt($year->start_date)) {
+                break;
+            }
+            ClassDiaryEntry::create([
+                'class_offering_id' => $math->id, 'entry_date' => $day->toDateString(), 'topic' => $topic,
+                'notes' => $notes, 'homework' => $homework, 'written_by_membership_id' => $teacher->id,
+            ]);
+            $day = $day->subDay();
+        }
     }
 
     /**

@@ -422,6 +422,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Online lessons** on the parent's child page for guardians with academic access: lessons finished per course and the next lesson
 - [x] Demo data has students at different points of the Mathematics course
 
+### Phase 25 — Class diary
+- [x] **Class diary** (`class_diary_entries`): one entry per class and day with what was covered, notes and homework; written up to 30 days back by whoever teaches the class; latest entries on the class page (Decision #92)
+- [x] **Students** read the last 14 days of their classes (new "Class diary" menu item); **guardians with academic access** from the child's page
+- [x] App API: `GET /api/v1/student/diary` and `GET /api/v1/children/{student}/diary`
+- [x] Demo data has three Mathematics diary entries
+
 ---
 
 ## 10. Progress Tracker
@@ -453,3 +459,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 22 | Students to follow up | Done — often absent, low attendance, often late or missing work over 30 days; whole school or own classes; dashboard alert; 283 tests passing |
 | 23 | Parent–teacher meetings | Done — teachers offer times, parents book one per teacher and child, either side cancels, notifications, dashboard, 12-month retention; 287 tests passing |
 | 24 | Learning progress | Done — per-class lesson progress grid for teachers, course progress for parents with academic access; 290 tests passing |
+| 25 | Class diary | Done — what each class covered and the homework, for teachers, students and parents (web and app API); 293 tests passing |

@@ -66,6 +66,21 @@
             </x-panel>
         @endcan
 
+        <x-panel :title="__('Class diary')">
+            @if ($diary->isEmpty())
+                <p class="text-sm text-slate-500">{{ __('No diary entries yet.') }}</p>
+            @else
+                <ul class="divide-y divide-slate-100 text-sm">
+                    @foreach ($diary as $entry)
+                        <li class="py-2"><span class="tabular-nums text-xs text-slate-500">{{ $entry->entry_date->translatedFormat('D M j') }}</span> · {{ $entry->topic }}</li>
+                    @endforeach
+                </ul>
+            @endif
+            <a href="{{ route('school.classes.diary', $offering) }}" class="mt-3 inline-block text-sm font-medium text-indigo-700 hover:underline">
+                @can('teach', $offering) {{ __('Write in the diary') }} @else {{ __('Open the diary') }} @endcan →
+            </a>
+        </x-panel>
+
         @can('teach', $offering)
             <x-panel :title="__('Live lessons')">
                 @error('lesson') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror

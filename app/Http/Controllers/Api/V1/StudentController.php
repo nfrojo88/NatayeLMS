@@ -13,6 +13,8 @@ use App\Domains\Grading\Enums\ResultStatus;
 use App\Domains\Grading\Models\ReportCard;
 use App\Domains\Grading\Models\StudentSubjectResult;
 use App\Domains\Learning\Actions\RecordLessonProgress;
+use App\Domains\Learning\ClassDiary;
+use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Learning\Models\Lesson;
@@ -211,6 +213,14 @@ class StudentController extends Controller
                     'published_at' => $c->published_at?->toIso8601String(),
                 ])->values(),
         ];
+    }
+
+    /**
+     * The class diary of the last 14 days (Decision #92).
+     */
+    public function diary(ClassDiary $diary): JsonResponse
+    {
+        return response()->json(['data' => $diary->forStudent($this->student())->map(fn (ClassDiaryEntry $e) => ClassDiary::json($e))->values()]);
     }
 
     public function agenda(Agenda $agenda): JsonResponse

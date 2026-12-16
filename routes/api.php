@@ -38,6 +38,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
                 Route::get('/results', [StudentController::class, 'results'])->name('results');
                 Route::get('/timetable', [StudentController::class, 'timetable'])->name('timetable');
                 Route::get('/agenda', [StudentController::class, 'agenda'])->name('agenda');
+                Route::get('/diary', [StudentController::class, 'diary'])->name('diary');
             });
 
             Route::get('/children', [FamilyController::class, 'index'])->name('children.index');
@@ -45,6 +46,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/children/{student}/timetable', [FamilyController::class, 'timetable'])->name('children.timetable');
             Route::get('/children/{student}/agenda', [FamilyController::class, 'agenda'])->name('children.agenda');
             Route::get('/children/{student}/absences', [FamilyController::class, 'absences'])->name('children.absences');
+            Route::get('/children/{student}/diary', [FamilyController::class, 'diary'])->name('children.diary');
             Route::post('/children/{student}/absences', [FamilyController::class, 'reportAbsence'])->middleware('throttle:10,1')->name('children.absences.store');
 
             Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');

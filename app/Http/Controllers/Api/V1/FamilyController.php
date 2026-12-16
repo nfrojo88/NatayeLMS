@@ -10,6 +10,8 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
+use App\Domains\Learning\ClassDiary;
+use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
@@ -47,6 +49,17 @@ class FamilyController extends Controller
         $link = $this->access->link($request->user(), $student) ?? abort(404);
 
         return response()->json(StudentController::agendaJson($agenda, $currentSchool->require(), $student, (bool) $link->can_view_academic));
+    }
+
+    /**
+     * The child's class diary, for guardians with academic access (Decision #92).
+     */
+    public function diary(Request $request, Student $student, ClassDiary $diary): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+        abort_unless($link->can_view_academic, 403, __('The school has not given you access to coursework for this child.'));
+
+        return response()->json(['data' => $diary->forStudent($student)->map(fn (ClassDiaryEntry $e) => ClassDiary::json($e))->values()]);
     }
 
     public function absences(Request $request, Student $student): JsonResponse

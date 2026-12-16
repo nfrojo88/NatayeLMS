@@ -9,6 +9,7 @@ use App\Domains\Assignments\Models\Assignment;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\Tenancy\CurrentSchool;
@@ -86,6 +87,7 @@ class ClassController extends Controller
             'liveLessons' => Gate::allows('teach', $offering)
                 ? LiveLesson::where('class_offering_id', $offering->id)->where('ends_at', '>', now()->subDays(7))->orderBy('starts_at')->limit(20)->get()
                 : collect(),
+            'diary' => ClassDiaryEntry::where('class_offering_id', $offering->id)->orderByDesc('entry_date')->limit(3)->get(),
             'assessments' => Gate::allows('manageAssessments', $offering)
                 ? Assessment::where('class_offering_id', $offering->id)->with('term')->latest()->limit(10)->get()
                 : collect(),

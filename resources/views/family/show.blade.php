@@ -15,6 +15,9 @@
         <a href="{{ route('family.timetable', $student) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
         <a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Report an absence') }}</a>
         <a href="{{ route('family.meetings', $student) }}" class="text-indigo-700 hover:underline">{{ __('Book a meeting') }}</a>
+        @if ($link->can_view_academic)
+            <a href="{{ route('family.diary', $student) }}" class="text-indigo-700 hover:underline">{{ __('Class diary') }}</a>
+        @endif
         @if ($showMessages ?? false)
             <a href="{{ route('messages.create', ['student' => $student->id]) }}" class="text-indigo-700 hover:underline">{{ __('Message a teacher') }}</a>
         @endif
