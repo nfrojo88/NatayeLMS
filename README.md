@@ -245,6 +245,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 17 | Quick search ✅: find any student, parent, staff member, class or section from the top bar |
 | 18 | Install on phones ✅: add Nataye to a phone's home screen like an app, with an offline page |
 | 19 | Announcement read receipts ✅: see which parents, students and staff have read a notice, and who to call |
+| 20 | Printable paper sheets ✅: attendance registers, class lists and mark sheets for days without internet or power |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

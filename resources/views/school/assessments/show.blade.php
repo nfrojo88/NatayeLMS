@@ -22,6 +22,7 @@
     @endif
 
     <div class="mb-6 flex flex-wrap gap-3">
+        <a href="{{ route('school.assessments.print', $assessment) }}" class="btn btn-secondary">{{ __('Print mark sheet') }}</a>
         @unless ($final)
             <a href="{{ route('school.assessments.edit', $assessment) }}" class="btn btn-secondary">{{ __('Edit details') }}</a>
         @endunless

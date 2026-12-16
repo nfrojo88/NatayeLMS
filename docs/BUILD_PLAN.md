@@ -395,6 +395,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **"Read by"** column on the manage list; **"New"** marker for readers on announcements they have not opened; readers are told the school can see they opened it
 - [x] Read records removed after 12 months by `nataye:retention` (policy table updated)
 
+### Phase 20 — Printable paper sheets
+- [x] **Monthly attendance register** per class: the class's school days only (timetabled weekdays, inside the academic year, no holidays or closures), month by month, A4 landscape, with the P / A / L / E key and a signature line (Decision #87)
+- [x] **Class list** per section with admission numbers, subjects and teachers; guardian names and phones only for staff who manage guardians
+- [x] **Mark sheet** per exam or test, with the maximum score
+- [x] Printed or saved as PDF from the browser, in English or Amharic; links from the class, section and exam pages; access follows the page each sheet comes from
+
 ---
 
 ## 10. Progress Tracker
@@ -421,3 +427,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 17 | Quick search | Done — one search box for students, guardians, staff, classes and sections, limited to what each user may see, `/` shortcut; 257 tests passing |
 | 18 | Install on phones | Done — installable web app (manifest, icons, service worker that stores no school pages), offline page in English and Amharic, install steps on My account; 262 tests passing |
 | 19 | Announcement read receipts | Done — who has read each announcement by group, who to follow up with, "New" markers, read state in the app API, 12-month retention; 268 tests passing |
+| 20 | Printable paper sheets | Done — monthly attendance registers with only real class days, class lists, mark sheets; A4, English or Amharic, print or save as PDF; 274 tests passing |

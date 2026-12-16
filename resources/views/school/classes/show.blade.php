@@ -12,6 +12,9 @@
     <div class="grid gap-6 lg:grid-cols-2">
         @can('viewAttendance', $offering)
             <x-panel :title="__('Attendance')">
+                <x-slot:actions>
+                    <a href="{{ route('school.classes.print.register', $offering) }}" class="btn btn-secondary btn-sm">{{ __('Print a paper register') }}</a>
+                </x-slot:actions>
                 @can('recordAttendance', $offering)
                     <form method="GET" action="{{ route('school.classes.attendance', $offering) }}" class="mb-4 flex flex-wrap items-end gap-3">
                         <x-field :label="__('Date')" name="date" type="date" :value="$today->toDateString()" :max="$today->toDateString()" />

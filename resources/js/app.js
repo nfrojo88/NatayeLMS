@@ -149,3 +149,8 @@ installButtons.forEach((button) => {
 window.addEventListener('appinstalled', () => {
     installButtons.forEach((button) => { button.hidden = true; });
 });
+
+// Printable sheets: open the browser's print dialog.
+document.querySelectorAll('[data-print]').forEach((button) => {
+    button.addEventListener('click', () => window.print());
+});

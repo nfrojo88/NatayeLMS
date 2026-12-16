@@ -34,6 +34,7 @@ use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
 use App\Http\Controllers\School\PictureController;
+use App\Http\Controllers\School\PrintController;
 use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\SearchController;
 use App\Http\Controllers\School\SettingsController;
@@ -118,6 +119,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::get('/structure', [StructureController::class, 'index'])->name('structure');
                 Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
                 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
+                Route::get('/sections/{section}/print', [PrintController::class, 'classList'])->name('sections.print');
             });
 
             Route::middleware('can:academics.manage')->group(function () {
@@ -202,6 +204,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/', [ClassController::class, 'index'])->name('index');
             Route::get('/{offering}', [ClassController::class, 'show'])->name('show');
             Route::get('/{offering}/attendance', [AttendanceController::class, 'take'])->name('attendance');
+            Route::get('/{offering}/print/register', [PrintController::class, 'register'])->name('print.register');
             Route::post('/{offering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::post('/{offering}/course', [CourseController::class, 'storeForOffering'])->name('course.store');
             Route::post('/{offering}/live-lessons', [LiveLessonController::class, 'store'])->middleware('throttle:20,1')->name('live-lessons.store');
@@ -229,6 +232,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->middleware('signed')->name('submission-files.download');
 
             Route::get('/assessments/{assessment}', [AssessmentController::class, 'show'])->name('assessments.show');
+            Route::get('/assessments/{assessment}/print', [PrintController::class, 'markSheet'])->name('assessments.print');
             Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->name('assessments.edit');
             Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
             Route::post('/assessments/{assessment}/questions', [AssessmentController::class, 'storeQuestion'])->name('assessments.questions.store');

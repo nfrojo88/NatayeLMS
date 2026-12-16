@@ -76,6 +76,9 @@
         </x-panel>
 
         <x-panel :title="__('Students')">
+            <x-slot:actions>
+                <a href="{{ route('school.academics.sections.print', $section) }}" class="btn btn-secondary btn-sm">{{ __('Print class list') }}</a>
+            </x-slot:actions>
             @if ($roster->isEmpty())
                 <p class="text-sm text-slate-500">{{ __('No students enrolled in this section.') }}</p>
             @else
