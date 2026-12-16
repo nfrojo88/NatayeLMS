@@ -70,6 +70,9 @@
         if (Gate::allows('academics.view')) {
             array_unshift($school, ['school.academics.years.index', __('Academics'), 'building', ['school.academics.*', 'school.campuses.*']]);
         }
+        if (\App\Domains\Reporting\DataChecks::available(auth()->user())) {
+            $school[] = ['school.data-checks', __('Data checks'), 'check-badge', ['school.data-checks']];
+        }
         if (Gate::allows('school.settings.manage')) {
             $school[] = ['school.settings.edit', __('Settings'), 'cog', ['school.settings.*']];
         }

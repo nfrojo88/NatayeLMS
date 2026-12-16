@@ -401,6 +401,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Mark sheet** per exam or test, with the maximum score
 - [x] Printed or saved as PDF from the browser, in English or Amharic; links from the class, section and exam pages; access follows the page each sheet comes from
 
+### Phase 21 — Data checks
+- [x] **Data checks** page: ten checks for gaps that stop people using Nataye (no current year or terms, classes without a teacher, students without a section or verified guardian, full sections, links waiting, guardians without email, sections without a timetable, staff never signed in), each with examples and a "Fix" link (Decision #88)
+- [x] Each check shown only to people who may fix it; dashboard alert for school admins when checks need attention
+- [x] Screenshots of the system in `docs/screenshots/`
+
 ---
 
 ## 10. Progress Tracker
@@ -428,3 +433,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 18 | Install on phones | Done — installable web app (manifest, icons, service worker that stores no school pages), offline page in English and Amharic, install steps on My account; 262 tests passing |
 | 19 | Announcement read receipts | Done — who has read each announcement by group, who to follow up with, "New" markers, read state in the app API, 12-month retention; 268 tests passing |
 | 20 | Printable paper sheets | Done — monthly attendance registers with only real class days, class lists, mark sheets; A4, English or Amharic, print or save as PDF; 274 tests passing |
+| 21 | Data checks | Done — ten checks of the school's records with examples and fix links, shown to the people who can fix them, dashboard alert; 278 tests passing |

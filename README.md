@@ -17,6 +17,12 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 | [Decision Log](docs/DECISIONS.md) | Confirmed and proposed decisions, with dates and owners |
 | [Pilot Readiness](docs/PILOT_READINESS.md) | Draft data retention and consent policy, backup and restore runbook, production checklist |
 
+### Screenshots
+
+![Nataye LMS on a computer](docs/screenshots/tour-desktop.png)
+
+![Nataye LMS on phones](docs/screenshots/tour-phone.png)
+
 ---
 
 ## Key Capabilities
@@ -246,6 +252,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 18 | Install on phones ✅: add Nataye to a phone's home screen like an app, with an offline page |
 | 19 | Announcement read receipts ✅: see which parents, students and staff have read a notice, and who to call |
 | 20 | Printable paper sheets ✅: attendance registers, class lists and mark sheets for days without internet or power |
+| 21 | Data checks ✅: gaps in the school's records (missing teachers, guardians, timetables, sign-ins) with links to fix them |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
