@@ -417,6 +417,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Teachers and families are notified (new "Parent–teacher meetings" notification kind); booked meetings on the dashboard for both
 - [x] Removed 12 months after the meeting by `nataye:retention`; demo data has meeting times with one booking
 
+### Phase 24 — Learning progress
+- [x] **Class progress** for teachers: students against published lessons (finished, opened, not opened), percentage, last opened, finishes per lesson; linked from the class page (Decision #91)
+- [x] **Online lessons** on the parent's child page for guardians with academic access: lessons finished per course and the next lesson
+- [x] Demo data has students at different points of the Mathematics course
+
 ---
 
 ## 10. Progress Tracker
@@ -447,3 +452,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 21 | Data checks | Done — ten checks of the school's records with examples and fix links, shown to the people who can fix them, dashboard alert; 278 tests passing |
 | 22 | Students to follow up | Done — often absent, low attendance, often late or missing work over 30 days; whole school or own classes; dashboard alert; 283 tests passing |
 | 23 | Parent–teacher meetings | Done — teachers offer times, parents book one per teacher and child, either side cancels, notifications, dashboard, 12-month retention; 287 tests passing |
+| 24 | Learning progress | Done — per-class lesson progress grid for teachers, course progress for parents with academic access; 290 tests passing |

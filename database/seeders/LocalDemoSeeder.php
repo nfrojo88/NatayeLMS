@@ -37,6 +37,7 @@ use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
+use App\Domains\Learning\Actions\RecordLessonProgress;
 use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Enums\LiveLessonMode;
 use App\Domains\Learning\Models\Course;
@@ -279,6 +280,20 @@ class LocalDemoSeeder extends Seeder
             'content_body' => 'Watch the clip, then count five things on your desk.', 'sequence' => count($lessons) + 1,
             'estimated_minutes' => 5, 'is_published' => true, 'published_at' => now(),
         ]);
+
+        // Some online lesson progress, so the teacher's progress page has something to show.
+        $published = $unit->lessons()->orderBy('sequence')->get();
+        $record = app(RecordLessonProgress::class);
+        foreach (['2026-004' => 3, '2026-001' => 1, '2026-003' => 0] as $number => $finished) {
+            $student = Student::where('admission_number', $number)->first();
+            if ($student === null) {
+                continue;
+            }
+            foreach ($published->take($finished) as $lesson) {
+                $record->completed($lesson, $student);
+            }
+            $record->opened($published[$finished], $student);
+        }
 
         $course->modules()->create(['title' => 'Unit 2: Shapes', 'sequence' => 2, 'is_published' => false])
             ->lessons()->create(['title' => 'Circles and squares', 'content_type' => 'text', 'content_body' => 'Draft lesson.', 'sequence' => 1]);

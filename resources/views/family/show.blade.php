@@ -114,6 +114,25 @@
                 @endforelse
             </x-panel>
 
+            <x-panel :title="__('Online lessons')">
+                @forelse ($courses as $row)
+                    <div class="border-b border-slate-100 py-2.5 text-sm last:border-0">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="font-medium">{{ $row['course']->title }}</span>
+                            <span class="shrink-0 tabular-nums text-slate-600">{{ __(':done of :total lessons', ['done' => $row['completed'], 'total' => $row['total']]) }}</span>
+                        </div>
+                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $row['percent'] }}" aria-label="{{ $row['course']->title }}">
+                            <div class="h-full rounded-full bg-brand-gradient" style="width: {{ $row['percent'] }}%"></div>
+                        </div>
+                        @if ($row['next'])
+                            <p class="mt-1 text-xs text-slate-500">{{ __('Next: :lesson', ['lesson' => $row['next']->title]) }}</p>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">{{ __(':name has no online courses yet.', ['name' => $student->first_name]) }}</p>
+                @endforelse
+            </x-panel>
+
             <x-panel :title="__('Test and quiz marks')">
                 @forelse ($marks as $mark)
                     <p class="flex justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0">

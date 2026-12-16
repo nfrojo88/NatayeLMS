@@ -47,6 +47,7 @@
                         <a href="{{ route('school.courses.show', $course) }}" class="font-medium text-indigo-700 hover:underline">{{ $course->title }}</a>
                         <x-badge :color="$course->status->color()" class="ml-2">{{ $course->status->label() }}</x-badge>
                     </p>
+                    <p class="mt-2 text-sm"><a href="{{ route('school.classes.progress', $offering) }}" class="text-indigo-700 hover:underline">{{ __('Student progress') }} →</a></p>
                 @else
                     <p class="mb-4 text-sm text-slate-600">{{ __('This class has no course yet. Create one to publish lessons for its students.') }}</p>
                     <form method="POST" action="{{ route('school.classes.course.store', $offering) }}" class="space-y-4">

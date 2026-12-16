@@ -19,6 +19,7 @@ use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -103,6 +104,8 @@ class FamilyController extends Controller
                     ->get()
                     ->sortByDesc('assessment.scheduled_at')
                     ->take(15),
+                // Online lesson progress per course (Decision #91).
+                'courses' => LearnController::coursesWithProgress($student),
                 'reportCards' => ReportCard::where('student_id', $student->id)
                     ->where('status', ReportCardStatus::Published)
                     ->with('term')

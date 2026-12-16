@@ -29,6 +29,7 @@ use App\Http\Controllers\School\CalendarController;
 use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
 use App\Http\Controllers\School\Classroom\ClassController;
+use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\DataChecksController;
 use App\Http\Controllers\School\FollowUpController;
 use App\Http\Controllers\School\ImportController;
@@ -222,6 +223,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{offering}/print/register', [PrintController::class, 'register'])->name('print.register');
             Route::post('/{offering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::post('/{offering}/course', [CourseController::class, 'storeForOffering'])->name('course.store');
+            Route::get('/{offering}/progress', ClassProgressController::class)->name('progress');
             Route::post('/{offering}/live-lessons', [LiveLessonController::class, 'store'])->middleware('throttle:20,1')->name('live-lessons.store');
             Route::get('/{offering}/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
             Route::post('/{offering}/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
