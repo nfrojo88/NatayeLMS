@@ -12,7 +12,7 @@
 
 return [
 
-    // In-app notifications: 12 months.
+    // In-app notifications, and records of who opened an announcement: 12 months.
     'notifications_months' => (int) env('RETAIN_NOTIFICATIONS_MONTHS', 12),
 
     // Audit log: 7 years.

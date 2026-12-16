@@ -71,6 +71,10 @@ class RetentionCommandTest extends TestCase
             'notifiable_id' => $this->studentUser->id, 'school_id' => $this->school->id, 'data' => '{}',
             'created_at' => $at, 'updated_at' => $at,
         ]);
+        $announcement = $insert('announcements', ['title' => "News {$set}", 'body' => 'Hello', 'audience_type' => 'all', 'status' => 'published', 'published_at' => $at]);
+        $ids['read'] = DB::table('announcement_reads')->insertGetId([
+            'school_id' => $this->school->id, 'announcement_id' => $announcement, 'user_id' => $this->studentUser->id, 'read_at' => $at,
+        ]);
         $ids['audit'] = DB::table('audit_logs')->insertGetId([
             'school_id' => $this->school->id, 'action' => 'updated', 'entity_type' => 'student', 'created_at' => $at,
         ]);
@@ -88,6 +92,7 @@ class RetentionCommandTest extends TestCase
         $this->assertDatabaseHas('submission_files', ['id' => $this->old['file']]);
         $this->assertDatabaseHas('assessment_answers', ['id' => $this->old['answer']]);
         $this->assertDatabaseHas('notifications', ['id' => $this->old['notification']]);
+        $this->assertDatabaseHas('announcement_reads', ['id' => $this->old['read']]);
         $this->assertDatabaseHas('audit_logs', ['id' => $this->old['audit']]);
         Storage::disk(SubmissionFile::DISK)->assertExists('old/work.pdf');
     }
@@ -104,6 +109,7 @@ class RetentionCommandTest extends TestCase
         $this->assertDatabaseHas('assignment_submissions', ['id' => $this->old['submission'], 'text_response' => null]);
         $this->assertDatabaseMissing('assessment_answers', ['id' => $this->old['answer']]);
         $this->assertDatabaseMissing('notifications', ['id' => $this->old['notification']]);
+        $this->assertDatabaseMissing('announcement_reads', ['id' => $this->old['read']]);
         $this->assertDatabaseMissing('audit_logs', ['id' => $this->old['audit']]);
 
         // The official record stays: grade, attempt and its mark.
@@ -117,6 +123,7 @@ class RetentionCommandTest extends TestCase
         $this->assertDatabaseHas('assignment_submissions', ['id' => $this->recent['submission'], 'text_response' => 'My recent answer']);
         $this->assertDatabaseHas('assessment_answers', ['id' => $this->recent['answer']]);
         $this->assertDatabaseHas('notifications', ['id' => $this->recent['notification']]);
+        $this->assertDatabaseHas('announcement_reads', ['id' => $this->recent['read']]);
         $this->assertDatabaseHas('audit_logs', ['id' => $this->recent['audit']]);
     }
 }

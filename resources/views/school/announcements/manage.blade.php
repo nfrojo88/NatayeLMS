@@ -7,7 +7,7 @@
     @if ($announcements->isEmpty())
         <x-empty-state :title="__('Nothing yet')">{{ __('Announcements you write appear here, including drafts.') }}</x-empty-state>
     @else
-        <x-table :headers="[__('Title'), __('Audience'), __('Author'), __('Published'), __('Expires'), __('Status')]">
+        <x-table :headers="[__('Title'), __('Audience'), __('Author'), __('Published'), __('Expires'), __('Read by'), __('Status')]">
             @foreach ($announcements as $announcement)
                 <tr>
                     <td class="px-4 py-2">
@@ -18,6 +18,7 @@
                     <td class="px-4 py-2 text-slate-600">{{ $announcement->createdBy?->name ?? '—' }}</td>
                     <td class="px-4 py-2">{{ $currentSchool->local($announcement->published_at, 'M j, Y') ?: '—' }}</td>
                     <td class="px-4 py-2">{{ $currentSchool->local($announcement->expires_at, 'M j, Y') ?: '—' }}</td>
+                    <td class="px-4 py-2 tabular-nums">{{ $announcement->status->value === 'draft' ? '—' : $announcement->reads_count }}</td>
                     <td class="px-4 py-2"><x-badge :color="$announcement->status->color()">{{ $announcement->status->label() }}</x-badge></td>
                 </tr>
             @endforeach

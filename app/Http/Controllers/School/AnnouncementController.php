@@ -5,6 +5,7 @@ namespace App\Http\Controllers\School;
 use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
+use App\Domains\Communication\Actions\AnnouncementReads;
 use App\Domains\Communication\Actions\PublishAnnouncement;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
@@ -31,6 +32,7 @@ class AnnouncementController extends Controller
     public function __construct(
         private readonly CurrentSchool $currentSchool,
         private readonly AnnouncementAudienceResolver $audience,
+        private readonly AnnouncementReads $reads,
     ) {}
 
     /**
@@ -38,11 +40,14 @@ class AnnouncementController extends Controller
      */
     public function index(): View
     {
+        $announcements = $this->audience
+            ->visibleTo(Announcement::live(), $this->currentSchool->membership())
+            ->latest('published_at')
+            ->paginate(20);
+
         return view('school.announcements.index', [
-            'announcements' => $this->audience
-                ->visibleTo(Announcement::live(), $this->currentSchool->membership())
-                ->latest('published_at')
-                ->paginate(20),
+            'announcements' => $announcements,
+            'readIds' => $this->reads->readIds($announcements->items(), auth()->user())->flip(),
             'canWrite' => $this->canWrite(),
         ]);
     }
@@ -55,6 +60,7 @@ class AnnouncementController extends Controller
             'announcements' => Announcement::query()
                 ->when(Gate::denies('announcements.manage'), fn (Builder $q) => $q->where('created_by_user_id', auth()->id()))
                 ->with('createdBy')
+                ->withCount('reads')
                 ->latest()
                 ->paginate(25),
         ]);
@@ -67,10 +73,20 @@ class AnnouncementController extends Controller
 
         abort_unless($visible || $this->canManage($announcement), 404);
 
+        if ($visible) {
+            $this->reads->record($announcement, auth()->user());
+        }
+
+        $canManage = $this->canManage($announcement);
+
         return view('school.announcements.show', [
             'announcement' => $announcement->load('createdBy'),
             'offerings' => $this->offeringLabels($announcement->targetOfferingIds()),
-            'canManage' => $this->canManage($announcement),
+            'canManage' => $canManage,
+            // Read receipts for whoever manages it, once it is published (Decision #86).
+            'receipts' => $canManage && $announcement->status !== AnnouncementStatus::Draft
+                ? $this->reads->summary($announcement->load('targets'), Gate::allows('guardians.manage'))
+                : null,
         ]);
     }
 

@@ -54,6 +54,7 @@ class ApplyRetention extends Command
         $answers = $now->copy()->subYears((int) config('retention.quiz_answer_years'));
 
         $notificationQuery = fn (): Builder => DB::table('notifications')->where('created_at', '<', $notifications);
+        $readQuery = fn (): Builder => DB::table('announcement_reads')->where('read_at', '<', $notifications);
         $auditQuery = fn (): Builder => DB::table('audit_logs')->where('created_at', '<', $audit);
         $attendanceQuery = fn (): Builder => DB::table('attendance_sessions')->where('attendance_date', '<', $attendance->toDateString());
         $fileQuery = fn (): Builder => DB::table('submission_files')
@@ -67,6 +68,8 @@ class ApplyRetention extends Command
 
         return [
             ['In-app notifications', $notifications, fn () => $notificationQuery()->count(), fn () => $this->deleteIds($notificationQuery(), 'notifications', 'id')],
+            // Who opened which announcement (Decision #86): kept as long as notifications.
+            ['Announcement read records', $notifications, fn () => $readQuery()->count(), fn () => $this->deleteIds($readQuery(), 'announcement_reads', 'id')],
             ['Audit log entries', $audit, fn () => $auditQuery()->count(), fn () => $this->deleteIds($auditQuery(), 'audit_logs', 'id')],
             // Deleting a register removes its records and their change log (cascade).
             ['Attendance registers', $attendance, fn () => $attendanceQuery()->count(), fn () => $this->deleteIds($attendanceQuery(), 'attendance_sessions', 'id')],

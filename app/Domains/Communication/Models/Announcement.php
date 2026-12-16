@@ -76,6 +76,14 @@ class Announcement extends Model
     }
 
     /**
+     * @return HasMany<AnnouncementRead, $this>
+     */
+    public function reads(): HasMany
+    {
+        return $this->hasMany(AnnouncementRead::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function createdBy(): BelongsTo

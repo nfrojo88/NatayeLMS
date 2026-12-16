@@ -41,6 +41,7 @@ Nothing else is collected. Nataye LMS has no advertising, no tracking scripts, a
 | Assignment submissions and uploaded files | Current year + **1 year** | Delete files; keep the grade |
 | Quiz answers | Current year + **1 year** | Delete answers; keep the mark |
 | In-app notifications | **12 months** | Delete |
+| Records of who opened an announcement | **12 months** | Delete |
 | Audit log | **7 years** | Delete |
 | Staff accounts | While employed + **1 year** | Deactivate, then delete personal details |
 | Backups | **35 days** (rolling) | Overwritten |

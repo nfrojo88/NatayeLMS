@@ -389,6 +389,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **"Install the app on this device"** button in the menu, shown only when the browser offers installing; install steps for Android and iPhone on My account
 - [x] Checked in Chrome: the app is installable with no manifest errors, and only the offline page and built files are cached
 
+### Phase 19 — Announcement read receipts
+- [x] **A read is recorded** the first time a member of the audience opens a published announcement, on the website or in the app (new `announcement_reads` table and `POST /api/v1/announcements/{id}/read`; the app's list also says which are read) (Decision #86)
+- [x] **"Who has read it"** on the announcement page for its manager: read count and share, parents / students / staff, and the people who have not read it yet, with parents' children (and phone for guardian managers) to follow up
+- [x] **"Read by"** column on the manage list; **"New"** marker for readers on announcements they have not opened; readers are told the school can see they opened it
+- [x] Read records removed after 12 months by `nataye:retention` (policy table updated)
+
 ---
 
 ## 10. Progress Tracker
@@ -414,3 +420,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 16 | Brand interface refresh | Done — Nataye brand fonts, colours and logo, sidebar navigation, dark theme, new sign-in and dashboard, shared components, branded error pages; 251 tests passing |
 | 17 | Quick search | Done — one search box for students, guardians, staff, classes and sections, limited to what each user may see, `/` shortcut; 257 tests passing |
 | 18 | Install on phones | Done — installable web app (manifest, icons, service worker that stores no school pages), offline page in English and Amharic, install steps on My account; 262 tests passing |
+| 19 | Announcement read receipts | Done — who has read each announcement by group, who to follow up with, "New" markers, read state in the app API, 12-month retention; 268 tests passing |

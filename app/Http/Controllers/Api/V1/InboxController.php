@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
+use App\Domains\Communication\Actions\AnnouncementReads;
 use App\Domains\Communication\Models\Announcement;
 use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Tenancy\CurrentSchool;
@@ -52,11 +53,12 @@ class InboxController extends Controller
         return response()->json(['message' => __('Marked as read.')]);
     }
 
-    public function announcements(AnnouncementAudienceResolver $audience): JsonResponse
+    public function announcements(Request $request, AnnouncementAudienceResolver $audience, AnnouncementReads $reads): JsonResponse
     {
         $items = $audience->visibleTo(Announcement::live(), $this->currentSchool->membership())
             ->latest('published_at')
             ->paginate(20);
+        $readIds = $reads->readIds($items->items(), $request->user())->flip();
 
         return response()->json([
             'data' => $items->getCollection()->map(fn (Announcement $a) => [
@@ -64,9 +66,22 @@ class InboxController extends Controller
                 'title' => $a->title,
                 'body' => $a->body,
                 'published_at' => $a->published_at?->toIso8601String(),
+                'read' => $readIds->has($a->id),
             ])->values(),
             'meta' => ['current_page' => $items->currentPage(), 'last_page' => $items->lastPage()],
         ]);
+    }
+
+    /**
+     * The app tells the school the announcement was opened (Decision #86).
+     */
+    public function readAnnouncement(Request $request, Announcement $announcement, AnnouncementAudienceResolver $audience, AnnouncementReads $reads): JsonResponse
+    {
+        abort_unless($announcement->isLive() && $audience->visibleTo(Announcement::whereKey($announcement->id), $this->currentSchool->membership())->exists(), 404);
+
+        $reads->record($announcement, $request->user());
+
+        return response()->json(['message' => __('Marked as read.')]);
     }
 
     public function download(Request $request, LearningResource $resource): StreamedResponse

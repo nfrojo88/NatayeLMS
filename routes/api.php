@@ -25,6 +25,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/notifications', [InboxController::class, 'notifications'])->name('notifications.index');
             Route::post('/notifications/{notification}/read', [InboxController::class, 'markRead'])->name('notifications.read');
             Route::get('/announcements', [InboxController::class, 'announcements'])->name('announcements.index');
+            Route::post('/announcements/{announcement}/read', [InboxController::class, 'readAnnouncement'])->name('announcements.read');
             Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
             Route::get('/resources/{resource}/download', [InboxController::class, 'download'])->name('resources.download');
 

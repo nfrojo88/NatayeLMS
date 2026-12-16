@@ -28,6 +28,7 @@ use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Calendar\Enums\EventAudience;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Models\SchoolEvent;
+use App\Domains\Communication\Actions\AnnouncementReads;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
 use App\Domains\Communication\Models\Announcement;
@@ -285,6 +286,11 @@ class LocalDemoSeeder extends Seeder
             'created_by_user_id' => $admin->id,
         ]);
         $announcement->update(['status' => AnnouncementStatus::Published, 'published_at' => now()]);
+
+        // The demo teacher has read it, so the admin sees read receipts.
+        if ($teacher = User::where('email', 'teacher@nataye.test')->first()) {
+            app(AnnouncementReads::class)->record($announcement, $teacher);
+        }
     }
 
     /**
