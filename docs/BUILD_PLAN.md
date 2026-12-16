@@ -411,6 +411,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Whole school for attendance and results overseers; teachers see their own classes only, counted from their own classes; limits in `config/followup.php`
 - [x] Dashboard alert for staff who see the list; demo data includes a student who is often absent
 
+### Phase 23 — Parent–teacher meetings
+- [x] **Meeting times** (`meeting_slots`): teachers offer back-to-back times on a day with a place, see who booked and why, remove free times or cancel booked ones with a reason (Decision #90)
+- [x] **Booking** by guardians on a verified link, with the teachers of the child's classes this year; one meeting per teacher and child; cancel up to an hour before; works on phones and in Amharic
+- [x] Teachers and families are notified (new "Parent–teacher meetings" notification kind); booked meetings on the dashboard for both
+- [x] Removed 12 months after the meeting by `nataye:retention`; demo data has meeting times with one booking
+
 ---
 
 ## 10. Progress Tracker
@@ -440,3 +446,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 20 | Printable paper sheets | Done — monthly attendance registers with only real class days, class lists, mark sheets; A4, English or Amharic, print or save as PDF; 274 tests passing |
 | 21 | Data checks | Done — ten checks of the school's records with examples and fix links, shown to the people who can fix them, dashboard alert; 278 tests passing |
 | 22 | Students to follow up | Done — often absent, low attendance, often late or missing work over 30 days; whole school or own classes; dashboard alert; 283 tests passing |
+| 23 | Parent–teacher meetings | Done — teachers offer times, parents book one per teacher and child, either side cancels, notifications, dashboard, 12-month retention; 287 tests passing |

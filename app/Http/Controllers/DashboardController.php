@@ -16,6 +16,7 @@ use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Models\SchoolEvent;
 use App\Domains\Communication\Actions\AnnouncementAudienceResolver;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\Meetings\Models\MeetingSlot;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
@@ -80,8 +81,29 @@ class DashboardController extends Controller
             'agenda' => $this->studentAgenda($membership, $agenda, $school),
             'todo' => $teaching !== null ? $agenda->teacherTodo($school, $membership->id) : null,
             'teacherLive' => $teaching !== null ? $agenda->teacherLive($membership->id) : collect(),
+            'meetings' => $this->meetings($membership, $guardianAccess),
             'upcoming' => SchoolEvent::visibleTo($membership)->between($school->today(), $school->today()->addDays(30))->limit(6)->get(),
         ]);
+    }
+
+    /**
+     * Booked parent–teacher meetings in the next 14 days: a teacher's own,
+     * or those of a parent's verified children (Decision #90).
+     *
+     * @return Collection<int, MeetingSlot>
+     */
+    private function meetings(SchoolMembership $membership, GuardianAccess $guardianAccess)
+    {
+        $childIds = $guardianAccess->isParent() ? $guardianAccess->links($membership->user)->pluck('student_id') : collect();
+
+        return MeetingSlot::upcoming()
+            ->whereNotNull('student_id')
+            ->where('starts_at', '<', now()->addDays(14))
+            ->where(fn ($q) => $q->where('teacher_membership_id', $membership->id)->orWhereIn('student_id', $childIds))
+            ->with(['student', 'teacher.user'])
+            ->orderBy('starts_at')
+            ->limit(10)
+            ->get();
     }
 
     /**

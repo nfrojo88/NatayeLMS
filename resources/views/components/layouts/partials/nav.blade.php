@@ -21,6 +21,9 @@
         if ($currentMembership->hasRole(SystemRoles::STUDENT) || Gate::allows('attendance.record')) {
             $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];
         }
+        if (Gate::allows('attendance.record')) {
+            $learning[] = ['school.meetings.index', __('Parent meetings'), 'calendar', ['school.meetings.*']];
+        }
         if (Gate::any(ClassController::PERMISSIONS)) {
             $learning[] = ['school.classes.index', __('Classes'), 'rectangle-group', ['school.classes.*', 'school.assessments.*', 'school.assignments.*', 'school.submissions.*', 'school.timetable.*']];
         }

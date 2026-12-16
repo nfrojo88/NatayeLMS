@@ -254,6 +254,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 20 | Printable paper sheets ✅: attendance registers, class lists and mark sheets for days without internet or power |
 | 21 | Data checks ✅: gaps in the school's records (missing teachers, guardians, timetables, sign-ins) with links to fix them |
 | 22 | Students to follow up ✅: students often absent, late or missing work, for teachers and the school to act on early |
+| 23 | Parent–teacher meetings ✅: teachers offer times, parents book and cancel from their phone |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

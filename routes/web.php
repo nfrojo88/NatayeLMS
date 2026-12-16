@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
 use App\Http\Controllers\Family\FamilyController;
+use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
+use App\Http\Controllers\School\MeetingController;
 use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\PrintController;
 use App\Http\Controllers\School\ReportController;
@@ -91,6 +93,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Gaps in the school's records (Phase 21).
         Route::get('/data-checks', DataChecksController::class)->name('school.data-checks');
         Route::get('/follow-up', FollowUpController::class)->name('school.follow-up');
+
+        // Parent–teacher meeting times (Phase 23).
+        Route::prefix('meetings')->name('school.meetings.')->middleware('can:attendance.record')->group(function () {
+            Route::get('/', [MeetingController::class, 'index'])->name('index');
+            Route::post('/', [MeetingController::class, 'store'])->name('store');
+            Route::post('/{slot}/withdraw', [MeetingController::class, 'withdraw'])->name('withdraw');
+        });
 
         // Quick search across the school (Phase 17).
         Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
@@ -387,6 +396,9 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/absences', [FamilyAbsenceNoteController::class, 'index'])->name('absences.index');
             Route::post('/{student}/absences', [FamilyAbsenceNoteController::class, 'store'])->middleware('throttle:10,1')->name('absences.store');
             Route::post('/{student}/absences/{note}/withdraw', [FamilyAbsenceNoteController::class, 'withdraw'])->name('absences.withdraw');
+            Route::get('/{student}/meetings', [FamilyMeetingController::class, 'index'])->name('meetings');
+            Route::post('/{student}/meetings', [FamilyMeetingController::class, 'book'])->middleware('throttle:20,1')->name('meetings.book');
+            Route::post('/{student}/meetings/{slot}/cancel', [FamilyMeetingController::class, 'cancel'])->name('meetings.cancel');
         });
 
         // Messages between staff and guardians (Phase 8), checked in the controller.

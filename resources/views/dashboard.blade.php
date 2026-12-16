@@ -152,6 +152,22 @@
             </x-panel>
         @endif
 
+        @if ($meetings->isNotEmpty())
+            <x-panel :title="__('Parent meetings')">
+                <ul class="divide-y divide-slate-100 text-sm">
+                    @foreach ($meetings as $meeting)
+                        @php($mine = $meeting->teacher_membership_id === $currentMembership->id)
+                        <li class="flex gap-4 py-2">
+                            <span class="w-32 shrink-0 tabular-nums text-slate-600">{{ $school->local($meeting->starts_at, 'D M j, H:i') }}</span>
+                            <a href="{{ $mine ? route('school.meetings.index') : route('family.meetings', $meeting->student) }}" class="text-indigo-700 hover:underline">
+                                {{ $mine ? $meeting->student?->fullName() : __(':teacher about :name', ['teacher' => $meeting->teacher->user?->name, 'name' => $meeting->student?->first_name]) }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-panel>
+        @endif
+
         @if ($agenda)
             <x-panel :title="__('Today')">
                 @include('agenda._today', ['today' => $agenda['today']])

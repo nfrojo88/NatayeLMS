@@ -75,6 +75,10 @@ class RetentionCommandTest extends TestCase
         $ids['read'] = DB::table('announcement_reads')->insertGetId([
             'school_id' => $this->school->id, 'announcement_id' => $announcement, 'user_id' => $this->studentUser->id, 'read_at' => $at,
         ]);
+        $ids['meeting'] = $insert('meeting_slots', [
+            'teacher_membership_id' => $this->membershipOf($this->studentUser, $this->school)->id,
+            'starts_at' => $at, 'ends_at' => $at->copy()->addMinutes(15), 'student_id' => $this->student->id, 'parent_note' => 'About reading',
+        ]);
         $ids['audit'] = DB::table('audit_logs')->insertGetId([
             'school_id' => $this->school->id, 'action' => 'updated', 'entity_type' => 'student', 'created_at' => $at,
         ]);
@@ -110,6 +114,7 @@ class RetentionCommandTest extends TestCase
         $this->assertDatabaseMissing('assessment_answers', ['id' => $this->old['answer']]);
         $this->assertDatabaseMissing('notifications', ['id' => $this->old['notification']]);
         $this->assertDatabaseMissing('announcement_reads', ['id' => $this->old['read']]);
+        $this->assertDatabaseMissing('meeting_slots', ['id' => $this->old['meeting']]);
         $this->assertDatabaseMissing('audit_logs', ['id' => $this->old['audit']]);
 
         // The official record stays: grade, attempt and its mark.
@@ -124,6 +129,7 @@ class RetentionCommandTest extends TestCase
         $this->assertDatabaseHas('assessment_answers', ['id' => $this->recent['answer']]);
         $this->assertDatabaseHas('notifications', ['id' => $this->recent['notification']]);
         $this->assertDatabaseHas('announcement_reads', ['id' => $this->recent['read']]);
+        $this->assertDatabaseHas('meeting_slots', ['id' => $this->recent['meeting']]);
         $this->assertDatabaseHas('audit_logs', ['id' => $this->recent['audit']]);
     }
 }

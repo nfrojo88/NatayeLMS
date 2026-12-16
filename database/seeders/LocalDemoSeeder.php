@@ -41,6 +41,8 @@ use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Enums\LiveLessonMode;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LiveLesson;
+use App\Domains\Meetings\MeetingBooking;
+use App\Domains\Meetings\Models\MeetingSlot;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
@@ -95,6 +97,7 @@ class LocalDemoSeeder extends Seeder
             $this->calendar($school);
             $this->absenceNotes($school);
             $this->liveLessons($school, $teacher);
+            $this->meetings($school, $teacher);
         });
     }
 
@@ -146,6 +149,25 @@ class LocalDemoSeeder extends Seeder
             'ends_at' => $start->addMinutes(40),
             'created_by_membership_id' => $teacher->id,
         ]);
+    }
+
+    /**
+     * Parent meeting times the teacher offers next week, one booked by
+     * Abel's parent.
+     */
+    private function meetings(School $school, SchoolMembership $teacher): void
+    {
+        if (MeetingSlot::exists()) {
+            return;
+        }
+
+        $day = $school->today()->addWeek()->startOfWeek()->addDays(2);
+        app(MeetingBooking::class)->offer($teacher, $day->toDateString(), '14:00', '15:30', 15, 'Room 101');
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $parent = User::where('email', 'parent@nataye.test')->firstOrFail();
+        $slot = MeetingSlot::orderBy('starts_at')->skip(1)->firstOrFail();
+        $slot->update(['student_id' => $abel->id, 'booked_by_user_id' => $parent->id, 'booked_at' => now(), 'parent_note' => 'How is Abel doing with reading?']);
     }
 
     /**
