@@ -26,6 +26,14 @@
         </a>
     @endif
 
+    @if ($followUp > 0)
+        <a href="{{ route('school.follow-up') }}" class="mb-6 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 hover:border-red-300">
+            <x-icon name="heart" class="h-5 w-5 shrink-0" />
+            <span class="flex-1">{{ trans_choice(':count student to follow up: often absent, late or missing work.|:count students to follow up: often absent, late or missing work.', $followUp, ['count' => $followUp]) }}</span>
+            <span class="font-semibold">{{ __('Follow up') }} →</span>
+        </a>
+    @endif
+
     @if ($setup)
         <section class="mb-8">
             @php

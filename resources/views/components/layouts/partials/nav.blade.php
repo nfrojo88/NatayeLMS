@@ -34,6 +34,9 @@
         $groups[] = [__('Teaching and learning'), $learning];
 
         $records = [];
+        if (app(\App\Domains\Reporting\FollowUp::class)->available()) {
+            $records[] = ['school.follow-up', __('Follow up'), 'heart', ['school.follow-up']];
+        }
         if (Gate::allows('results.approve')) {
             $records[] = ['school.results.index', __('Results'), 'trophy', ['school.results.*']];
         }

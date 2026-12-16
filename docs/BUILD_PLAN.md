@@ -406,6 +406,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Each check shown only to people who may fix it; dashboard alert for school admins when checks need attention
 - [x] Screenshots of the system in `docs/screenshots/`
 
+### Phase 22 — Students to follow up
+- [x] **Follow-up list**: students often absent, with low attendance, often late or with missing work over the last 30 days, with filters by reason and a "Message parents" link (Decision #89)
+- [x] Whole school for attendance and results overseers; teachers see their own classes only, counted from their own classes; limits in `config/followup.php`
+- [x] Dashboard alert for staff who see the list; demo data includes a student who is often absent
+
 ---
 
 ## 10. Progress Tracker
@@ -434,3 +439,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 19 | Announcement read receipts | Done — who has read each announcement by group, who to follow up with, "New" markers, read state in the app API, 12-month retention; 268 tests passing |
 | 20 | Printable paper sheets | Done — monthly attendance registers with only real class days, class lists, mark sheets; A4, English or Amharic, print or save as PDF; 274 tests passing |
 | 21 | Data checks | Done — ten checks of the school's records with examples and fix links, shown to the people who can fix them, dashboard alert; 278 tests passing |
+| 22 | Students to follow up | Done — often absent, low attendance, often late or missing work over 30 days; whole school or own classes; dashboard alert; 283 tests passing |

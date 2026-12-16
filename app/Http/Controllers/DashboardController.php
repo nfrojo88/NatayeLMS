@@ -20,6 +20,7 @@ use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Reporting\DataChecks;
+use App\Domains\Reporting\FollowUp;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Models\School;
@@ -64,6 +65,8 @@ class DashboardController extends Controller
             'setup' => $setup,
             // Open data checks, for school admins (Decision #88).
             'openChecks' => $setup === null ? 0 : collect(app(DataChecks::class)->run(auth()->user()))->where('count', '>', 0)->count(),
+            // Students to follow up, for staff who see that list (Decision #89).
+            'followUp' => app(FollowUp::class)->available($membership) ? app(FollowUp::class)->count($membership) : 0,
             'teaching' => $teaching,
             'learning' => $this->learning($currentSchool),
             'children' => $guardianAccess->isParent() ? $guardianAccess->links($membership->user) : null,

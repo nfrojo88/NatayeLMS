@@ -58,6 +58,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Local development accounts. All passwords are "password".
@@ -277,6 +278,23 @@ class LocalDemoSeeder extends Seeder
                 ->mapWithKeys(fn ($id, $i) => [$id => ['status' => $i === 1 ? 'absent' : 'present']])
                 ->all();
             app(RecordAttendance::class)->handle($math, $yesterday, $marks, true);
+
+            // Three more school days with the same student absent, so the
+            // "Students to follow up" list has someone on it.
+            $day = $yesterday;
+            $added = 0;
+            while ($added < 3 && $day->subDay()->gte($year->start_date)) {
+                $day = $day->subDay();
+                if ($day->isWeekend()) {
+                    continue;
+                }
+                try {
+                    app(RecordAttendance::class)->handle($math, $day, $marks, true);
+                    $added++;
+                } catch (ValidationException) {
+                    // A holiday or a day the class does not meet.
+                }
+            }
         }
 
         $announcement = Announcement::create([

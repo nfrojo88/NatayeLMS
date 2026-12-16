@@ -29,6 +29,7 @@ use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\DataChecksController;
+use App\Http\Controllers\School\FollowUpController;
 use App\Http\Controllers\School\ImportController;
 use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         // Gaps in the school's records (Phase 21).
         Route::get('/data-checks', DataChecksController::class)->name('school.data-checks');
+        Route::get('/follow-up', FollowUpController::class)->name('school.follow-up');
 
         // Quick search across the school (Phase 17).
         Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
