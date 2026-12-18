@@ -8,6 +8,7 @@ use App\Domains\Grading\Enums\ReportCardStatus;
 use App\Domains\Grading\Enums\ResultStatus;
 use App\Domains\Grading\Models\GradingScale;
 use App\Domains\Grading\Models\ReportCard;
+use App\Domains\Grading\Models\ReportCardComment;
 use App\Domains\Grading\Models\StudentSubjectResult;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\School;
@@ -36,7 +37,7 @@ class BuildReportCard implements ShouldQueue
         $school = School::findOrFail($this->schoolId);
 
         $currentSchool->run($school, function () use ($school) {
-            $card = ReportCard::with(['student', 'term', 'academicYear', 'section.grade'])->findOrFail($this->reportCardId);
+            $card = ReportCard::with(['student', 'term', 'academicYear', 'section.grade', 'section.homeroomTeacher.user'])->findOrFail($this->reportCardId);
 
             try {
                 $this->build($school, $card);
@@ -80,6 +81,12 @@ class BuildReportCard implements ShouldQueue
             'average_grade' => $scale?->bandFor($average)?->label,
             'attendance' => $attendance->all(),
         ];
+
+        // The class teacher's conduct grade and comment (Decision #94).
+        $comment = ReportCardComment::where('student_id', $card->student_id)->where('term_id', $card->term_id)->first();
+        $summary['conduct'] = $comment?->conduct?->value;
+        $summary['comment'] = $comment?->comment;
+        $summary['class_teacher'] = $card->section?->homeroomTeacher?->user?->name;
 
         DB::transaction(function () use ($card, $results, $summary) {
             $card->items()->delete();

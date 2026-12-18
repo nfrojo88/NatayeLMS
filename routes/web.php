@@ -25,6 +25,7 @@ use App\Http\Controllers\School\AnnouncementController;
 use App\Http\Controllers\School\Assessment\AssessmentController;
 use App\Http\Controllers\School\Assessment\AssignmentController;
 use App\Http\Controllers\School\Assessment\GradingScaleController;
+use App\Http\Controllers\School\Assessment\ReportCardCommentController;
 use App\Http\Controllers\School\Assessment\ReportCardController;
 use App\Http\Controllers\School\Assessment\ResultController;
 use App\Http\Controllers\School\CalendarController;
@@ -99,6 +100,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/data-checks', DataChecksController::class)->name('school.data-checks');
         Route::get('/follow-up', FollowUpController::class)->name('school.follow-up');
         Route::get('/homeroom', HomeroomController::class)->name('school.homeroom');
+        Route::get('/sections/{section}/report-comments', [ReportCardCommentController::class, 'edit'])->name('school.report-comments.edit');
+        Route::put('/sections/{section}/report-comments', [ReportCardCommentController::class, 'update'])->name('school.report-comments.update');
 
         // Parent–teacher meeting times (Phase 23).
         Route::prefix('meetings')->name('school.meetings.')->middleware('can:attendance.record')->group(function () {

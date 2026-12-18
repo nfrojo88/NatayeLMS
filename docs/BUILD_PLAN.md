@@ -434,6 +434,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Follow-up list, messages and meeting booking include the homeroom teacher's whole section; parents see the homeroom teacher first and on the child's page
 - [x] Data check "Sections without a homeroom teacher"; demo section A has one
 
+### Phase 27 — Report card comments
+- [x] **Conduct grade (A–D) and class teacher's comment** per student and term (`report_card_comments`), written by the homeroom teacher or report-card staff on one page per section (Decision #94)
+- [x] Printed on the report card PDF with the class teacher's name; locked once the card is published; changes after a card was made are flagged until it is generated again
+- [x] Report cards page shows each student's conduct; data check "Report cards without a class teacher's comment"; included in the student data export
+- [x] Demo data has comments for two students of section A
+
 ---
 
 ## 10. Progress Tracker
@@ -467,3 +473,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 24 | Learning progress | Done — per-class lesson progress grid for teachers, course progress for parents with academic access; 290 tests passing |
 | 25 | Class diary | Done — what each class covered and the homework, for teachers, students and parents (web and app API); 293 tests passing |
 | 26 | Homeroom teachers | Done — one class teacher per section who follows every subject and is the families' first contact; 296 tests passing |
+| 27 | Report card comments | Done — conduct grade and the class teacher's comment on each term report card; 298 tests passing |

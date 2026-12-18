@@ -23,7 +23,7 @@
             $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];
         }
         if (\App\Domains\Academics\Models\Section::where('homeroom_membership_id', $currentMembership->id)->whereHas('academicYear', fn ($q) => $q->where('is_current', true))->exists()) {
-            $learning[] = ['school.homeroom', __('My homeroom'), 'user-group', ['school.homeroom']];
+            $learning[] = ['school.homeroom', __('My homeroom'), 'user-group', ['school.homeroom', 'school.report-comments.*']];
         }
         if (Gate::allows('attendance.record')) {
             $learning[] = ['school.meetings.index', __('Parent meetings'), 'calendar', ['school.meetings.*']];

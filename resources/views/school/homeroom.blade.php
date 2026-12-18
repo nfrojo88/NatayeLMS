@@ -8,6 +8,7 @@
                 <a href="{{ route('school.academics.sections.show', $section) }}" class="text-sm text-indigo-700 hover:underline">{{ __('Section') }}</a>
                 <a href="{{ route('school.timetable.show', $section) }}" class="text-sm text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
                 <a href="{{ route('school.academics.sections.print', $section) }}" class="text-sm text-indigo-700 hover:underline">{{ __('Print class list') }}</a>
+                <a href="{{ route('school.report-comments.edit', $section) }}" class="text-sm text-indigo-700 hover:underline">{{ __('Report card comments') }}</a>
             </div>
 
             @if ($view['students']->isEmpty())

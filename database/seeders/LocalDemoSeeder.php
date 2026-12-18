@@ -36,6 +36,7 @@ use App\Domains\Communication\Models\Conversation;
 use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
+use App\Domains\Grading\Models\ReportCardComment;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Actions\RecordLessonProgress;
 use App\Domains\Learning\Enums\CourseStatus;
@@ -101,6 +102,7 @@ class LocalDemoSeeder extends Seeder
             $this->liveLessons($school, $teacher);
             $this->meetings($school, $teacher);
             $this->diary($school, $teacher);
+            $this->reportComments($school, $teacher);
         });
     }
 
@@ -185,6 +187,34 @@ class LocalDemoSeeder extends Seeder
                 'notes' => $notes, 'homework' => $homework, 'written_by_membership_id' => $teacher->id,
             ]);
             $day = $day->subDay();
+        }
+    }
+
+    /**
+     * The homeroom teacher's conduct grades and comments for two students
+     * of section A this term.
+     */
+    private function reportComments(School $school, SchoolMembership $teacher): void
+    {
+        if (ReportCardComment::exists()) {
+            return;
+        }
+
+        $section = Section::where('homeroom_membership_id', $teacher->id)->firstOrFail();
+        $today = $school->today()->toDateString();
+        $terms = Term::where('academic_year_id', $section->academic_year_id)->orderBy('start_date')->get();
+        $term = $terms->first(fn (Term $t) => $t->start_date->toDateString() <= $today && $t->end_date->toDateString() >= $today) ?? $terms->first();
+        $students = $section->activeEnrollments()->with('student')->get()->pluck('student')->sortBy('admission_number')->values();
+        $comments = [
+            ['A', 'Abel is kind to classmates and always ready to help. Reading a little every evening would help with spelling.'],
+            ['B', 'Hana works hard in class but has missed several days this term. Please make sure Hana comes to school every day.'],
+        ];
+
+        foreach ($students->take(count($comments)) as $i => $student) {
+            ReportCardComment::create([
+                'student_id' => $student->id, 'term_id' => $term->id, 'conduct' => $comments[$i][0],
+                'comment' => $comments[$i][1], 'written_by_membership_id' => $teacher->id,
+            ]);
         }
     }
 

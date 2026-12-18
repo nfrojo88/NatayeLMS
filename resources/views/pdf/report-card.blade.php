@@ -76,6 +76,18 @@
         </table>
     @endif
 
+    @if (! empty($summary['conduct']) || ! empty($summary['comment']))
+        <h2>Class teacher's comment</h2>
+        <table>
+            @if (! empty($summary['conduct']))
+                <tr><th style="width: 25%">Conduct</th><td>{{ \App\Domains\Grading\Enums\ConductGrade::tryFrom($summary['conduct'])?->title('en') ?? $summary['conduct'] }}</td></tr>
+            @endif
+            @if (! empty($summary['comment']))
+                <tr><th style="width: 25%">Comment</th><td>{!! nl2br(e($summary['comment'])) !!}</td></tr>
+            @endif
+        </table>
+    @endif
+
     @if ($scale)
         <h2>Grading scale</h2>
         <div class="muted">
@@ -85,7 +97,7 @@
 
     <table class="footer">
         <tr>
-            <td>Class teacher: ____________________</td>
+            <td>Class teacher: {{ $summary['class_teacher'] ?? '' }} ____________________</td>
             <td>Principal: ____________________</td>
             <td class="muted" style="text-align: right">Issued {{ now($school->tz())->format('M j, Y') }}</td>
         </tr>

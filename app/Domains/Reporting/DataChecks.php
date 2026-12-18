@@ -7,6 +7,8 @@ use App\Domains\Academics\Models\AcademicYear;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Grading\Enums\ReportCardStatus;
+use App\Domains\Grading\Models\ReportCard;
 use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
@@ -38,6 +40,7 @@ class DataChecks
         'guardians_without_email' => 'guardians.manage',
         'classes_without_teacher' => 'academics.manage',
         'sections_without_homeroom' => 'academics.manage',
+        'report_cards_without_comment' => 'report_cards.manage',
         'sections_without_timetable' => 'timetable.manage',
         'sections_over_capacity' => 'students.manage',
         'staff_not_signed_in' => 'staff.view',
@@ -194,6 +197,30 @@ class DataChecks
             (clone $query)->count(),
             $query->with('grade')->limit(self::SAMPLE)->get()
                 ->map(fn (Section $s) => ['label' => $s->label(), 'url' => route('school.academics.sections.show', $s)]),
+        );
+    }
+
+    private function reportCardsWithoutComment(?AcademicYear $year): ?array
+    {
+        if ($year === null) {
+            return null;
+        }
+
+        $query = ReportCard::where('academic_year_id', $year->id)
+            ->where('status', ReportCardStatus::Ready)
+            ->whereNotExists(fn ($q) => $q->from('report_card_comments')
+                ->whereColumn('report_card_comments.student_id', 'report_cards.student_id')
+                ->whereColumn('report_card_comments.term_id', 'report_cards.term_id'));
+
+        return $this->check(
+            __('Report cards without a class teacher\'s comment'),
+            __('Ready to publish but with no conduct grade or comment. Write them, then generate the cards again.'),
+            (clone $query)->count(),
+            $query->with(['student', 'term'])->limit(self::SAMPLE)->get()
+                ->map(fn (ReportCard $c) => [
+                    'label' => $c->student->fullName().' · '.$c->term->name,
+                    'url' => $c->section_id === null ? null : route('school.report-comments.edit', [$c->section_id, 'term_id' => $c->term_id]),
+                ]),
         );
     }
 

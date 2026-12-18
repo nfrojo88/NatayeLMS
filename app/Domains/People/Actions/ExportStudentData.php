@@ -81,6 +81,10 @@ class ExportStudentData
                     'student_subject_results.maximum_score', 'student_subject_results.percentage', 'student_subject_results.grade_label',
                     'student_subject_results.teacher_remark', 'student_subject_results.status', 'student_subject_results.published_at'])),
             'report_cards' => $this->reportCards($school, $id),
+            'report_card_comments' => $this->rows(DB::table('report_card_comments')->where('report_card_comments.school_id', $school)
+                ->join('terms', 'terms.id', '=', 'report_card_comments.term_id')
+                ->where('report_card_comments.student_id', $id)->orderBy('terms.start_date')
+                ->get(['terms.name as term', 'report_card_comments.conduct', 'report_card_comments.comment', 'report_card_comments.updated_at'])),
         ];
 
         $this->audit->record('exported', $student, null, ['export' => 'student_data']);

@@ -26,19 +26,27 @@
                     <button class="btn btn-secondary">{{ __('Publish ready cards') }}</button>
                 </form>
             @endif
+            <a href="{{ route('school.report-comments.edit', [$section, 'term_id' => $term->id]) }}" class="btn btn-secondary">{{ __('Class teacher\'s comments') }}</a>
         </div>
         <p class="mb-4 text-xs text-slate-500">{{ __('Report cards use published subject results only. They are built in the background; refresh to see progress.') }}</p>
 
         @if ($cards->isEmpty())
             <x-empty-state :title="__('No report cards yet for :section', ['section' => $section->label()])" />
         @else
-            <x-table :headers="[__('Student'), __('Status'), __('Average'), __('Report card')]">
+            <x-table :headers="[__('Student'), __('Status'), __('Average'), __('Conduct'), __('Report card')]">
                 @foreach ($cards as $card)
                     <tr>
                         <td class="px-4 py-2 font-medium">{{ $card->student->fullName() }}</td>
                         <td class="px-4 py-2"><x-badge :color="$card->status->color()">{{ $card->status->label() }}</x-badge>
                             @if ($card->status === ReportCardStatus::Failed)<span class="ml-2 text-xs text-red-700">{{ $card->summary_json['error'] ?? '' }}</span>@endif</td>
                         <td class="px-4 py-2 tabular-nums">{{ isset($card->summary_json['average']) ? $card->summary_json['average'].' % ('.($card->summary_json['average_grade'] ?? '—').')' : '—' }}</td>
+                        <td class="px-4 py-2">
+                            @if ($c = $comments->get($card->student_id))
+                                {{ $c->conduct?->value ?? '—' }}@if ($c->comment) <span class="text-xs text-slate-500">· {{ __('comment') }}</span>@endif
+                            @else
+                                <span class="text-xs text-slate-500">{{ __('Not written') }}</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-2">
                             @if ($card->storage_key && in_array($card->status, [ReportCardStatus::Ready, ReportCardStatus::Published]))
                                 <a href="{{ \App\Http\Controllers\School\Assessment\ReportCardController::url($card) }}" class="text-indigo-700 hover:underline">{{ __('Download PDF') }}</a>

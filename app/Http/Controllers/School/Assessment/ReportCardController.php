@@ -8,6 +8,7 @@ use App\Domains\Academics\Models\Term;
 use App\Domains\Grading\Actions\GenerateReportCards;
 use App\Domains\Grading\Enums\ReportCardStatus;
 use App\Domains\Grading\Models\ReportCard;
+use App\Domains\Grading\Models\ReportCardComment;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Http\Controllers\Controller;
@@ -46,7 +47,10 @@ class ReportCardController extends Controller
             ->sortBy(fn (ReportCard $c) => [$c->student->last_name, $c->student->first_name])
             ->values();
 
-        return view('school.report-cards.index', compact('year', 'terms', 'sections', 'term', 'section', 'cards'));
+        $comments = $cards->isEmpty() ? collect() : ReportCardComment::where('term_id', $term->id)
+            ->whereIn('student_id', $cards->pluck('student_id'))->get()->keyBy('student_id');
+
+        return view('school.report-cards.index', compact('year', 'terms', 'sections', 'term', 'section', 'cards', 'comments'));
     }
 
     public function generate(Request $request, GenerateReportCards $generate): RedirectResponse
