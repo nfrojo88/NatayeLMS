@@ -70,6 +70,9 @@ use App\Domains\Timetable\Actions\AddTimetableEntry;
 use App\Domains\Timetable\Cover;
 use App\Domains\Timetable\Models\CoverAssignment;
 use App\Domains\Timetable\Models\StaffAbsence;
+use App\Domains\Transport\Models\BusNotice;
+use App\Domains\Transport\Models\BusRider;
+use App\Domains\Transport\Models\BusRoute;
 use App\Domains\Video\Enums\VideoProvider;
 use App\Domains\Video\Enums\VideoStatus;
 use App\Domains\Video\Enums\VideoVisibility;
@@ -127,6 +130,7 @@ class LocalDemoSeeder extends Seeder
             $this->pickup($school);
             $this->library($school);
             $this->clubs($teacher, $coverTeacher);
+            $this->transport();
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -475,6 +479,31 @@ class LocalDemoSeeder extends Seeder
             'posted_by_membership_id' => $teacher->id,
             'created_at' => now()->subDay(),
         ]);
+    }
+
+    /**
+     * Two bus routes; Abel and Hana ride Route 1 and there was a message
+     * about a late bus this morning (Decision #108).
+     */
+    private function transport(): void
+    {
+        if (BusRoute::exists()) {
+            return;
+        }
+
+        $bole = BusRoute::create([
+            'name' => 'Route 1 · Bole', 'vehicle' => 'Blue bus · AA 3-12345', 'seats' => 30,
+            'driver_name' => 'Getachew Alemu', 'driver_phone' => '+251 911 555 111',
+            'assistant_name' => 'Meseret Haile', 'assistant_phone' => '+251 911 555 222',
+        ]);
+        $stops = collect([['Bole Medhanialem', '07:05', '16:10'], ['Edna Mall', '07:15', '16:00'], ['Atlas', '07:25', '15:50']])
+            ->map(fn ($s, $i) => $bole->stops()->create(['name' => $s[0], 'position' => $i + 1, 'morning_time' => $s[1], 'afternoon_time' => $s[2]]));
+        $cmc = BusRoute::create(['name' => 'Route 2 · CMC', 'vehicle' => 'White minibus · AA 2-67890', 'seats' => 14, 'driver_name' => 'Dawit Tadesse', 'driver_phone' => '+251 911 555 333']);
+        $cmc->stops()->create(['name' => 'CMC Michael', 'position' => 1, 'morning_time' => '07:00', 'afternoon_time' => '16:15']);
+
+        BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[1]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id')]);
+        BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[0]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id')]);
+        BusNotice::create(['bus_route_id' => $bole->id, 'body' => 'Heavy traffic near Bole: the bus is about 15 minutes late this morning.', 'created_at' => now()->subHours(3)]);
     }
 
     /**

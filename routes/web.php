@@ -12,6 +12,7 @@ use App\Http\Controllers\Family\HealthController as FamilyHealthController;
 use App\Http\Controllers\Family\LibraryController as FamilyLibraryController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\Family\PickupController as FamilyPickupController;
+use App\Http\Controllers\Family\TransportController as FamilyTransportController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
 use App\Http\Controllers\Learn\ClubController as LearnClubController;
@@ -75,6 +76,7 @@ use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
 use App\Http\Controllers\School\Students\TranscriptController;
 use App\Http\Controllers\School\TimetableController;
+use App\Http\Controllers\School\TransportController;
 use App\Http\Controllers\School\VideoController;
 use App\Http\Controllers\SchoolSelectionController;
 use App\Http\Controllers\TimetableViewController;
@@ -211,6 +213,21 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{club}/members', [ClubController::class, 'addMember'])->name('members.store');
             Route::delete('/{club}/members/{member}', [ClubController::class, 'removeMember'])->name('members.destroy');
             Route::post('/{club}/notices', [ClubController::class, 'notice'])->middleware('throttle:10,1')->name('notices.store');
+        });
+
+        // School transport (Phase 41).
+        Route::prefix('transport')->name('school.transport.')->middleware('can:transport.manage')->group(function () {
+            Route::get('/', [TransportController::class, 'index'])->name('index');
+            Route::post('/', [TransportController::class, 'store'])->name('store');
+            Route::get('/{route}', [TransportController::class, 'show'])->name('show');
+            Route::put('/{route}', [TransportController::class, 'update'])->name('update');
+            Route::delete('/{route}', [TransportController::class, 'destroy'])->name('destroy');
+            Route::get('/{route}/print', [TransportController::class, 'print'])->name('print');
+            Route::post('/{route}/stops', [TransportController::class, 'storeStop'])->name('stops.store');
+            Route::delete('/{route}/stops/{stop}', [TransportController::class, 'destroyStop'])->name('stops.destroy');
+            Route::post('/{route}/riders', [TransportController::class, 'addRider'])->name('riders.store');
+            Route::delete('/{route}/riders/{rider}', [TransportController::class, 'removeRider'])->name('riders.destroy');
+            Route::post('/{route}/notices', [TransportController::class, 'notice'])->middleware('throttle:10,1')->name('notices.store');
         });
 
         // The school library (Phase 39).
@@ -520,6 +537,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
             Route::get('/{student}/library', FamilyLibraryController::class)->name('library');
             Route::get('/{student}/clubs', FamilyClubController::class)->name('clubs');
+            Route::get('/{student}/bus', FamilyTransportController::class)->name('transport');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
             Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');
             Route::post('/{student}/pickup', [FamilyPickupController::class, 'store'])->middleware('throttle:20,1')->name('pickup.store');

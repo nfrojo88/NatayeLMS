@@ -508,6 +508,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Students join and leave (active students, up to three clubs); leaders add and remove members and print a member list
 - [x] Leaders post notices to members and their families; families see their child's clubs
 
+### Phase 41 — School transport
+- [x] The registrar keeps bus routes with vehicle, seats, driver and assistant, and stops with pick-up and drop-off times (Decision #108)
+- [x] Students are added to one route and stop by admission number; a printable route list for the bus
+- [x] Messages to everyone on a route (such as a late bus); families see their child's bus, times and who to call
+
 ---
 
 ## 10. Progress Tracker
@@ -555,3 +560,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 38 | Pickup and early leave | Done — who may collect each student, early departures told to families, a gate list; 322 tests passing |
 | 39 | School library | Done — catalogue, lending by admission number, overdue reminders, student and family views; 326 tests passing |
 | 40 | Clubs and activities | Done — clubs with teacher leaders, joining and leaving, notices to members and families; 329 tests passing |
+| 41 | School transport | Done — bus routes and stops, one route per student, route messages, family view and printable route list; 332 tests passing |

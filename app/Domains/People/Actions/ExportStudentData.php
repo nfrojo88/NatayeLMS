@@ -93,6 +93,11 @@ class ExportStudentData
                 ->first(['allergies', 'conditions', 'medications', 'emergency_plan', 'blood_group', 'updated_at'])),
             'behaviour_notes' => $this->rows($where('behaviour_notes')->where('student_id', $id)->orderBy('noted_on')
                 ->get(['noted_on', 'kind', 'category', 'note', 'shared_with_family', 'created_at'])),
+            'school_bus' => $this->clean(DB::table('bus_riders')->where('bus_riders.school_id', $school)
+                ->join('bus_routes', 'bus_routes.id', '=', 'bus_riders.bus_route_id')
+                ->leftJoin('bus_stops', 'bus_stops.id', '=', 'bus_riders.bus_stop_id')
+                ->where('bus_riders.student_id', $id)
+                ->first(['bus_routes.name as route', 'bus_stops.name as stop', 'bus_stops.morning_time', 'bus_stops.afternoon_time'])),
             'clubs' => $this->rows(DB::table('club_members')->where('club_members.school_id', $school)
                 ->join('clubs', 'clubs.id', '=', 'club_members.club_id')
                 ->where('club_members.student_id', $id)->orderBy('clubs.name')

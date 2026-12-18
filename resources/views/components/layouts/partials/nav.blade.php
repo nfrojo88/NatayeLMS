@@ -83,6 +83,9 @@
         if (Gate::any(['students.manage', 'staff.invite'])) {
             $people[] = ['school.imports.index', __('Imports'), 'upload', ['school.imports.*']];
         }
+        if (Gate::allows('transport.manage')) {
+            $people[] = ['school.transport.index', __('School buses'), 'truck', ['school.transport.*']];
+        }
         $groups[] = [__('People'), $people];
 
         $school = [

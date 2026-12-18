@@ -37,6 +37,9 @@ final class PermissionRegistry
         'activities' => [
             'clubs.manage' => 'Set up clubs and activities and choose their leaders',
         ],
+        'transport' => [
+            'transport.manage' => 'Manage bus routes and which students take them',
+        ],
         'library' => [
             'library.manage' => 'Keep the library catalogue and lend books to students',
         ],

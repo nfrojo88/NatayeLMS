@@ -273,6 +273,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 38 | Pickup and early leave ✅: parents list who may collect their child; staff record early departures and families are told |
 | 39 | School library ✅: book catalogue, lending and returns, overdue reminders; students and parents see borrowed books |
 | 40 | Clubs and activities ✅: clubs with teacher leaders; students join online; leaders send notices to members and families |
+| 41 | School transport ✅: bus routes, stops and times; families see their child's bus and get late-bus messages |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
