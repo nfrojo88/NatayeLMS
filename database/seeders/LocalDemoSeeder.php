@@ -14,6 +14,7 @@ use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
 use App\Domains\Academics\Models\Term;
 use App\Domains\Academy\Academy;
+use App\Domains\Academy\Certificates;
 use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Enums\SetKind;
@@ -633,6 +634,13 @@ class LocalDemoSeeder extends Seeder
         AcademyExamDate::create(['exam_level' => ExamLevel::Grade12, 'exam_on' => CarbonImmutable::now(Academy::TIMEZONE)->addMonths(6)->toDateString(), 'label' => 'Demo date']);
         AcademyExamDate::create(['exam_level' => ExamLevel::Grade8, 'exam_on' => CarbonImmutable::now(Academy::TIMEZONE)->addMonths(5)->toDateString(), 'label' => 'Demo date']);
         app(StudyPlan::class)->save($abel, ExamLevel::Grade12, 5);
+
+        // Phase 50: Abel finished the free Grade 8 science revision course last month.
+        $science = AcademyCourse::where('subject', 'General Science')->firstOrFail();
+        foreach ($science->lessons()->get() as $lesson) {
+            AcademyLessonProgress::create(['academy_lesson_id' => $lesson->id, 'user_id' => $abel->id, 'completed_at' => now()->subMonth()]);
+        }
+        app(Certificates::class)->issueIfComplete($abel, $science, $school)?->update(['issued_at' => now()->subMonth()]);
 
         AcademySubscriptionRequest::create([
             'audience' => Audience::School, 'school_id' => $school->id, 'requested_by_user_id' => $admin->id, 'academy_plan_id' => $schoolPlan->id,

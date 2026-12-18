@@ -7,6 +7,8 @@
         </nav>
     @endif
 
+    <p class="mb-4 text-sm"><a href="{{ route('academy.certificates.index') }}" class="font-medium text-indigo-700 hover:underline">🏅 {{ __('Certificates') }} →</a></p>
+
     @if ($subscription)
         <p class="mb-4 text-sm text-green-800">{{ __('Nataye Academy is open until :date.', ['date' => $subscription->ends_on->translatedFormat('M j, Y')]) }}</p>
     @endif

@@ -15,7 +15,7 @@
         $learning = [
             ['academy.index', __('Nataye Academy'), 'trophy', ['academy.index', 'academy.courses.*', 'academy.lessons.*', 'academy.subscribe']],
             ['academy.practice.index', __('Exam practice'), 'check-badge', ['academy.practice.*', 'academy.attempts.*']],
-            ['academy.progress', __('Academy progress'), 'chart', ['academy.progress', 'academy.mistakes']],
+            ['academy.progress', __('Academy progress'), 'chart', ['academy.progress', 'academy.mistakes', 'academy.certificates.*']],
         ];
         if ($currentMembership->hasRole(SystemRoles::STUDENT)) {
             $learning[] = ['learn.index', __('My learning'), 'book', ['learn.index', 'learn.courses.*', 'learn.lessons.*', 'learn.quizzes.*']];

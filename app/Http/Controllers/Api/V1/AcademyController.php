@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domains\Academy\Academy;
+use App\Domains\Academy\Certificates;
 use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Members;
+use App\Domains\Academy\Models\AcademyCertificate;
 use App\Domains\Academy\Models\AcademyCourse;
 use App\Domains\Academy\Models\AcademyLesson;
 use App\Domains\Academy\Models\AcademyLessonProgress;
@@ -39,6 +41,7 @@ class AcademyController extends Controller
         private readonly Members $members,
         private readonly CurrentSchool $currentSchool,
         private readonly StudyPlan $studyPlan,
+        private readonly Certificates $certificates,
     ) {}
 
     /**
@@ -226,8 +229,41 @@ class AcademyController extends Controller
     {
         $this->ensureOpen($request, $lesson);
         AcademyLessonProgress::firstOrCreate(['academy_lesson_id' => $lesson->id, 'user_id' => $request->user()->id], ['completed_at' => now()]);
+        $certificate = $this->certificates->issueIfComplete($request->user(), $lesson->course, $this->currentSchool->require());
 
-        return response()->json(['data' => ['progress' => $this->academy->progress($lesson->course, $request->user())]]);
+        return response()->json(['data' => [
+            'progress' => $this->academy->progress($lesson->course, $request->user()),
+            'certificate' => $certificate === null ? null : self::presentCertificate($certificate),
+        ]]);
+    }
+
+    /**
+     * Certificates of the student (and, for parents, of their children).
+     */
+    public function certificates(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $children = $this->members->isParent() ? $this->members->children($user, academicOnly: true) : collect();
+
+        return response()->json(['data' => AcademyCertificate::whereIn('user_id', $children->pluck('id')->push($user->id))
+            ->latest('issued_at')->get()->map(fn (AcademyCertificate $c) => self::presentCertificate($c))->values()]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function presentCertificate(AcademyCertificate $certificate): array
+    {
+        return [
+            'code' => $certificate->code,
+            'student_user_id' => $certificate->user_id,
+            'student_name' => $certificate->student_name,
+            'course_id' => $certificate->academy_course_id,
+            'course_title' => $certificate->course_title,
+            'lessons' => $certificate->lessons,
+            'issued_on' => $certificate->issued_at->toDateString(),
+            'check_url' => route('certificates.check', ['code' => $certificate->code]),
+        ];
     }
 
     /**

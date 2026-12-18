@@ -34,6 +34,11 @@
         <x-panel :title="__('Your progress')">
             @include('learn._progress', ['percent' => $progress['percent']])
             <p class="mt-2 text-sm text-slate-600">{{ __(':done of :total lessons completed', ['done' => $progress['done'], 'total' => $progress['total']]) }}</p>
+            @if ($certificate)
+                <a href="{{ route('academy.certificates.show', $certificate) }}" class="btn btn-primary btn-sm mt-3">🏅 {{ __('My certificate') }}</a>
+            @elseif ($progress['total'] > 0)
+                <p class="mt-2 text-xs text-slate-500">{{ __('Finish every lesson to earn a certificate.') }}</p>
+            @endif
             @if (! $hasAccess && ! $course->is_free)
                 <a href="{{ route('academy.subscribe') }}" class="btn btn-primary mt-4 w-full justify-center">{{ __('Subscribe to open every lesson') }}</a>
             @endif

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Domains\Academy\Academy;
+use App\Domains\Academy\Certificates;
 use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Members;
+use App\Domains\Academy\Models\AcademyCertificate;
 use App\Domains\Academy\Models\AcademyCourse;
 use App\Domains\Academy\Models\AcademyExamDate;
 use App\Domains\Academy\Models\AcademyLesson;
@@ -37,6 +39,7 @@ class AcademyController extends Controller
         private readonly CurrentSchool $currentSchool,
         private readonly Members $members,
         private readonly StudyPlan $studyPlan,
+        private readonly Certificates $certificates,
     ) {}
 
     public function index(Request $request): View
@@ -92,6 +95,7 @@ class AcademyController extends Controller
             'completed' => AcademyLessonProgress::where('user_id', $request->user()->id)->whereIn('academy_lesson_id', $course->lessons()->select('id'))->pluck('academy_lesson_id'),
             'hasAccess' => $this->hasAccess($request),
             'progress' => $this->academy->progress($course, $request->user()),
+            'certificate' => AcademyCertificate::where('user_id', $request->user()->id)->where('academy_course_id', $course->id)->first(),
         ]);
     }
 
@@ -120,12 +124,15 @@ class AcademyController extends Controller
         $lesson->load('course');
         abort_unless($lesson->course->is_published && $this->academy->canOpen($request->user(), $this->currentSchool->require(), $lesson), 403);
         AcademyLessonProgress::firstOrCreate(['academy_lesson_id' => $lesson->id, 'user_id' => $request->user()->id], ['completed_at' => now()]);
+        $certificate = $this->certificates->issueIfComplete($request->user(), $lesson->course, $this->currentSchool->require());
         $next = $lesson->course->lessons()->where(fn ($q) => $q->where('sequence', '>', $lesson->sequence)
             ->orWhere(fn ($q) => $q->where('sequence', $lesson->sequence)->where('id', '>', $lesson->id)))->first();
 
         return $next !== null
             ? redirect()->route('academy.lessons.show', $next)->with('status', __('Well done. Here is the next lesson.'))
-            : redirect()->route('academy.courses.show', $lesson->course)->with('status', __('You have finished this course.'));
+            : redirect()->route('academy.courses.show', $lesson->course)->with('status', $certificate !== null
+                ? __('You have finished this course. Your certificate is ready.')
+                : __('You have finished this course.'));
     }
 
     public function stream(Request $request, AcademyLesson $lesson): BinaryFileResponse

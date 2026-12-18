@@ -68,6 +68,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
                 Route::get('/lessons/{lesson}', [AcademyController::class, 'lesson'])->name('lessons.show');
                 Route::get('/lessons/{lesson}/stream', [AcademyController::class, 'stream'])->name('lessons.stream');
                 Route::post('/lessons/{lesson}/complete', [AcademyController::class, 'complete'])->name('lessons.complete');
+                Route::get('/certificates', [AcademyController::class, 'certificates'])->name('certificates.index');
 
                 Route::get('/practice', [AcademyPracticeController::class, 'sets'])->name('practice.index');
                 Route::get('/practice/{set}', [AcademyPracticeController::class, 'set'])->name('practice.show');

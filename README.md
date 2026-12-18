@@ -186,6 +186,7 @@ Users in more than one school add `X-School-Id: <id>` (the ids are in `GET /api/
 | `GET /academy/attempts/{id}`; `POST …/answer`, `…/submit` | Topic practice answers one at a time; timed papers are submitted whole |
 | `GET /academy/progress` (`?child=`), `/mistakes`; `POST /mistakes/{question}` | Progress (parents: a child's), mistakes and retries |
 | `GET /academy/plan`, `PUT /academy/plan` | Students: exam countdown, weekly goal, streak, next lesson and practice set |
+| `GET /academy/certificates` | Certificates (parents: also their children's), each with a public `check_url` |
 
 Locked content answers **402** with `"code": "subscription_required"`, so the app can show the subscribe screen. Right answers are only sent once they may be seen.
 
@@ -298,6 +299,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 47 | Academy progress ✅: progress for students and parents, a "my mistakes" review, Nataye's overview and renewal reminders |
 | 48 | Academy in the mobile API ✅: subscriptions and codes, courses and video lessons, exam practice, progress and mistakes for the phone app |
 | 49 | Exam countdown and study plan ✅: days to the national exam, a weekly goal, a study streak and what to study next |
+| 50 | Course certificates ✅: a printable certificate for finishing a course, with a public page to check its code |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

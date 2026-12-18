@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademyCertificateController;
 use App\Http\Controllers\AcademyController;
 use App\Http\Controllers\AcademyPracticeController;
 use App\Http\Controllers\AcademyProgressController;
@@ -95,6 +96,9 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard');
 
 Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
+
+// Anyone can check a Nataye Academy certificate by its code (Phase 50).
+Route::get('/certificate-check', [AcademyCertificateController::class, 'check'])->middleware('throttle:30,1')->name('certificates.check');
 
 // Invitation links (signed, valid for a limited time).
 Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {
@@ -294,6 +298,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/attempts/{attempt}/answer', [AcademyPracticeController::class, 'answer'])->middleware('throttle:120,1')->name('attempts.answer');
             Route::post('/attempts/{attempt}/submit', [AcademyPracticeController::class, 'submit'])->name('attempts.submit');
             Route::get('/attempts/{attempt}/result', [AcademyPracticeController::class, 'result'])->name('attempts.result');
+
+            // Certificates (Phase 50).
+            Route::get('/certificates', [AcademyCertificateController::class, 'index'])->name('certificates.index');
+            Route::get('/certificates/{certificate}', [AcademyCertificateController::class, 'show'])->name('certificates.show');
 
             // Progress and mistakes (Phase 47).
             Route::get('/progress', [AcademyProgressController::class, 'index'])->name('progress');

@@ -553,6 +553,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Days left, this week's progress, a study streak, the next lesson and a practice set to try, on the academy page and the dashboard
 - [x] The same plan in the mobile API
 
+### Phase 50 — Course certificates
+- [x] A certificate when every lesson of an academy course is finished, kept as it was on the day (Decision #117)
+- [x] Printable on one A4 page by the student and their parents; listed in the app API
+- [x] A public page to check a certificate by its code, showing only first name and initial
+
 ---
 
 ## 10. Progress Tracker
@@ -609,3 +614,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 47 | Academy progress, mistakes and renewals | Done — progress page for students and parents, mistakes review, Nataye overview, renewal reminders; 351 tests passing |
 | 48 | Academy in the mobile API | Done — academy, practice, progress and mistakes endpoints for the phone app; 355 tests passing |
 | 49 | Exam countdown and study plan | Done — exam dates, weekly goal, streak and next steps on web, dashboard and API; 360 tests passing |
+| 50 | Course certificates | Done — certificate on finishing a course, printable, public check by code, API list; 364 tests passing |
