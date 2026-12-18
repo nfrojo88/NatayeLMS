@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
 use App\Http\Controllers\Family\BehaviourController as FamilyBehaviourController;
+use App\Http\Controllers\Family\ClubController as FamilyClubController;
 use App\Http\Controllers\Family\ConsentController as FamilyConsentController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\Family\PickupController as FamilyPickupController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
+use App\Http\Controllers\Learn\ClubController as LearnClubController;
 use App\Http\Controllers\Learn\DiaryController as LearnDiaryController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\LibraryController as LearnLibraryController;
@@ -43,6 +45,7 @@ use App\Http\Controllers\School\Classroom\BehaviourController as ClassBehaviourC
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\Classroom\DiaryController;
+use App\Http\Controllers\School\ClubController;
 use App\Http\Controllers\School\ConsentController;
 use App\Http\Controllers\School\CoverController;
 use App\Http\Controllers\School\DataChecksController;
@@ -195,6 +198,19 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{consent}/print', [ConsentController::class, 'print'])->name('print');
             Route::post('/{consent}/remind', [ConsentController::class, 'remind'])->name('remind');
             Route::post('/{consent}/close', [ConsentController::class, 'close'])->name('close');
+        });
+
+        // Clubs and activities (Phase 40): checked in the controller.
+        Route::prefix('clubs')->name('school.clubs.')->group(function () {
+            Route::get('/', [ClubController::class, 'index'])->name('index');
+            Route::post('/', [ClubController::class, 'store'])->name('store');
+            Route::get('/{club}', [ClubController::class, 'show'])->name('show');
+            Route::put('/{club}', [ClubController::class, 'update'])->name('update');
+            Route::post('/{club}/close', [ClubController::class, 'close'])->name('close');
+            Route::get('/{club}/print', [ClubController::class, 'print'])->name('print');
+            Route::post('/{club}/members', [ClubController::class, 'addMember'])->name('members.store');
+            Route::delete('/{club}/members/{member}', [ClubController::class, 'removeMember'])->name('members.destroy');
+            Route::post('/{club}/notices', [ClubController::class, 'notice'])->middleware('throttle:10,1')->name('notices.store');
         });
 
         // The school library (Phase 39).
@@ -436,6 +452,9 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/diary', LearnDiaryController::class)->name('diary');
             Route::get('/notes', LearnBehaviourController::class)->name('behaviour');
             Route::get('/library', LearnLibraryController::class)->name('library');
+            Route::get('/clubs', [LearnClubController::class, 'index'])->name('clubs');
+            Route::post('/clubs/{club}/join', [LearnClubController::class, 'join'])->middleware('throttle:20,1')->name('clubs.join');
+            Route::post('/clubs/{club}/leave', [LearnClubController::class, 'leave'])->name('clubs.leave');
             Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
             Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
@@ -500,6 +519,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
             Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
             Route::get('/{student}/library', FamilyLibraryController::class)->name('library');
+            Route::get('/{student}/clubs', FamilyClubController::class)->name('clubs');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
             Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');
             Route::post('/{student}/pickup', [FamilyPickupController::class, 'store'])->middleware('throttle:20,1')->name('pickup.store');

@@ -503,6 +503,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Limits: active students only, three books at once, a return date up to 90 days ahead
 - [x] Overdue list with daily-limited reminders to the student and family; students search the catalogue, families see borrowed books
 
+### Phase 40 — Clubs and activities
+- [x] The academic director sets up clubs with a teacher as leader, places and whether students may join on their own (Decision #107)
+- [x] Students join and leave (active students, up to three clubs); leaders add and remove members and print a member list
+- [x] Leaders post notices to members and their families; families see their child's clubs
+
 ---
 
 ## 10. Progress Tracker
@@ -549,3 +554,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 37 | Permission slips | Done — online consent for trips and events, reminders and a printable list; 320 tests passing |
 | 38 | Pickup and early leave | Done — who may collect each student, early departures told to families, a gate list; 322 tests passing |
 | 39 | School library | Done — catalogue, lending by admission number, overdue reminders, student and family views; 326 tests passing |
+| 40 | Clubs and activities | Done — clubs with teacher leaders, joining and leaving, notices to members and families; 329 tests passing |

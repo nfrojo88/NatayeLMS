@@ -15,6 +15,9 @@ use App\Domains\Academics\Models\Subject;
 use App\Domains\Academics\Models\Term;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Activities\Models\Club;
+use App\Domains\Activities\Models\ClubMember;
+use App\Domains\Activities\Models\ClubNotice;
 use App\Domains\Assessments\Actions\RecordMarks;
 use App\Domains\Assessments\Actions\SaveAssessment;
 use App\Domains\Assessments\Actions\SaveQuestion;
@@ -123,6 +126,7 @@ class LocalDemoSeeder extends Seeder
             $this->health();
             $this->pickup($school);
             $this->library($school);
+            $this->clubs($teacher, $coverTeacher);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -427,6 +431,49 @@ class LocalDemoSeeder extends Seeder
         LibraryLoan::create([
             'library_book_id' => $books[3]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id'),
             'lent_on' => $today->subDays(20)->toDateString(), 'due_on' => $today->subDays(6)->toDateString(), 'lent_by_membership_id' => $desk,
+        ]);
+    }
+
+    /**
+     * Three clubs: Abel is in the chess club, which has a notice from its
+     * leader (Decision #107).
+     */
+    private function clubs(SchoolMembership $teacher, SchoolMembership $coverTeacher): void
+    {
+        if (Club::exists()) {
+            return;
+        }
+
+        $chess = Club::create([
+            'name' => 'Chess club',
+            'description' => 'Learn the moves, play friendly games and get ready for the inter-school tournament in March.',
+            'meets' => 'Wednesdays 15:30, Room 4',
+            'leader_membership_id' => $teacher->id,
+            'capacity' => 16,
+        ]);
+        Club::create([
+            'name' => 'Football',
+            'description' => 'Training for boys and girls of every level. Bring sports shoes and water.',
+            'meets' => 'Tuesdays and Fridays 15:30, sports field',
+            'leader_membership_id' => $coverTeacher->id,
+            'capacity' => 22,
+        ]);
+        Club::create([
+            'name' => 'Science club',
+            'description' => 'Experiments and projects for the school science fair.',
+            'meets' => 'Thursdays 15:30, Laboratory',
+            'leader_membership_id' => $teacher->id,
+            'open_to_join' => false,
+        ]);
+
+        foreach (['2026-001', '2026-003'] as $number) {
+            ClubMember::create(['club_id' => $chess->id, 'student_id' => Student::where('admission_number', $number)->value('id')]);
+        }
+        ClubNotice::create([
+            'club_id' => $chess->id,
+            'body' => 'No meeting next Wednesday because of exams. We start again the week after.',
+            'posted_by_membership_id' => $teacher->id,
+            'created_at' => now()->subDay(),
         ]);
     }
 

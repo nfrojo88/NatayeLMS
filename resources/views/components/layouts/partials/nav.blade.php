@@ -20,6 +20,7 @@
             $learning[] = ['learn.diary', __('Class diary'), 'document', ['learn.diary']];
             $learning[] = ['learn.behaviour', __('Notes from teachers'), 'chat', ['learn.behaviour']];
             $learning[] = ['learn.library', __('Library'), 'book', ['learn.library']];
+            $learning[] = ['learn.clubs', __('Clubs'), 'user-group', ['learn.clubs*']];
         }
         if ($currentMembership->hasRole(SystemRoles::STUDENT) || Gate::allows('attendance.record')) {
             $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];
@@ -39,6 +40,9 @@
         $learning[] = ['school.videos.index', __('Videos'), 'video', ['school.videos.*']];
         if (Gate::any(['attendance.view_all', 'attendance.approve'])) {
             $learning[] = ['school.attendance.index', __('Attendance'), 'check-badge', ['school.attendance.*', 'school.absence-notes.*']];
+        }
+        if (app(\App\Domains\Activities\Clubs::class)->available()) {
+            $learning[] = ['school.clubs.index', __('Clubs'), 'user-group', ['school.clubs.*']];
         }
         if (Gate::allows('library.manage')) {
             $learning[] = ['school.library.index', __('Library'), 'book', ['school.library.*']];

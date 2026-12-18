@@ -93,6 +93,10 @@ class ExportStudentData
                 ->first(['allergies', 'conditions', 'medications', 'emergency_plan', 'blood_group', 'updated_at'])),
             'behaviour_notes' => $this->rows($where('behaviour_notes')->where('student_id', $id)->orderBy('noted_on')
                 ->get(['noted_on', 'kind', 'category', 'note', 'shared_with_family', 'created_at'])),
+            'clubs' => $this->rows(DB::table('club_members')->where('club_members.school_id', $school)
+                ->join('clubs', 'clubs.id', '=', 'club_members.club_id')
+                ->where('club_members.student_id', $id)->orderBy('clubs.name')
+                ->get(['clubs.name as club', 'club_members.created_at as joined_at'])),
             'library_loans' => $this->rows(DB::table('library_loans')->where('library_loans.school_id', $school)
                 ->join('library_books', 'library_books.id', '=', 'library_loans.library_book_id')
                 ->where('library_loans.student_id', $id)->orderBy('library_loans.lent_on')
