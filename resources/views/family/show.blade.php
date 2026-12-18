@@ -41,6 +41,12 @@
             </x-panel>
         @endif
 
+        @if ($tests !== null)
+            <x-panel :title="__('Coming tests and exams')">
+                @include('agenda._tests', ['tests' => $tests, 'school' => $school])
+            </x-panel>
+        @endif
+
         <x-panel :title="__('Attendance this year')">
             <p class="mb-3 text-sm"><a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Will :name be away? Tell the school.', ['name' => $student->first_name]) }}</a></p>
             @if ($attendance['total'] === 0)

@@ -9,6 +9,7 @@ use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
 use App\Domains\Access\SystemRoles;
+use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Enums\AbsenceNoteStatus;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Models\AbsenceNote;
@@ -181,6 +182,7 @@ class DashboardController extends Controller
             'today' => $agenda->studentToday($school, $student),
             'due' => $agenda->studentDue($student),
             'live' => $agenda->studentLive($student),
+            'tests' => app(TestSchedule::class)->forStudent($student, $school),
         ];
     }
 }

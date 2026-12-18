@@ -5,6 +5,7 @@
         @if ($section->room) <span class="text-slate-600">{{ __('Room :room', ['room' => $section->room]) }}</span> @endif
         @can('timetable.view')
             <a href="{{ route('school.timetable.show', $section) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
+            <a href="{{ route('school.academics.sections.tests', $section) }}" class="text-indigo-700 hover:underline">{{ __('Test schedule') }}</a>
         @endcan
         @can('students.manage')
             <a href="{{ route('school.students.promote', ['from_section_id' => $section->id]) }}" class="text-indigo-700 hover:underline">{{ __('Promote students') }}</a>

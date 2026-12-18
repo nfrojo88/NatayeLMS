@@ -17,6 +17,19 @@
         <a href="{{ route('school.classes.results', [$offering, 'term_id' => $assessment->term_id]) }}" class="text-indigo-700 hover:underline">{{ __('Gradebook') }}</a>
     </div>
 
+    @if ($sameDay->isNotEmpty())
+        <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {{ trans_choice('{1} :section has another test that day: :tests.|[2,*] :section has :count other tests that day: :tests.', $sameDay->count(), [
+                'section' => $offering->section->label(), 'count' => $sameDay->count(),
+                'tests' => $sameDay->map(fn ($a) => $a->offering->subject->name.' · '.$a->title)->implode('; '),
+            ]) }}
+            <a href="{{ route('school.academics.sections.tests', $offering->section) }}" class="font-medium underline">{{ __('Test schedule') }}</a>
+        </p>
+    @endif
+    @if ($isDraft && $assessment->scheduled_at && ! $assessment->isOnline())
+        <p class="mb-4 text-sm text-slate-600">{{ __('Students and parents see the date once you schedule this test.') }}</p>
+    @endif
+
     @if ($locked)
         <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('Results for this term are approved, so these marks are locked. Corrections need a reason and are recorded.') }}</p>
     @endif

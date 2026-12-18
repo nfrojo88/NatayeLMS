@@ -6,6 +6,7 @@ use App\Domains\Academics\Agenda;
 use App\Domains\Academics\Enums\EnrollmentStatus;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Models\AssessmentMark;
+use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AttendanceRecord;
@@ -83,6 +84,7 @@ class FamilyController extends Controller
             'today' => $agenda->studentToday($this->currentSchool->require(), $student),
             'due' => $academic ? $agenda->studentDue($student) : null,
             'live' => $agenda->studentLive($student),
+            'tests' => $academic ? app(TestSchedule::class)->forStudent($student, $this->currentSchool->require()) : null,
         ];
 
         if ($academic) {

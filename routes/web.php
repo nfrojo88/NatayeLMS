@@ -146,6 +146,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
                 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
                 Route::get('/sections/{section}/print', [PrintController::class, 'classList'])->name('sections.print');
+                Route::get('/sections/{section}/tests', [PrintController::class, 'tests'])->name('sections.tests');
             });
 
             Route::middleware('can:academics.manage')->group(function () {

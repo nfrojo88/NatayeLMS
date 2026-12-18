@@ -5,6 +5,7 @@ namespace App\Http\Controllers\School;
 use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Assessments\Models\Assessment;
+use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Models\SchoolEvent;
@@ -47,6 +48,30 @@ class PrintController extends Controller
             'students' => $this->students(RecordAttendance::roster($offering)),
             'previous' => $month->subMonth()->format('Y-m'),
             'next' => $month->addMonth()->format('Y-m'),
+        ]);
+    }
+
+    /**
+     * A section's test and exam timetable (Decision #98), from today for 30
+     * days unless dates are chosen.
+     */
+    public function tests(Request $request, Section $section, TestSchedule $schedule): View
+    {
+        $data = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $school = $this->currentSchool->require();
+        $from = isset($data['from']) ? CarbonImmutable::parse($data['from']) : $school->today();
+        $to = isset($data['to']) ? CarbonImmutable::parse($data['to']) : $from->addDays(30);
+        abort_if($from->diffInDays($to) > 366, 422);
+
+        return view('school.print.tests', [
+            'section' => $section->load(['grade', 'academicYear']),
+            'days' => $schedule->forSection($section, $school, $from, $to),
+            'from' => $from,
+            'to' => $to,
+            'school' => $school,
         ]);
     }
 

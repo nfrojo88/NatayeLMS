@@ -105,6 +105,7 @@ class LocalDemoSeeder extends Seeder
             $this->diary($school, $teacher);
             $this->reportComments($school, $teacher);
             $this->yearEnd($school, $admin);
+            $this->comingTests($school);
         });
     }
 
@@ -189,6 +190,38 @@ class LocalDemoSeeder extends Seeder
                 'notes' => $notes, 'homework' => $homework, 'written_by_membership_id' => $teacher->id,
             ]);
             $day = $day->subDay();
+        }
+    }
+
+    /**
+     * Paper tests in the next two weeks, two of them on the same day, so the
+     * test schedule and the same-day warning have something to show.
+     */
+    private function comingTests(School $school): void
+    {
+        if (Assessment::where('title', 'Shapes test')->exists()) {
+            return;
+        }
+
+        $today = $school->today();
+        $term = Term::where('start_date', '<=', $today)->where('end_date', '>=', $today)->first() ?? Term::orderBy('start_date')->firstOrFail();
+        $day = $today->addWeek()->startOfWeek()->addDay(); // Tuesday next week
+        $tests = [
+            ['MATH', 'Shapes test', 'test', $day->setTime(9, 0)],
+            ['ENG', 'Spelling test', 'test', $day->setTime(11, 0)],
+            ['AMH', 'Reading exam', 'exam', $day->addDays(3)->setTime(9, 0)],
+        ];
+
+        foreach ($tests as [$code, $title, $type, $at]) {
+            $offering = ClassOffering::whereHas('subject', fn ($q) => $q->where('code', $code))->first();
+            if ($offering === null) {
+                continue;
+            }
+            $assessment = app(SaveAssessment::class)->handle($offering, [
+                'title' => $title, 'term_id' => $term->id, 'assessment_type' => $type, 'delivery' => 'paper',
+                'max_score' => 20, 'weight' => 20, 'scheduled_at' => $school->parseLocal($at->format('Y-m-d H:i')),
+            ]);
+            $assessment->update(['status' => AssessmentStatus::Scheduled]);
         }
     }
 

@@ -182,6 +182,9 @@
                 @include('agenda._due', ['items' => $agenda['due'], 'links' => true])
                 <a href="{{ route('learn.assignments.index') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('All my work') }}</a>
             </x-panel>
+            <x-panel :title="__('Coming tests and exams')">
+                @include('agenda._tests', ['tests' => $agenda['tests'], 'school' => $currentSchool])
+            </x-panel>
         @endif
 
         @if ($learning !== null)

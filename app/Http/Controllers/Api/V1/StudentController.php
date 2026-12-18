@@ -6,6 +6,7 @@ use App\Domains\Academics\Agenda;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Models\AssessmentMark;
+use App\Domains\Assessments\TestSchedule;
 use App\Domains\Assignments\Models\Assignment;
 use App\Domains\Assignments\Models\AssignmentGrade;
 use App\Domains\Grading\Enums\ReportCardStatus;
@@ -257,6 +258,7 @@ class StudentController extends Controller
                 'due_at' => $item['due']?->toIso8601String(),
                 'overdue' => $item['overdue'],
             ])->values() : null,
+            'tests' => $withWork ? app(TestSchedule::class)->forStudent($student, $school)->map(fn ($a) => TestSchedule::json($a))->values() : null,
             // The meeting link only for the student, and only when it is time to join (Decision #82).
             'live_lessons' => $agenda->studentLive($student)->map(fn (LiveLesson $lesson) => [
                 'id' => $lesson->id,

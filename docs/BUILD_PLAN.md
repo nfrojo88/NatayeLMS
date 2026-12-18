@@ -454,6 +454,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Transcript** print page from the student's record: every year's subjects per term, averages, conduct and year-end decision, published results only (Decision #97)
 - [x] Registrars and report-card staff only; each opening recorded in the audit log; signature lines and stamp space
 
+### Phase 31 — Test and exam schedule
+- [x] **Coming tests and exams** (next 21 days) for students on the dashboard and for guardians with academic access on the child's page; also in the app agenda API (Decision #98)
+- [x] **Section test schedule** print page with chosen dates; days with more than one test highlighted; linked from the section and homeroom pages
+- [x] **Same-day warning** on a test's page when the section has another test that day
+- [x] Demo data has three tests next week, two on the same day
+
 ---
 
 ## 10. Progress Tracker
@@ -491,3 +497,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 28 | Rank in class | Done — optional "N of M" rank on report cards, ties share a rank; 300 tests passing |
 | 29 | Year-end results | Done — yearly average, pass mark and promotion decisions, on the last report card and the promotion screen; 302 tests passing |
 | 30 | Student transcript | Done — printable record of every year's published results, conduct and decisions; 304 tests passing |
+| 31 | Test and exam schedule | Done — coming tests for students and parents, printable section schedule, same-day warning; 306 tests passing |

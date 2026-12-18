@@ -17,6 +17,7 @@ use App\Domains\Assessments\Enums\QuestionType;
 use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assessments\Models\AssessmentAnswer;
 use App\Domains\Assessments\Models\AssessmentQuestion;
+use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Grading\Actions\ResultsLock;
 use App\Domains\People\Models\Student;
@@ -97,6 +98,7 @@ class AssessmentController extends Controller
             'locked' => ResultsLock::isLocked($offering->id, $assessment->term_id),
             'next' => collect(ChangeAssessmentStatus::NEXT[$assessment->status->value])->map(fn ($s) => AssessmentStatus::from($s)),
             'school' => $this->currentSchool->require(),
+            'sameDay' => app(TestSchedule::class)->sameDay($assessment, $this->currentSchool->require()),
         ]);
     }
 
