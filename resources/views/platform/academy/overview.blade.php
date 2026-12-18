@@ -14,6 +14,24 @@
         @include('academy._stat', ['label' => __('Codes not yet used'), 'value' => number_format($codesUnused), 'hint' => __('Printed cards still to be sold or used')])
     </div>
 
+    <x-panel class="mb-6" :title="__('National exam dates')" :description="__('Students count down to these. Leave a date empty until it is announced.')">
+        <form method="POST" action="{{ route('platform.academy.exam-dates.update') }}">
+            @csrf
+            @method('PUT')
+            <div class="grid gap-4 md:grid-cols-3">
+                @foreach (\App\Domains\Academy\Enums\ExamLevel::cases() as $level)
+                    @php($date = $examDates[$level->value] ?? null)
+                    <fieldset class="space-y-2 rounded-xl border border-slate-200 p-3">
+                        <legend class="px-1 text-sm font-semibold text-slate-800">{{ $level->label() }}</legend>
+                        <x-field :label="__('Starts on')" name="dates[{{ $level->value }}][exam_on]" type="date" :value="old('dates.'.$level->value.'.exam_on', $date?->exam_on?->toDateString())" />
+                        <x-field :label="__('Note (optional)')" name="dates[{{ $level->value }}][label]" :value="old('dates.'.$level->value.'.label', $date?->label)" maxlength="120" />
+                    </fieldset>
+                @endforeach
+            </div>
+            <div class="mt-4 flex justify-end"><x-button>{{ __('Save exam dates') }}</x-button></div>
+        </form>
+    </x-panel>
+
     <div class="grid gap-6 lg:grid-cols-2">
         <x-panel :title="__('Ending in the next :count days', ['count' => $endingDays])" :description="__('Not yet renewed. A reminder goes out a week before the end.')">
             @forelse ($ending as $sub)

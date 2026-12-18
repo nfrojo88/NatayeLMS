@@ -1,6 +1,26 @@
 <x-layouts.app :title="__('Nataye Academy')" :subtitle="__('Courses and videos from Nataye to prepare for the Grade 6, Grade 8 and Grade 12 national exams.')">
     @include('academy._status')
 
+    @if ($isStudent)
+        <section class="mb-6">
+            @if ($plan)
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">{{ __('My study plan') }}</h2>
+                    <a href="{{ route('academy.progress') }}" class="text-sm font-medium text-indigo-700 hover:underline">{{ __('Academy progress') }} →</a>
+                </div>
+                @include('academy._plan', ['plan' => $plan])
+                <details class="mt-3 text-sm">
+                    <summary class="cursor-pointer text-slate-600">{{ __('Change my exam or goal') }}</summary>
+                    <div class="mt-3">@include('academy._plan-form', ['current' => $plan['plan']])</div>
+                </details>
+            @else
+                <x-panel :title="__('Make a study plan')" :description="__('Choose your exam and a weekly goal. We count down the days and suggest what to study next.')">
+                    @include('academy._plan-form')
+                </x-panel>
+            @endif
+        </section>
+    @endif
+
     <div class="mb-5 flex flex-wrap gap-2 text-sm">
         <a href="{{ route('academy.index', array_filter(['subject' => $filters['subject'] ?? null])) }}" @class(['rounded-full px-3 py-1', 'bg-indigo-600 text-white' => empty($filters['level']), 'bg-surface border border-slate-200 text-slate-700' => ! empty($filters['level'])])>{{ __('All exams') }}</a>
         @foreach (\App\Domains\Academy\Enums\ExamLevel::cases() as $level)

@@ -548,6 +548,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Exam practice over the API without leaking answers early; progress (parents: a child's) and mistakes with retries
 - [x] Locked content answers 402 `subscription_required`; shared rules between web and API
 
+### Phase 49 — Exam countdown and study plan
+- [x] Nataye sets the national exam dates; students choose their exam and a weekly goal (Decision #116)
+- [x] Days left, this week's progress, a study streak, the next lesson and a practice set to try, on the academy page and the dashboard
+- [x] The same plan in the mobile API
+
 ---
 
 ## 10. Progress Tracker
@@ -603,3 +608,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 46 | National exam practice | Done — topic practice with instant feedback, timed mock exams and past papers, bulk question paste, scores and review; 347 tests passing |
 | 47 | Academy progress, mistakes and renewals | Done — progress page for students and parents, mistakes review, Nataye overview, renewal reminders; 351 tests passing |
 | 48 | Academy in the mobile API | Done — academy, practice, progress and mistakes endpoints for the phone app; 355 tests passing |
+| 49 | Exam countdown and study plan | Done — exam dates, weekly goal, streak and next steps on web, dashboard and API; 360 tests passing |

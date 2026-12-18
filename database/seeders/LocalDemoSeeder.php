@@ -18,11 +18,13 @@ use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Enums\SetKind;
 use App\Domains\Academy\Models\AcademyCourse;
+use App\Domains\Academy\Models\AcademyExamDate;
 use App\Domains\Academy\Models\AcademyLessonProgress;
 use App\Domains\Academy\Models\AcademyPlan;
 use App\Domains\Academy\Models\AcademyQuestionSet;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
 use App\Domains\Academy\Practice;
+use App\Domains\Academy\StudyPlan;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Activities\Models\Club;
@@ -626,6 +628,11 @@ class LocalDemoSeeder extends Seeder
         AcademyLessonProgress::create(['academy_lesson_id' => $first->id, 'user_id' => $abel->id, 'completed_at' => now()]);
 
         $this->practice($nataye, $abel);
+
+        // Phase 49: demo exam dates (Nataye replaces them with the announced ones) and Abel's study plan.
+        AcademyExamDate::create(['exam_level' => ExamLevel::Grade12, 'exam_on' => CarbonImmutable::now(Academy::TIMEZONE)->addMonths(6)->toDateString(), 'label' => 'Demo date']);
+        AcademyExamDate::create(['exam_level' => ExamLevel::Grade8, 'exam_on' => CarbonImmutable::now(Academy::TIMEZONE)->addMonths(5)->toDateString(), 'label' => 'Demo date']);
+        app(StudyPlan::class)->save($abel, ExamLevel::Grade12, 5);
 
         AcademySubscriptionRequest::create([
             'audience' => Audience::School, 'school_id' => $school->id, 'requested_by_user_id' => $admin->id, 'academy_plan_id' => $schoolPlan->id,

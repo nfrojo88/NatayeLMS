@@ -8,6 +8,7 @@ use App\Domains\Academics\Models\ClassOffering;
 use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
+use App\Domains\Academy\StudyPlan;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Enums\AbsenceNoteStatus;
@@ -37,7 +38,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience, GuardianAccess $guardianAccess, Agenda $agenda): View
+    public function __invoke(CurrentSchool $currentSchool, AnnouncementAudienceResolver $audience, GuardianAccess $guardianAccess, Agenda $agenda, StudyPlan $studyPlan): View
     {
         $school = $currentSchool->require();
         $membership = $currentSchool->membership();
@@ -63,6 +64,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'school' => $school,
+            'academyPlan' => $membership->hasRole(SystemRoles::STUDENT) ? $studyPlan->summary(auth()->user(), $school) : null,
             'roles' => $membership->roles()->pluck('name'),
             'setup' => $setup,
             // Open data checks, for school admins (Decision #88).

@@ -12,6 +12,7 @@ use App\Domains\Academy\Models\AcademyLessonProgress;
 use App\Domains\Academy\Models\AcademyPlan;
 use App\Domains\Academy\Models\AcademySubscription;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
+use App\Domains\Academy\StudyPlan;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Video\Enums\VideoProvider;
 use App\Http\Controllers\Controller;
@@ -37,6 +38,7 @@ class AcademyController extends Controller
         private readonly Academy $academy,
         private readonly Members $members,
         private readonly CurrentSchool $currentSchool,
+        private readonly StudyPlan $studyPlan,
     ) {}
 
     /**
@@ -107,6 +109,41 @@ class AcademyController extends Controller
 
         return response()->json(['data' => ['id' => $made->id, 'status' => $made->status->value],
             'message' => __('Request sent. Nataye will check the payment and open the academy, usually within one working day.')], 201);
+    }
+
+    /**
+     * The student's study plan: exam countdown, weekly goal, streak and what to do next (Decision #116).
+     */
+    public function plan(Request $request): JsonResponse
+    {
+        abort_unless($this->members->isStudent(), 403);
+        $summary = $this->studyPlan->summary($request->user(), $this->currentSchool->require());
+
+        return response()->json(['data' => $summary === null ? null : [
+            'exam_level' => $summary['plan']->exam_level->value,
+            'exam_label' => $summary['plan']->exam_level->label(),
+            'exam_on' => $summary['exam']?->exam_on->toDateString(),
+            'exam_note' => $summary['exam']?->label,
+            'days_left' => $summary['daysLeft'],
+            'weekly_goal' => $summary['goal'],
+            'week_done' => $summary['weekDone'],
+            'streak_days' => $summary['streak'],
+            'studied_today' => $summary['studiedToday'],
+            'next_lesson' => $summary['nextLesson'] ? ['id' => $summary['nextLesson']->id, 'title' => $summary['nextLesson']->title, 'course_id' => $summary['nextLesson']->academy_course_id] : null,
+            'next_set' => $summary['nextSet'] ? ['id' => $summary['nextSet']->id, 'title' => $summary['nextSet']->title, 'kind' => $summary['nextSet']->kind->value] : null,
+        ]]);
+    }
+
+    public function savePlan(Request $request): JsonResponse
+    {
+        abort_unless($this->members->isStudent(), 403);
+        $data = $request->validate([
+            'exam_level' => ['required', Rule::enum(ExamLevel::class)],
+            'weekly_goal' => ['required', 'integer', 'min:'.StudyPlan::MIN_GOAL, 'max:'.StudyPlan::MAX_GOAL],
+        ]);
+        $this->studyPlan->save($request->user(), ExamLevel::from($data['exam_level']), (int) $data['weekly_goal']);
+
+        return $this->plan($request);
     }
 
     public function courses(Request $request): JsonResponse

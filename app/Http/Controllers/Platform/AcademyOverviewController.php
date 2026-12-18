@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Platform;
 
 use App\Domains\Academy\Academy;
 use App\Domains\Academy\Enums\Audience;
+use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Enums\RequestStatus;
 use App\Domains\Academy\Models\AcademyAccessCode;
 use App\Domains\Academy\Models\AcademyCourse;
+use App\Domains\Academy\Models\AcademyExamDate;
 use App\Domains\Academy\Models\AcademyQuestion;
 use App\Domains\Academy\Models\AcademyQuestionSet;
 use App\Domains\Academy\Models\AcademySubscription;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -84,6 +88,32 @@ class AcademyOverviewController extends Controller
             'courseUse' => $courseUse->filter(fn ($row) => $courses->has($row->course_id))->map(fn ($row) => ['course' => $courses[$row->course_id], 'lessons' => (int) $row->lessons, 'students' => (int) $row->students])->values(),
             'hard' => $hard->filter(fn ($row) => $questions->has($row->question_id))->map(fn ($row) => ['question' => $questions[$row->question_id], 'answers' => (int) $row->answers, 'percent' => (int) round($row->correct * 100 / $row->answers)])->values(),
             'month' => $now->translatedFormat('F Y'),
+            'examDates' => AcademyExamDate::all()->keyBy(fn (AcademyExamDate $d) => $d->exam_level->value),
         ]);
+    }
+
+    /**
+     * The national exam dates students count down to (Decision #116). A blank date removes one.
+     */
+    public function examDates(Request $request): RedirectResponse
+    {
+        $rules = [];
+        foreach (ExamLevel::cases() as $level) {
+            $rules["dates.{$level->value}.exam_on"] = ['nullable', 'date_format:Y-m-d', 'after_or_equal:2020-01-01', 'before:2100-01-01'];
+            $rules["dates.{$level->value}.label"] = ['nullable', 'string', 'max:120'];
+        }
+        $data = $request->validate($rules)['dates'] ?? [];
+
+        foreach (ExamLevel::cases() as $level) {
+            $row = $data[$level->value] ?? [];
+            if (empty($row['exam_on'])) {
+                AcademyExamDate::where('exam_level', $level)->delete();
+
+                continue;
+            }
+            AcademyExamDate::updateOrCreate(['exam_level' => $level], ['exam_on' => $row['exam_on'], 'label' => $row['label'] ?? null]);
+        }
+
+        return redirect()->route('platform.academy.overview')->with('status', __('Exam dates saved.'));
     }
 }

@@ -124,6 +124,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Nataye Academy content and subscriptions (Phase 45).
         Route::prefix('academy')->name('academy.')->group(function () {
             Route::get('/', [AcademyOverviewController::class, 'index'])->name('overview');
+            Route::put('/exam-dates', [AcademyOverviewController::class, 'examDates'])->name('exam-dates.update');
             Route::get('/courses', [AcademyCourseController::class, 'index'])->name('courses.index');
             Route::post('/courses', [AcademyCourseController::class, 'store'])->name('courses.store');
             Route::get('/courses/{course}', [AcademyCourseController::class, 'show'])->name('courses.show');
@@ -277,6 +278,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::prefix('academy')->name('academy.')->group(function () {
             Route::get('/', [AcademyController::class, 'index'])->name('index');
             Route::get('/subscribe', [AcademyController::class, 'subscribe'])->name('subscribe');
+            Route::post('/plan', [AcademyController::class, 'savePlan'])->name('plan.save');
             Route::post('/redeem', [AcademyController::class, 'redeem'])->middleware('throttle:10,1')->name('redeem');
             Route::post('/requests', [AcademyController::class, 'request'])->middleware('throttle:5,1')->name('requests.store');
             Route::get('/courses/{course}', [AcademyController::class, 'course'])->name('courses.show');

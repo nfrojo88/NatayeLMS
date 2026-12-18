@@ -59,6 +59,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             // Nataye Academy (Phase 48).
             Route::prefix('academy')->name('academy.')->group(function () {
                 Route::get('/', [AcademyController::class, 'status'])->name('status');
+                Route::get('/plan', [AcademyController::class, 'plan'])->name('plan');
+                Route::put('/plan', [AcademyController::class, 'savePlan'])->name('plan.save');
                 Route::post('/redeem', [AcademyController::class, 'redeem'])->middleware('throttle:10,1')->name('redeem');
                 Route::post('/requests', [AcademyController::class, 'request'])->middleware('throttle:5,1')->name('requests.store');
                 Route::get('/courses', [AcademyController::class, 'courses'])->name('courses.index');

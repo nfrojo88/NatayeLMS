@@ -143,7 +143,7 @@ class AdmissionTest extends TestCase
     {
         $other = School::factory()->create();
         $this->inSchool($other);
-        $foreign = Student::factory()->create();
+        $foreign = Student::factory()->create(['last_name' => 'Zzforeignstudent']);
 
         $this->actingInSchool($this->registrar, $this->school)->get("/students/{$foreign->id}")->assertNotFound();
         $this->actingInSchool($this->registrar, $this->school)->get('/students')->assertOk()->assertDontSee($foreign->last_name);

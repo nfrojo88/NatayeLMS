@@ -7,10 +7,12 @@ use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
 use App\Domains\Academy\Members;
 use App\Domains\Academy\Models\AcademyCourse;
+use App\Domains\Academy\Models\AcademyExamDate;
 use App\Domains\Academy\Models\AcademyLesson;
 use App\Domains\Academy\Models\AcademyLessonProgress;
 use App\Domains\Academy\Models\AcademyPlan;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
+use App\Domains\Academy\StudyPlan;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Video\Enums\VideoProvider;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +36,7 @@ class AcademyController extends Controller
         private readonly Academy $academy,
         private readonly CurrentSchool $currentSchool,
         private readonly Members $members,
+        private readonly StudyPlan $studyPlan,
     ) {}
 
     public function index(Request $request): View
@@ -58,7 +61,25 @@ class AcademyController extends Controller
             'subjects' => AcademyCourse::published()->distinct()->orderBy('subject')->pluck('subject'),
             'subscription' => $this->academy->subscriptionFor($request->user(), $this->currentSchool->require()),
             'hasAccess' => $this->hasAccess($request),
+            'isStudent' => $this->members->isStudent(),
+            'plan' => $this->members->isStudent() ? $this->studyPlan->summary($request->user(), $this->currentSchool->require()) : null,
+            'examDates' => AcademyExamDate::all()->keyBy(fn ($d) => $d->exam_level->value),
         ]);
+    }
+
+    /**
+     * A student chooses their exam and weekly goal (Decision #116).
+     */
+    public function savePlan(Request $request): RedirectResponse
+    {
+        abort_unless($this->members->isStudent(), 403);
+        $data = $request->validate([
+            'exam_level' => ['required', Rule::enum(ExamLevel::class)],
+            'weekly_goal' => ['required', 'integer', 'min:'.StudyPlan::MIN_GOAL, 'max:'.StudyPlan::MAX_GOAL],
+        ]);
+        $this->studyPlan->save($request->user(), ExamLevel::from($data['exam_level']), (int) $data['weekly_goal']);
+
+        return redirect()->route('academy.index')->with('status', __('Study plan saved.'));
     }
 
     public function course(Request $request, AcademyCourse $course): View

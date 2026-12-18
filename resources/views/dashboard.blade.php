@@ -82,6 +82,16 @@
         </section>
     @endif
 
+    @if ($academyPlan)
+        <section class="mb-6" aria-label="{{ __('My study plan') }}">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">{{ __('Nataye Academy') }} · {{ __('My study plan') }}</h2>
+                <a href="{{ route('academy.index') }}" class="text-sm font-medium text-indigo-700 hover:underline">{{ __('Nataye Academy') }} →</a>
+            </div>
+            @include('academy._plan', ['plan' => $academyPlan])
+        </section>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-2">
         @if ($teaching)
             <x-panel :title="__('Today · :date', ['date' => $teaching['today']->translatedFormat('l, M j')])">
