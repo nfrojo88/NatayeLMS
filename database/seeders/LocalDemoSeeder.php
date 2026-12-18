@@ -32,6 +32,8 @@ use App\Domains\Communication\Actions\AnnouncementReads;
 use App\Domains\Communication\Enums\AnnouncementAudience;
 use App\Domains\Communication\Enums\AnnouncementStatus;
 use App\Domains\Communication\Models\Announcement;
+use App\Domains\Communication\Models\ConsentRequest;
+use App\Domains\Communication\Models\ConsentResponse;
 use App\Domains\Communication\Models\Conversation;
 use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
@@ -115,6 +117,7 @@ class LocalDemoSeeder extends Seeder
             $this->behaviourNotes($school, $teacher);
             $this->cover($school, $teacher, $coverTeacher);
             $this->health();
+            $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
         });
@@ -355,6 +358,36 @@ class LocalDemoSeeder extends Seeder
             'blood_group' => 'O+',
             'updated_by_user_id' => User::where('email', 'parent@nataye.test')->value('id'),
         ]);
+    }
+
+    /**
+     * A museum trip for Grade 1 A next week; Hana's parent has not answered
+     * yet (Decision #104).
+     */
+    private function permissionSlip(School $school, SchoolMembership $teacher): void
+    {
+        if (ConsentRequest::exists()) {
+            return;
+        }
+
+        $section = Section::where('homeroom_membership_id', $teacher->id)->firstOrFail();
+        $consent = ConsentRequest::create([
+            'academic_year_id' => $section->academic_year_id,
+            'title' => 'Visit to the National Museum',
+            'details' => "We walk to the museum at 9:00 and are back by 12:30.\nBring water and a snack. There is no cost.",
+            'event_date' => $school->today()->addWeek()->toDateString(),
+            'respond_by' => $school->today()->addDays(4)->toDateString(),
+            'created_by_membership_id' => $teacher->id,
+        ]);
+        $consent->sections()->sync([$section->id]);
+
+        foreach ([['2026-003', true, null], ['2026-004', false, 'Yonas has a family event that day.']] as [$number, $agreed, $note]) {
+            ConsentResponse::create([
+                'consent_request_id' => $consent->id,
+                'student_id' => Student::where('admission_number', $number)->firstOrFail()->id,
+                'agreed' => $agreed, 'note' => $note,
+            ]);
+        }
     }
 
     /**

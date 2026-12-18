@@ -81,6 +81,9 @@
             ['school.announcements.index', __('Announcements'), 'megaphone', ['school.announcements.*']],
             ['school.calendar.index', __('Calendar'), 'calendar', ['school.calendar.*']],
         ];
+        if (app(\App\Domains\Communication\PermissionSlips::class)->available()) {
+            $school[] = ['school.consent.index', __('Permission slips'), 'document', ['school.consent.*']];
+        }
         if (Gate::allows('academics.view')) {
             array_unshift($school, ['school.academics.years.index', __('Academics'), 'building', ['school.academics.*', 'school.campuses.*']]);
         }

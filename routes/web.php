@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
 use App\Http\Controllers\Family\BehaviourController as FamilyBehaviourController;
+use App\Http\Controllers\Family\ConsentController as FamilyConsentController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\Family\HealthController as FamilyHealthController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\School\Classroom\BehaviourController as ClassBehaviourC
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\Classroom\DiaryController;
+use App\Http\Controllers\School\ConsentController;
 use App\Http\Controllers\School\CoverController;
 use App\Http\Controllers\School\DataChecksController;
 use App\Http\Controllers\School\FollowUpController;
@@ -180,6 +182,16 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Timetables (Phase 2).
         Route::get('/timetable/sections/{section}', [TimetableController::class, 'show'])
             ->middleware('can:timetable.view')->name('school.timetable.show');
+        // Permission slips (Phase 37): checked in the controller.
+        Route::prefix('permission-slips')->name('school.consent.')->group(function () {
+            Route::get('/', [ConsentController::class, 'index'])->name('index');
+            Route::post('/', [ConsentController::class, 'store'])->middleware('throttle:20,1')->name('store');
+            Route::get('/{consent}', [ConsentController::class, 'show'])->name('show');
+            Route::get('/{consent}/print', [ConsentController::class, 'print'])->name('print');
+            Route::post('/{consent}/remind', [ConsentController::class, 'remind'])->name('remind');
+            Route::post('/{consent}/close', [ConsentController::class, 'close'])->name('close');
+        });
+
         // Teacher absences and cover lessons (Phase 35).
         Route::prefix('cover')->name('school.cover.')->middleware('can:timetable.manage')->group(function () {
             Route::get('/', [CoverController::class, 'index'])->name('index');
@@ -458,6 +470,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/diary', FamilyDiaryController::class)->name('diary');
             Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
             Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
+            Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
+            Route::post('/{student}/permission-slips/{consent}', [FamilyConsentController::class, 'respond'])->middleware('throttle:20,1')->name('consent.respond');
             Route::put('/{student}/health', [FamilyHealthController::class, 'update'])->middleware('throttle:20,1')->name('health.update');
             Route::post('/{student}/meetings', [FamilyMeetingController::class, 'book'])->middleware('throttle:20,1')->name('meetings.book');
             Route::post('/{student}/meetings/{slot}/cancel', [FamilyMeetingController::class, 'cancel'])->name('meetings.cancel');

@@ -488,6 +488,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Teachers of the section and the homeroom teacher can read it; every staff read is in the audit log
 - [x] Red "Health" mark on attendance registers for students with an allergy or condition
 
+### Phase 37 — Permission slips
+- [x] Admins, academic directors and homeroom teachers send a permission slip to sections (Decision #104)
+- [x] Parents are notified and answer yes or no from the child's page until the reply date
+- [x] Staff follow answers with health marks, remind families once a day, close the slip and print a trip list
+
 ---
 
 ## 10. Progress Tracker
@@ -531,3 +536,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 34 | Behaviour notes | Done — praise and concerns from teachers, shared with families when chosen; 313 tests passing |
 | 35 | Cover lessons | Done — teacher absences, cover teachers chosen from those free, cover sheet; 316 tests passing |
 | 36 | Health information | Done — allergies and emergency plans from parents, marks on registers, reads audited; 318 tests passing |
+| 37 | Permission slips | Done — online consent for trips and events, reminders and a printable list; 320 tests passing |
