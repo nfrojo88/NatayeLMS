@@ -36,6 +36,9 @@
                     <tr @if ($note?->status === \App\Domains\Attendance\Enums\AbsenceNoteStatus::Approved) data-keep-status @endif>
                         <td class="px-4 py-2">
                             <span class="font-medium">{{ $student->fullName() }}</span>
+                            @if ($health->has($student->id))
+                                <a href="{{ route('school.students.health', $student) }}" class="ml-1 inline-flex" title="{{ __('Allergy or medical condition: open the health information') }}"><x-badge color="red">{{ __('Health') }}</x-badge></a>
+                            @endif
                             <span class="block font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $student->admission_number }}</span>
                             @if ($note)
                                 <x-badge :color="$note->status->color()">{{ $note->isPending() ? __('Absence reported: :reason', ['reason' => $note->reason->label()]) : __('Absence note: :reason', ['reason' => $note->reason->label()]) }}</x-badge>

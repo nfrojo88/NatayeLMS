@@ -19,6 +19,7 @@
         <a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Report an absence') }}</a>
         <a href="{{ route('family.meetings', $student) }}" class="text-indigo-700 hover:underline">{{ __('Book a meeting') }}</a>
         <a href="{{ route('family.behaviour', $student) }}" class="text-indigo-700 hover:underline">{{ __('Notes from teachers') }}</a>
+        <a href="{{ route('family.health', $student) }}" class="text-indigo-700 hover:underline">{{ __('Health information') }}</a>
         @if ($link->can_view_academic)
             <a href="{{ route('family.diary', $student) }}" class="text-indigo-700 hover:underline">{{ __('Class diary') }}</a>
         @endif

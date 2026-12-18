@@ -37,10 +37,12 @@ class Behaviour
      */
     public function canRecord(Student $student): bool
     {
-        if ($this->managesAll()) {
-            return true;
-        }
+        return $this->managesAll() || $this->teachesStudent($student);
+    }
 
+    /** Whether the current member teaches a class of the student's current section, or is its homeroom teacher. */
+    public function teachesStudent(Student $student): bool
+    {
         $section = $this->currentSection($student);
 
         return $section !== null && $this->teachesSection($section);

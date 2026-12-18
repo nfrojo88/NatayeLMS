@@ -482,6 +482,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Students, families and the app API show "Teacher away" and the cover teacher
 - [x] Printable cover sheet for a day; demo login `teacher2@nataye.test` covers two periods
 
+### Phase 36 — Health and emergency information
+- [x] Allergies, conditions, medicines, emergency plan and blood group per student (Decision #103)
+- [x] Parents keep it up to date from the child's page; registrars can change it
+- [x] Teachers of the section and the homeroom teacher can read it; every staff read is in the audit log
+- [x] Red "Health" mark on attendance registers for students with an allergy or condition
+
 ---
 
 ## 10. Progress Tracker
@@ -524,3 +530,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 33 | Student ID cards | Done — printable cards for a section or one student with a QR code; 309 tests passing |
 | 34 | Behaviour notes | Done — praise and concerns from teachers, shared with families when chosen; 313 tests passing |
 | 35 | Cover lessons | Done — teacher absences, cover teachers chosen from those free, cover sheet; 316 tests passing |
+| 36 | Health information | Done — allergies and emergency plans from parents, marks on registers, reads audited; 318 tests passing |

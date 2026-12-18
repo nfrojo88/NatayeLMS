@@ -12,6 +12,7 @@ use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
 use App\Domains\Attendance\Models\AttendanceSession;
 use App\Domains\Calendar\Models\SchoolEvent;
+use App\Domains\People\Health;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
@@ -53,6 +54,8 @@ class AttendanceController extends Controller
                 ->get(),
             'records' => $session?->records()->get()->keyBy('student_id') ?? collect(),
             'notes' => AbsenceNote::onDay(RecordAttendance::roster($offering), $date),
+            // Allergies and conditions teachers should know about (Decision #103).
+            'health' => app(Health::class)->alerts(RecordAttendance::roster($offering)),
         ]);
     }
 
@@ -122,13 +125,17 @@ class AttendanceController extends Controller
         $session->load(['offering.subject', 'offering.section.grade', 'recordedBy.user', 'approvedBy.user']);
         $this->authorize('viewAttendance', $session->offering);
 
+        $records = $session->records()
+            ->with(['student', 'changeLogs.changedBy'])
+            ->get()
+            ->sortBy(fn (AttendanceRecord $r) => [$r->student->last_name, $r->student->first_name])
+            ->values();
+
         return view('school.attendance.show', [
             'session' => $session,
-            'records' => $session->records()
-                ->with(['student', 'changeLogs.changedBy'])
-                ->get()
-                ->sortBy(fn (AttendanceRecord $r) => [$r->student->last_name, $r->student->first_name])
-                ->values(),
+            'records' => $records,
+            // Allergies and conditions teachers should know about (Decision #103).
+            'health' => app(Health::class)->alerts($records->pluck('student_id')),
         ]);
     }
 

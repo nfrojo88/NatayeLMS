@@ -26,6 +26,9 @@
             <tr class="align-top">
                 <td class="px-4 py-2">
                     <span class="font-medium">{{ $record->student->fullName() }}</span>
+                    @if ($health->has($record->student_id))
+                        <a href="{{ route('school.students.health', $record->student_id) }}" class="ml-1 inline-flex" title="{{ __('Allergy or medical condition: open the health information') }}"><x-badge color="red">{{ __('Health') }}</x-badge></a>
+                    @endif
                     <span class="block font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $record->student->admission_number }}</span>
                 </td>
                 <td class="px-4 py-2"><x-badge :color="$record->status->color()">{{ $record->status->label() }}</x-badge></td>

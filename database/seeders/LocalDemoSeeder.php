@@ -51,6 +51,7 @@ use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Models\BehaviourNote;
 use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
+use App\Domains\People\Models\StudentHealth;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Enums\SchoolStatus;
@@ -113,6 +114,7 @@ class LocalDemoSeeder extends Seeder
             $this->reportComments($school, $teacher);
             $this->behaviourNotes($school, $teacher);
             $this->cover($school, $teacher, $coverTeacher);
+            $this->health();
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
         });
@@ -334,6 +336,25 @@ class LocalDemoSeeder extends Seeder
                 'cover_date' => $period['date']->toDateString(), 'cover_membership_id' => $coverTeacher->id,
             ]);
         }
+    }
+
+    /**
+     * Abel's parent has told the school about a peanut allergy (Decision #103).
+     */
+    private function health(): void
+    {
+        if (StudentHealth::exists()) {
+            return;
+        }
+
+        StudentHealth::create([
+            'student_id' => Student::where('admission_number', '2026-001')->firstOrFail()->id,
+            'allergies' => 'Peanuts: severe. Abel carries an adrenaline pen in the front pocket of the school bag.',
+            'medications' => 'None taken at school.',
+            'emergency_plan' => 'Use the pen at once, call an ambulance, then call the parent on +251 911 000 001.',
+            'blood_group' => 'O+',
+            'updated_by_user_id' => User::where('email', 'parent@nataye.test')->value('id'),
+        ]);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteContro
 use App\Http\Controllers\Family\BehaviourController as FamilyBehaviourController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
+use App\Http\Controllers\Family\HealthController as FamilyHealthController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
@@ -58,6 +59,7 @@ use App\Http\Controllers\School\Students\BehaviourController as StudentBehaviour
 use App\Http\Controllers\School\Students\EnrollmentController;
 use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
+use App\Http\Controllers\School\Students\HealthController as StudentHealthController;
 use App\Http\Controllers\School\Students\IdCardController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
@@ -231,6 +233,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/behaviour', [StudentBehaviourController::class, 'index'])->name('behaviour');
             Route::post('/{student}/behaviour', [StudentBehaviourController::class, 'store'])->middleware('throttle:30,1')->name('behaviour.store');
             Route::delete('/{student}/behaviour/{note}', [StudentBehaviourController::class, 'destroy'])->name('behaviour.destroy');
+
+            // Health and emergency information (Phase 36), checked in the controller.
+            Route::get('/{student}/health', [StudentHealthController::class, 'show'])->name('health');
+            Route::put('/{student}/health', [StudentHealthController::class, 'update'])->name('health.update');
 
             // Registrars and report-card staff (checked in the controller).
             Route::get('/{student}/transcript', TranscriptController::class)->name('transcript');
@@ -451,6 +457,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/meetings', [FamilyMeetingController::class, 'index'])->name('meetings');
             Route::get('/{student}/diary', FamilyDiaryController::class)->name('diary');
             Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
+            Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
+            Route::put('/{student}/health', [FamilyHealthController::class, 'update'])->middleware('throttle:20,1')->name('health.update');
             Route::post('/{student}/meetings', [FamilyMeetingController::class, 'book'])->middleware('throttle:20,1')->name('meetings.book');
             Route::post('/{student}/meetings/{slot}/cancel', [FamilyMeetingController::class, 'cancel'])->name('meetings.cancel');
         });
