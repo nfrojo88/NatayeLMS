@@ -27,6 +27,7 @@
                 </form>
             @endif
             <a href="{{ route('school.report-comments.edit', [$section, 'term_id' => $term->id]) }}" class="btn btn-secondary">{{ __('Class teacher\'s comments') }}</a>
+            <a href="{{ route('school.year-end.index', ['section_id' => $section->id]) }}" class="btn btn-secondary">{{ __('Year-end results') }}</a>
         </div>
         <p class="mb-4 text-xs text-slate-500">{{ __('Report cards use published subject results only. They are built in the background; refresh to see progress.') }}</p>
 

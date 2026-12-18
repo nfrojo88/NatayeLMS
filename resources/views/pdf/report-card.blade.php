@@ -63,6 +63,26 @@
         </tr>
     </table>
 
+    @if (! empty($summary['year']))
+        <h2>The year</h2>
+        <table>
+            <tr>
+                @foreach ($summary['year']['terms'] as $t)
+                    <th>{{ $t['name'] }}</th>
+                @endforeach
+                <th>Yearly average</th>
+                <th>Decision</th>
+            </tr>
+            <tr>
+                @foreach ($summary['year']['terms'] as $t)
+                    <td class="num">{{ $t['average'] === null ? '—' : number_format((float) $t['average'], 1) }}</td>
+                @endforeach
+                <td class="num"><strong>{{ $summary['year']['average'] === null ? '—' : number_format((float) $summary['year']['average'], 1) }}</strong></td>
+                <td>{{ \App\Domains\Grading\Enums\YearEndOutcome::tryFrom((string) $summary['year']['outcome'])?->label('en') ?? 'Not decided yet' }}</td>
+            </tr>
+        </table>
+    @endif
+
     @if (! empty($summary['attendance']))
         <h2>Attendance this term</h2>
         <table>

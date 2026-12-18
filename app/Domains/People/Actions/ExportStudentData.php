@@ -81,6 +81,10 @@ class ExportStudentData
                     'student_subject_results.maximum_score', 'student_subject_results.percentage', 'student_subject_results.grade_label',
                     'student_subject_results.teacher_remark', 'student_subject_results.status', 'student_subject_results.published_at'])),
             'report_cards' => $this->reportCards($school, $id),
+            'year_end_decisions' => $this->rows(DB::table('year_end_decisions')->where('year_end_decisions.school_id', $school)
+                ->join('academic_years', 'academic_years.id', '=', 'year_end_decisions.academic_year_id')
+                ->where('year_end_decisions.student_id', $id)->orderBy('academic_years.start_date')
+                ->get(['academic_years.name as academic_year', 'year_end_decisions.outcome', 'year_end_decisions.average', 'year_end_decisions.note', 'year_end_decisions.updated_at'])),
             'report_card_comments' => $this->rows(DB::table('report_card_comments')->where('report_card_comments.school_id', $school)
                 ->join('terms', 'terms.id', '=', 'report_card_comments.term_id')
                 ->where('report_card_comments.student_id', $id)->orderBy('terms.start_date')

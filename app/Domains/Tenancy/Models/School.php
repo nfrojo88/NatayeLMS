@@ -32,6 +32,7 @@ class School extends Model
         'messaging_enabled' => false,
         'require_two_factor_staff' => false,
         'report_card_rank' => false,
+        'pass_mark' => 50,
     ];
 
     protected $fillable = [

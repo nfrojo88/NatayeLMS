@@ -37,6 +37,7 @@ use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Grading\Models\ReportCardComment;
+use App\Domains\Grading\Models\YearEndDecision;
 use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Actions\RecordLessonProgress;
 use App\Domains\Learning\Enums\CourseStatus;
@@ -103,6 +104,7 @@ class LocalDemoSeeder extends Seeder
             $this->meetings($school, $teacher);
             $this->diary($school, $teacher);
             $this->reportComments($school, $teacher);
+            $this->yearEnd($school, $admin);
         });
     }
 
@@ -188,6 +190,26 @@ class LocalDemoSeeder extends Seeder
             ]);
             $day = $day->subDay();
         }
+    }
+
+    /**
+     * One example year-end decision, so the page and the promotion screen
+     * show what a decision looks like.
+     */
+    private function yearEnd(School $school, User $admin): void
+    {
+        if (YearEndDecision::exists()) {
+            return;
+        }
+
+        $section = Section::where('name', 'A')->whereHas('academicYear', fn ($q) => $q->where('is_current', true))->firstOrFail();
+        $student = $section->activeEnrollments()->with('student')->get()->pluck('student')->sortBy('admission_number')->first();
+
+        YearEndDecision::create([
+            'student_id' => $student->id, 'academic_year_id' => $section->academic_year_id, 'section_id' => $section->id,
+            'outcome' => 'promoted', 'note' => 'Example decision for the demo.',
+            'decided_by_membership_id' => SchoolMembership::where('user_id', $admin->id)->value('id'),
+        ]);
     }
 
     /**

@@ -445,6 +445,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Rank by the card's average within the section, ties share a rank; printed as "Rank in class: N of M" and shown on the Report cards page
 - [x] Demo school has it switched on
 
+### Phase 29 — Year-end results
+- [x] **Year-end results page** per section: term averages, yearly average and a suggested outcome from the school's pass mark (new setting, default 50%) (Decision #96)
+- [x] **Decisions** (`year_end_decisions`): Promoted or Repeats the grade, with a note; accept all suggestions in one step
+- [x] Last term's report card shows the year; Promote students leaves repeaters unticked; included in the student data export
+
 ---
 
 ## 10. Progress Tracker
@@ -480,3 +485,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 26 | Homeroom teachers | Done — one class teacher per section who follows every subject and is the families' first contact; 296 tests passing |
 | 27 | Report card comments | Done — conduct grade and the class teacher's comment on each term report card; 298 tests passing |
 | 28 | Rank in class | Done — optional "N of M" rank on report cards, ties share a rank; 300 tests passing |
+| 29 | Year-end results | Done — yearly average, pass mark and promotion decisions, on the last report card and the promotion screen; 302 tests passing |

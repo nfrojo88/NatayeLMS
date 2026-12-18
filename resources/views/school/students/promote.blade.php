@@ -21,12 +21,19 @@
                 @csrf
                 <input type="hidden" name="from_section_id" value="{{ $from->id }}">
                 <x-panel :title="__('Students in :section (:year)', ['section' => $from->label(), 'year' => $from->academicYear->name])">
+                    @if ($decisions->isNotEmpty())
+                        <p class="mb-3 text-xs text-slate-500">{{ __('Students marked "Repeats the grade" in year-end results are not selected.') }}</p>
+                    @endif
                     <ul class="space-y-1 text-sm">
                         @foreach ($roster as $enrollment)
                             <li>
                                 <label class="flex items-center gap-2">
-                                    <input type="checkbox" name="students[]" value="{{ $enrollment->student_id }}" checked class="rounded border-slate-300">
+                                    @php($decision = $decisions->get($enrollment->student_id))
+                                    <input type="checkbox" name="students[]" value="{{ $enrollment->student_id }}" @checked($decision?->outcome !== \App\Domains\Grading\Enums\YearEndOutcome::Repeats) class="rounded border-slate-300">
                                     {{ $enrollment->student->fullName() }} <span class="font-medium tabular-nums tracking-tight text-xs text-slate-500">{{ $enrollment->student->admission_number }}</span>
+                                    @if ($decision)
+                                        <x-badge :color="$decision->outcome->color()">{{ $decision->outcome->label() }}</x-badge>
+                                    @endif
                                 </label>
                             </li>
                         @endforeach

@@ -28,6 +28,7 @@ use App\Http\Controllers\School\Assessment\GradingScaleController;
 use App\Http\Controllers\School\Assessment\ReportCardCommentController;
 use App\Http\Controllers\School\Assessment\ReportCardController;
 use App\Http\Controllers\School\Assessment\ResultController;
+use App\Http\Controllers\School\Assessment\YearEndController;
 use App\Http\Controllers\School\CalendarController;
 use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
@@ -276,6 +277,11 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
             Route::post('/report-cards/generate', [ReportCardController::class, 'generate'])->name('report-cards.generate');
             Route::post('/report-cards/publish', [ReportCardController::class, 'publish'])->name('report-cards.publish');
+            Route::middleware('can:report_cards.manage')->group(function () {
+                Route::get('/year-end', [YearEndController::class, 'index'])->name('year-end.index');
+                Route::put('/year-end/{section}', [YearEndController::class, 'update'])->name('year-end.update');
+                Route::post('/year-end/{section}/accept', [YearEndController::class, 'accept'])->name('year-end.accept');
+            });
             Route::get('/report-cards/{card}/download', [ReportCardController::class, 'download'])
                 ->middleware('signed')->name('report-cards.download');
 

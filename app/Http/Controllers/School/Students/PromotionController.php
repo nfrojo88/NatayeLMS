@@ -4,6 +4,7 @@ namespace App\Http\Controllers\School\Students;
 
 use App\Domains\Academics\Actions\PromoteStudents;
 use App\Domains\Academics\Models\Section;
+use App\Domains\Grading\Models\YearEndDecision;
 use App\Domains\Tenancy\Rules\InSchool;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -20,9 +21,13 @@ class PromotionController extends Controller
 
         $from = $request->integer('from_section_id') ? $sections->firstWhere('id', $request->integer('from_section_id')) : null;
 
+        $decisions = $from === null ? collect() : YearEndDecision::where('academic_year_id', $from->academic_year_id)
+            ->get()->keyBy('student_id');
+
         return view('school.students.promote', [
             'sections' => $sections,
             'from' => $from,
+            'decisions' => $decisions,
             'roster' => $from?->activeEnrollments()->with('student')->get()->sortBy('student.last_name') ?? collect(),
         ]);
     }

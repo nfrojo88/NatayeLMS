@@ -48,7 +48,7 @@
             $records[] = ['school.results.index', __('Results'), 'trophy', ['school.results.*']];
         }
         if (Gate::allows('report_cards.manage')) {
-            $records[] = ['school.report-cards.index', __('Report cards'), 'document', ['school.report-cards.*']];
+            $records[] = ['school.report-cards.index', __('Report cards'), 'document', ['school.report-cards.*', 'school.year-end.*']];
         }
         if (Gate::allows('grading.manage')) {
             $records[] = ['school.grading.index', __('Grading'), 'scale', ['school.grading.*']];

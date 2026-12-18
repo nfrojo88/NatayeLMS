@@ -10,7 +10,9 @@ use App\Domains\Grading\Models\GradingScale;
 use App\Domains\Grading\Models\ReportCard;
 use App\Domains\Grading\Models\ReportCardComment;
 use App\Domains\Grading\Models\StudentSubjectResult;
+use App\Domains\Grading\Models\YearEndDecision;
 use App\Domains\Grading\SectionRanking;
+use App\Domains\Grading\YearResults;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\School;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -88,6 +90,18 @@ class BuildReportCard implements ShouldQueue
         $summary['conduct'] = $comment?->conduct?->value;
         $summary['comment'] = $comment?->comment;
         $summary['class_teacher'] = $card->section?->homeroomTeacher?->user?->name;
+
+        // The year on the last term's card (Decision #96).
+        $lastTermId = $card->term->newQuery()->where('academic_year_id', $card->academic_year_id)->orderByDesc('start_date')->value('id');
+        if ($card->section !== null && $lastTermId === $card->term_id) {
+            $year = app(YearResults::class)->forSection($card->section, YearResults::passMark($school), [$card->student_id]);
+            $row = $year['rows']->get($card->student_id);
+            $summary['year'] = [
+                'terms' => $year['terms']->map(fn ($t) => ['name' => $t->name, 'average' => $row['terms'][$t->id]])->values()->all(),
+                'average' => $row['average'],
+                'outcome' => YearEndDecision::where('student_id', $card->student_id)->where('academic_year_id', $card->academic_year_id)->first()?->outcome?->value,
+            ];
+        }
 
         // Rank in class, where the school shows it (Decision #95).
         if ($school->setting('report_card_rank') && $card->section !== null) {

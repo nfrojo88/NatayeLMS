@@ -60,6 +60,11 @@
                 {{ __('Show each student\'s rank in class on report cards') }}
             </label>
             <p class="ml-6 text-xs text-slate-500">{{ __('Ranked by the average of published results in the section; equal averages share a rank. Each family sees only their own child\'s rank.') }}</p>
+            <div class="max-w-xs pt-2">
+                <x-field :label="__('Pass mark for promotion (%)')" name="settings[pass_mark]" type="number" min="0" max="100" step="1"
+                    :value="old('settings.pass_mark', $school->setting('pass_mark'))" :hint="__('Year-end results suggest promotion when the yearly average reaches this mark. Staff decide.')" />
+                @error('settings.pass_mark')<span class="mt-1 block text-xs font-medium text-red-600">{{ $message }}</span>@enderror
+            </div>
         </fieldset>
 
         <x-button>{{ __('Save settings') }}</x-button>
