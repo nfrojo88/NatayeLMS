@@ -450,6 +450,10 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Decisions** (`year_end_decisions`): Promoted or Repeats the grade, with a note; accept all suggestions in one step
 - [x] Last term's report card shows the year; Promote students leaves repeaters unticked; included in the student data export
 
+### Phase 30 — Student transcript
+- [x] **Transcript** print page from the student's record: every year's subjects per term, averages, conduct and year-end decision, published results only (Decision #97)
+- [x] Registrars and report-card staff only; each opening recorded in the audit log; signature lines and stamp space
+
 ---
 
 ## 10. Progress Tracker
@@ -486,3 +490,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 27 | Report card comments | Done — conduct grade and the class teacher's comment on each term report card; 298 tests passing |
 | 28 | Rank in class | Done — optional "N of M" rank on report cards, ties share a rank; 300 tests passing |
 | 29 | Year-end results | Done — yearly average, pass mark and promotion decisions, on the last report card and the promotion screen; 302 tests passing |
+| 30 | Student transcript | Done — printable record of every year's published results, conduct and decisions; 304 tests passing |

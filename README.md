@@ -261,6 +261,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 27 | Report card comments ✅: a conduct grade and the class teacher's comment on every term report card |
 | 28 | Rank in class ✅: optional "2 of 42" rank on report cards, switched on in school settings |
 | 29 | Year-end results ✅: yearly average, pass mark and promoted / repeats decisions |
+| 30 | Student transcript ✅: a printable record of every year's results for transfers |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

@@ -55,6 +55,7 @@ use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
+use App\Http\Controllers\School\Students\TranscriptController;
 use App\Http\Controllers\School\TimetableController;
 use App\Http\Controllers\School\VideoController;
 use App\Http\Controllers\SchoolSelectionController;
@@ -206,6 +207,9 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::post('/{student}/guardians/{link}/verify', [GuardianLinkController::class, 'verify'])->name('guardians.verify');
                 Route::delete('/{student}/guardians/{link}', [GuardianLinkController::class, 'destroy'])->name('guardians.destroy');
             });
+
+            // Registrars and report-card staff (checked in the controller).
+            Route::get('/{student}/transcript', TranscriptController::class)->name('transcript');
 
             // Shown to staff, the student and verified guardians (checked in the controller).
             Route::get('/{student}/photo', [PictureController::class, 'photo'])->name('photo');
