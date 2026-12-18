@@ -1,5 +1,9 @@
 <x-layouts.app :title="__('Exam practice')" :subtitle="__('Practise by topic, sit timed mock exams and past national exam papers, and see the right answers with explanations.')">
     @include('academy._status')
+    <p class="-mt-3 mb-5 flex flex-wrap gap-4 text-sm">
+        <a href="{{ route('academy.progress') }}" class="font-medium text-indigo-700 hover:underline">{{ __('Academy progress') }} →</a>
+        <a href="{{ route('academy.mistakes') }}" class="font-medium text-indigo-700 hover:underline">{{ __('My mistakes') }} →</a>
+    </p>
 
     <form method="GET" class="mb-6 flex flex-wrap items-end gap-3">
         <x-select :label="__('Exam')" name="level" :placeholder="__('All exams')" data-auto-submit>

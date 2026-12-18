@@ -538,6 +538,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Nataye pastes many questions at once or adds them one by one, with explanations; free-to-try sets
 - [x] Instant feedback in topic practice; countdown, automatic hand-in, score and full review for timed exams; best scores
 
+### Phase 47 — Academy progress, mistakes and renewals
+- [x] Academy progress per student: lessons finished, scores by subject, sets to work on, recent practice; parents see their child's (Decision #114)
+- [x] "My mistakes": wrong answers come back until answered right
+- [x] Nataye's academy overview (subscriptions, value, learners, usage, hardest questions) and a reminder a week before a subscription ends
+
 ---
 
 ## 10. Progress Tracker
@@ -591,3 +596,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 44 | Room bookings | Done — shared rooms, staff bookings checked against other bookings and the timetable, weekly room view, cancellations; 340 tests passing |
 | 45 | Nataye Academy | Done — Nataye courses and videos for national exams, plans, school and student subscriptions, payment requests and access codes; 344 tests passing |
 | 46 | National exam practice | Done — topic practice with instant feedback, timed mock exams and past papers, bulk question paste, scores and review; 347 tests passing |
+| 47 | Academy progress, mistakes and renewals | Done — progress page for students and parents, mistakes review, Nataye overview, renewal reminders; 351 tests passing |

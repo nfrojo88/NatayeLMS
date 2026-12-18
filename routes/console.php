@@ -29,3 +29,6 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 // Evening-before reminders for tests and exams, from 16:00 in each school's time zone (Decision #99).
 Schedule::command('nataye:test-reminders')->hourly()->withoutOverlapping();
+
+// A week before a Nataye Academy subscription ends, remind whoever can renew it (Decision #114).
+Schedule::command('nataye:academy-renewals')->dailyAt('08:20')->timezone('Africa/Addis_Ababa')->withoutOverlapping();

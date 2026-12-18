@@ -20,14 +20,14 @@ class AcademySubscription extends Model
 
     protected $fillable = [
         'audience', 'school_id', 'user_id', 'academy_plan_id', 'starts_on', 'ends_on', 'source',
-        'academy_access_code_id', 'note', 'cancelled_at', 'created_by_user_id',
+        'academy_access_code_id', 'note', 'cancelled_at', 'reminded_at', 'created_by_user_id',
     ];
 
-    protected $attributes = ['school_id' => null, 'user_id' => null, 'note' => null, 'cancelled_at' => null];
+    protected $attributes = ['school_id' => null, 'user_id' => null, 'note' => null, 'cancelled_at' => null, 'reminded_at' => null];
 
     protected function casts(): array
     {
-        return ['audience' => Audience::class, 'starts_on' => 'date', 'ends_on' => 'date', 'cancelled_at' => 'datetime'];
+        return ['audience' => Audience::class, 'starts_on' => 'date', 'ends_on' => 'date', 'cancelled_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcademyController;
 use App\Http\Controllers\AcademyPracticeController;
+use App\Http\Controllers\AcademyProgressController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\AcademyCourseController;
+use App\Http\Controllers\Platform\AcademyOverviewController;
 use App\Http\Controllers\Platform\AcademyQuestionSetController;
 use App\Http\Controllers\Platform\AcademySubscriptionController;
 use App\Http\Controllers\Platform\SchoolController;
@@ -121,6 +123,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         // Nataye Academy content and subscriptions (Phase 45).
         Route::prefix('academy')->name('academy.')->group(function () {
+            Route::get('/', [AcademyOverviewController::class, 'index'])->name('overview');
             Route::get('/courses', [AcademyCourseController::class, 'index'])->name('courses.index');
             Route::post('/courses', [AcademyCourseController::class, 'store'])->name('courses.store');
             Route::get('/courses/{course}', [AcademyCourseController::class, 'show'])->name('courses.show');
@@ -289,6 +292,11 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/attempts/{attempt}/answer', [AcademyPracticeController::class, 'answer'])->middleware('throttle:120,1')->name('attempts.answer');
             Route::post('/attempts/{attempt}/submit', [AcademyPracticeController::class, 'submit'])->name('attempts.submit');
             Route::get('/attempts/{attempt}/result', [AcademyPracticeController::class, 'result'])->name('attempts.result');
+
+            // Progress and mistakes (Phase 47).
+            Route::get('/progress', [AcademyProgressController::class, 'index'])->name('progress');
+            Route::get('/mistakes', [AcademyProgressController::class, 'mistakes'])->name('mistakes');
+            Route::post('/mistakes/{question}', [AcademyProgressController::class, 'retry'])->middleware('throttle:60,1')->name('mistakes.retry');
         });
 
         // Booking shared rooms (Phase 44): staff only, checked in the controller.

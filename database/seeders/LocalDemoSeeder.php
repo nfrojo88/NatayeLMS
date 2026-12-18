@@ -636,7 +636,7 @@ class LocalDemoSeeder extends Seeder
     /**
      * Exam practice (Decision #113): topic sets, a timed mock exam and a demo
      * paper in past-paper format, entered the way Nataye pastes them. Abel
-     * has practised logarithms once.
+     * has practised logarithms and sat the mock exam.
      */
     private function practice(User $nataye, User $abel): void
     {
@@ -799,6 +799,19 @@ TXT],
         $attempt = $practice->start($logs, $abel);
         foreach ($logs->questions()->get() as $i => $question) {
             $practice->answer($attempt, $question, $i === 3 ? 0 : $question->correct_option);
+        }
+
+        // Phase 47: Abel also sat the mock exam (3 of 6), and two teachers
+        // tried the free logarithms set, so the overview has numbers.
+        $mock = AcademyQuestionSet::where('kind', SetKind::Mock)->firstOrFail();
+        $attempt = $practice->start($mock, $abel);
+        $practice->submit($attempt, $mock->questions()->get()->mapWithKeys(fn ($q, $i) => [$q->id => $i % 2 === 0 ? $q->correct_option : ($q->correct_option + 1) % count($q->options)])->all());
+        foreach (['teacher@nataye.test', 'teacher2@nataye.test'] as $email) {
+            $teacher = User::where('email', $email)->firstOrFail();
+            $attempt = $practice->start($logs, $teacher);
+            foreach ($logs->questions()->get() as $i => $question) {
+                $practice->answer($attempt, $question, $i === 3 ? 1 : $question->correct_option);
+            }
         }
     }
 

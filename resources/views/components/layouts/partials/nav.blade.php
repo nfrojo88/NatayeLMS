@@ -15,6 +15,7 @@
         $learning = [
             ['academy.index', __('Nataye Academy'), 'trophy', ['academy.index', 'academy.courses.*', 'academy.lessons.*', 'academy.subscribe']],
             ['academy.practice.index', __('Exam practice'), 'check-badge', ['academy.practice.*', 'academy.attempts.*']],
+            ['academy.progress', __('Academy progress'), 'chart', ['academy.progress', 'academy.mistakes']],
         ];
         if ($currentMembership->hasRole(SystemRoles::STUDENT)) {
             $learning[] = ['learn.index', __('My learning'), 'book', ['learn.index', 'learn.courses.*', 'learn.lessons.*', 'learn.quizzes.*']];
@@ -122,6 +123,7 @@
     if (Gate::allows('platform.manage')) {
         $groups[] = [__('Platform'), [
             ['platform.schools.index', __('Schools'), 'globe', ['platform.schools.*']],
+            ['platform.academy.overview', __('Academy overview'), 'chart', ['platform.academy.overview']],
             ['platform.academy.courses.index', __('Academy courses'), 'video', ['platform.academy.courses.*', 'platform.academy.lessons.*']],
             ['platform.academy.sets.index', __('Exam practice'), 'check-badge', ['platform.academy.sets.*', 'platform.academy.questions.*']],
             ['platform.academy.subscriptions.index', __('Subscriptions'), 'trophy', ['platform.academy.subscriptions.*', 'platform.academy.codes.*']],
