@@ -30,7 +30,7 @@ class CrossSchoolRouteSweepTest extends TestCase
      * content belongs to the platform and is shared by every school; its
      * access rules are covered in AcademyTest.
      */
-    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up', 'academy/courses/', 'academy/lessons/'];
+    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up', 'academy/courses/', 'academy/lessons/', 'academy/practice/'];
 
     /** Plain (non-model) parameters and a valid value for each. */
     private const SCALARS = ['type' => 'students', 'report' => 'enrollment'];

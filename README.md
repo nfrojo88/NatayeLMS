@@ -278,6 +278,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 43 | Visitor log ✅: reception signs visitors in and out; the person being visited is told; who is on site now |
 | 44 | Room bookings ✅: staff book the lab, hall or computer room; clashes with lessons and other bookings are refused |
 | 45 | Nataye Academy ✅: Nataye's own exam courses and videos, opened by school or family subscriptions, payment requests and access codes |
+| 46 | National exam practice ✅: practice by topic with explanations, timed mock exams and past papers, scores and review |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

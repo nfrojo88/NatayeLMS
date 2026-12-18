@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademyController;
+use App\Http\Controllers\AcademyPracticeController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\AcademyCourseController;
+use App\Http\Controllers\Platform\AcademyQuestionSetController;
 use App\Http\Controllers\Platform\AcademySubscriptionController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\AbsenceNoteController;
@@ -140,6 +142,18 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/codes', [AcademySubscriptionController::class, 'codes'])->name('codes.index');
             Route::post('/codes', [AcademySubscriptionController::class, 'generate'])->name('codes.store');
             Route::get('/codes/print', [AcademySubscriptionController::class, 'printCodes'])->name('codes.print');
+
+            // Exam practice: question sets, mock exams and past papers (Phase 46).
+            Route::get('/practice', [AcademyQuestionSetController::class, 'index'])->name('sets.index');
+            Route::post('/practice', [AcademyQuestionSetController::class, 'store'])->name('sets.store');
+            Route::get('/practice/{set}', [AcademyQuestionSetController::class, 'show'])->name('sets.show');
+            Route::put('/practice/{set}', [AcademyQuestionSetController::class, 'update'])->name('sets.update');
+            Route::delete('/practice/{set}', [AcademyQuestionSetController::class, 'destroy'])->name('sets.destroy');
+            Route::post('/practice/{set}/questions', [AcademyQuestionSetController::class, 'storeQuestion'])->name('questions.store');
+            Route::post('/practice/{set}/import', [AcademyQuestionSetController::class, 'import'])->name('questions.import');
+            Route::get('/questions/{question}', [AcademyQuestionSetController::class, 'editQuestion'])->name('questions.edit');
+            Route::put('/questions/{question}', [AcademyQuestionSetController::class, 'updateQuestion'])->name('questions.update');
+            Route::delete('/questions/{question}', [AcademyQuestionSetController::class, 'destroyQuestion'])->name('questions.destroy');
         });
     });
 
@@ -266,6 +280,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/lessons/{lesson}', [AcademyController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/done', [AcademyController::class, 'done'])->name('lessons.done');
             Route::get('/lessons/{lesson}/stream', [AcademyController::class, 'stream'])->middleware('signed')->name('lessons.stream');
+
+            // Exam practice (Phase 46).
+            Route::get('/practice', [AcademyPracticeController::class, 'index'])->name('practice.index');
+            Route::get('/practice/{set}', [AcademyPracticeController::class, 'show'])->name('practice.show');
+            Route::post('/practice/{set}/start', [AcademyPracticeController::class, 'start'])->name('practice.start');
+            Route::get('/attempts/{attempt}', [AcademyPracticeController::class, 'attempt'])->name('attempts.show');
+            Route::post('/attempts/{attempt}/answer', [AcademyPracticeController::class, 'answer'])->middleware('throttle:120,1')->name('attempts.answer');
+            Route::post('/attempts/{attempt}/submit', [AcademyPracticeController::class, 'submit'])->name('attempts.submit');
+            Route::get('/attempts/{attempt}/result', [AcademyPracticeController::class, 'result'])->name('attempts.result');
         });
 
         // Booking shared rooms (Phase 44): staff only, checked in the controller.

@@ -16,10 +16,13 @@ use App\Domains\Academics\Models\Term;
 use App\Domains\Academy\Academy;
 use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
+use App\Domains\Academy\Enums\SetKind;
 use App\Domains\Academy\Models\AcademyCourse;
 use App\Domains\Academy\Models\AcademyLessonProgress;
 use App\Domains\Academy\Models\AcademyPlan;
+use App\Domains\Academy\Models\AcademyQuestionSet;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
+use App\Domains\Academy\Practice;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Activities\Models\Club;
@@ -622,10 +625,181 @@ class LocalDemoSeeder extends Seeder
         $first = AcademyCourse::where('subject', 'Mathematics')->firstOrFail()->lessons()->first();
         AcademyLessonProgress::create(['academy_lesson_id' => $first->id, 'user_id' => $abel->id, 'completed_at' => now()]);
 
+        $this->practice($nataye, $abel);
+
         AcademySubscriptionRequest::create([
             'audience' => Audience::School, 'school_id' => $school->id, 'requested_by_user_id' => $admin->id, 'academy_plan_id' => $schoolPlan->id,
             'phone' => '+251 911 222 333', 'payment_reference' => 'TB8K2QX91', 'note' => 'Paid by Telebirr for all our students.',
         ]);
+    }
+
+    /**
+     * Exam practice (Decision #113): topic sets, a timed mock exam and a demo
+     * paper in past-paper format, entered the way Nataye pastes them. Abel
+     * has practised logarithms once.
+     */
+    private function practice(User $nataye, User $abel): void
+    {
+        $sets = [
+            [SetKind::Topic, ExamLevel::Grade12, 'Mathematics', 'Logarithms', 'Unit 3 · Logarithms', null, null, true, <<<'TXT'
+1. log₂ 8 equals
+A. 2
+B. 3
+C. 4
+D. 8
+Answer: B
+Explanation: 2³ = 8, so log₂ 8 = 3.
+
+2. log 100 (base 10) equals
+A. 1
+B. 10
+C. 2
+D. 100
+Answer: C
+Explanation: 10² = 100.
+
+3. log a + log b equals
+A. log (a + b)
+B. log (ab)
+C. log (a − b)
+D. (log a)(log b)
+Answer: B
+Explanation: The product rule: log(ab) = log a + log b.
+
+4. If log₃ x = 2, then x is
+A. 6
+B. 8
+C. 9
+D. 5
+Answer: C
+Explanation: x = 3² = 9.
+
+5. log (aⁿ) equals
+A. n log a
+B. a log n
+C. log a + n
+D. (log a)ⁿ
+Answer: A
+Explanation: The power rule brings the exponent to the front.
+TXT],
+            [SetKind::Mock, ExamLevel::Grade12, 'Mathematics', 'Grade 12 Mathematics mock exam 1', null, null, 30, false, <<<'TXT'
+1. The vertex of y = x² − 4x + 1 is at x =
+A. −4
+B. −2
+C. 2
+D. 4
+Answer: C
+Explanation: x = −b / 2a = 4 / 2 = 2.
+
+2. The 10th term of 3, 7, 11, 15, … is
+A. 39
+B. 40
+C. 43
+D. 37
+Answer: A
+Explanation: aₙ = 3 + (n − 1)4, so a₁₀ = 3 + 36 = 39.
+
+3. The domain of f(x) = √(x − 2) is
+A. x > 2
+B. x ≥ 2
+C. x ≤ 2
+D. all real numbers
+Answer: B
+Explanation: The number under the square root cannot be negative.
+
+4. 2⁵ ÷ 2² equals
+A. 2³
+B. 2⁷
+C. 2¹⁰
+D. 1
+Answer: A
+Explanation: Subtract the exponents when dividing.
+
+5. The sum 1 + 2 + 4 + 8 + 16 equals
+A. 30
+B. 31
+C. 32
+D. 16
+Answer: B
+
+6. If f(x) = 3x − 1, then f(4) is
+A. 11
+B. 12
+C. 13
+D. 7
+Answer: A
+Explanation: 3 × 4 − 1 = 11.
+TXT],
+            [SetKind::PastPaper, ExamLevel::Grade12, 'Mathematics', 'Demo past paper: Mathematics', null, '2015 E.C.', 20, false, <<<'TXT'
+1. Which of these is a rational number?
+A. √2
+B. π
+C. 0.75
+D. √3
+Answer: C
+Explanation: 0.75 = 3/4.
+
+2. The solution of 2x + 5 = 11 is
+A. 2
+B. 3
+C. 8
+D. 6
+Answer: B
+
+3. The slope of the line through (0, 1) and (2, 5) is
+A. 1
+B. 2
+C. 3
+D. 4
+Answer: B
+Explanation: (5 − 1) / (2 − 0) = 2.
+TXT],
+            [SetKind::Topic, ExamLevel::Grade8, 'General Science', 'States of matter', 'Unit 1 · Matter', null, null, true, <<<'TXT'
+1. Water changing from liquid to gas is called
+A. melting
+B. freezing
+C. evaporation
+D. condensation
+Answer: C
+
+2. Which state of matter has a fixed shape?
+A. solid
+B. liquid
+C. gas
+Answer: A
+Explanation: The particles of a solid are held in place.
+TXT],
+            [SetKind::Topic, ExamLevel::Grade6, 'English', 'Past tense', 'Grammar · Tenses', null, null, false, <<<'TXT'
+1. Yesterday I ___ to the market.
+A. go
+B. went
+C. going
+D. goes
+Answer: B
+Explanation: “Yesterday” tells us to use the past tense.
+
+2. She ___ her homework last night.
+A. finish
+B. finishes
+C. finished
+Answer: C
+TXT],
+        ];
+        $practice = app(Practice::class);
+        foreach ($sets as [$kind, $level, $subject, $title, $unit, $year, $minutes, $free, $questions]) {
+            $set = AcademyQuestionSet::create([
+                'kind' => $kind, 'exam_level' => $level, 'subject' => $subject, 'title' => $title, 'unit' => $unit, 'year' => $year,
+                'duration_minutes' => $minutes, 'is_free' => $free, 'is_published' => true, 'created_by_user_id' => $nataye->id,
+                'instructions' => $kind === SetKind::PastPaper ? 'Demo questions in the national exam format. Nataye uploads the real past papers.' : null,
+            ]);
+            $practice->import($set, $questions);
+        }
+
+        $logs = AcademyQuestionSet::where('title', 'Logarithms')->firstOrFail();
+        $attempt = $practice->start($logs, $abel);
+        foreach ($logs->questions()->get() as $i => $question) {
+            $practice->answer($attempt, $question, $i === 3 ? 0 : $question->correct_option);
+        }
     }
 
     /**

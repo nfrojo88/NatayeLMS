@@ -154,3 +154,25 @@ window.addEventListener('appinstalled', () => {
 document.querySelectorAll('[data-print]').forEach((button) => {
     button.addEventListener('click', () => window.print());
 });
+
+// Timed exams (Nataye Academy mock exams and past papers): count down to the
+// deadline and hand the paper in when time is up.
+document.querySelectorAll('[data-deadline]').forEach((clock) => {
+    const deadline = Date.parse(clock.dataset.deadline);
+    const form = document.getElementById(clock.dataset.form);
+    let sent = false;
+    const tick = () => {
+        const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+        const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+        clock.textContent = `${h > 0 ? `${h}:` : ''}${String(m).padStart(h > 0 ? 2 : 1, '0')}:${String(s).padStart(2, '0')}`;
+        clock.classList.toggle('text-red-700', left <= 300);
+        if (left === 0 && form && !sent) {
+            sent = true;
+            form.querySelectorAll('[data-confirm]').forEach((el) => el.removeAttribute('data-confirm'));
+            form.removeAttribute('data-confirm');
+            form.requestSubmit();
+        }
+    };
+    tick();
+    setInterval(tick, 1000);
+});
