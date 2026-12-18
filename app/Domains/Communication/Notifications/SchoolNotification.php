@@ -35,6 +35,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_TEST = 'test';
 
+    public const KIND_BEHAVIOUR = 'behaviour';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -47,6 +49,7 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_MESSAGE => 'Messages',
         self::KIND_MEETING => 'Parent–teacher meetings',
         self::KIND_TEST => 'Tests and exams: new dates and reminders',
+        self::KIND_BEHAVIOUR => 'Notes from teachers: praise and concerns',
     ];
 
     /**

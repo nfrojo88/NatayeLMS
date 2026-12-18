@@ -48,6 +48,7 @@ use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\Meetings\MeetingBooking;
 use App\Domains\Meetings\Models\MeetingSlot;
 use App\Domains\People\Actions\AdmitStudent;
+use App\Domains\People\Models\BehaviourNote;
 use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
@@ -104,6 +105,7 @@ class LocalDemoSeeder extends Seeder
             $this->meetings($school, $teacher);
             $this->diary($school, $teacher);
             $this->reportComments($school, $teacher);
+            $this->behaviourNotes($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
         });
@@ -269,6 +271,35 @@ class LocalDemoSeeder extends Seeder
             ReportCardComment::create([
                 'student_id' => $student->id, 'term_id' => $term->id, 'conduct' => $comments[$i][0],
                 'comment' => $comments[$i][1], 'written_by_membership_id' => $teacher->id,
+            ]);
+        }
+    }
+
+    /**
+     * Behaviour notes from the teacher: praise shared with Abel's family, a
+     * staff-only concern, and a shared concern about Hana (Decision #101).
+     */
+    private function behaviourNotes(School $school, SchoolMembership $teacher): void
+    {
+        if (BehaviourNote::exists()) {
+            return;
+        }
+
+        $offering = ClassOffering::where('teacher_membership_id', $teacher->id)->orderBy('id')->firstOrFail();
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $hana = Student::where('admission_number', '2026-002')->firstOrFail();
+        $today = $school->today();
+
+        foreach ([
+            [$abel, 'praise', 'kindness', 3, 'Helped a classmate who was stuck on fractions, patiently and without giving the answer.', true],
+            [$abel, 'concern', 'disruption', 6, 'Talked with a neighbour during the short test. Settled after one reminder.', false],
+            [$hana, 'concern', 'homework', 1, 'Mathematics homework was not handed in on three days this week.', true],
+            [$hana, 'praise', 'participation', 8, 'Explained a method on the board clearly to the whole class.', false],
+        ] as [$student, $kind, $category, $daysAgo, $note, $shared]) {
+            BehaviourNote::create([
+                'student_id' => $student->id, 'academic_year_id' => $offering->academic_year_id, 'class_offering_id' => $offering->id,
+                'kind' => $kind, 'category' => $category, 'noted_on' => $today->subDays($daysAgo)->toDateString(),
+                'note' => $note, 'shared_with_family' => $shared, 'written_by_membership_id' => $teacher->id,
             ]);
         }
     }

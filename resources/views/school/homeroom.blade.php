@@ -62,7 +62,8 @@
                                             <x-badge color="amber">{{ __('None verified') }}</x-badge>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-2 text-right">
+                                    <td class="space-x-3 whitespace-nowrap px-4 py-2 text-right">
+                                        <a href="{{ route('school.students.behaviour', $student) }}" class="text-indigo-700 hover:underline">{{ __('Behaviour') }}</a>
                                         @if ($canMessage && ($view['guardians'][$student->id] ?? 0) > 0)
                                             <a href="{{ route('messages.create', ['student' => $student->id]) }}" class="whitespace-nowrap text-indigo-700 hover:underline">{{ __('Message parents') }}</a>
                                         @endif

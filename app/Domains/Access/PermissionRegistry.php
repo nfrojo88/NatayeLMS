@@ -32,6 +32,7 @@ final class PermissionRegistry
             'students.view' => 'View student records',
             'students.manage' => 'Admit, enroll and update students',
             'guardians.manage' => 'Manage and verify guardians',
+            'behaviour.manage' => 'Record and remove behaviour notes for any student',
         ],
         'timetable' => [
             'timetable.view' => 'View timetables',

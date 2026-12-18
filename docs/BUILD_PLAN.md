@@ -470,6 +470,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Photo, name, admission number, class, year, valid-until date (end of the academic year), school phone and a QR code with only the school code and admission number
 - [x] Optional parent phone, only for staff who manage guardians
 
+### Phase 34 — Behaviour notes
+- [x] Teachers of a student's section and the homeroom teacher record praise or a concern, staff only or shared with the family (Decision #101)
+- [x] Class page "Behaviour notes" with the class's students and this term's counts; a page per student; links from the homeroom page and the student record
+- [x] Shared notes notify the student and verified guardians; they read them on "Notes from teachers"
+- [x] Term counts beside each student on the report card comments page; new permission `behaviour.manage` (Academic Director)
+
 ---
 
 ## 10. Progress Tracker
@@ -510,3 +516,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 31 | Test and exam schedule | Done — coming tests for students and parents, printable section schedule, same-day warning; 306 tests passing |
 | 32 | Test notifications | Done — notices when tests are scheduled, moved or postponed, and a reminder the evening before; 308 tests passing |
 | 33 | Student ID cards | Done — printable cards for a section or one student with a QR code; 309 tests passing |
+| 34 | Behaviour notes | Done — praise and concerns from teachers, shared with families when chosen; 313 tests passing |

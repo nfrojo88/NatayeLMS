@@ -17,6 +17,7 @@
                 <button type="submit" class="text-indigo-700 hover:underline" title="{{ __('A copy of everything the school holds about this student, for a family that asks to see it. The download is recorded in the audit log.') }}">{{ __('Download data (JSON)') }}</button>
             </form>
         @endcan
+        <a href="{{ route('school.students.behaviour', $student) }}" class="text-indigo-700 hover:underline">{{ __('Behaviour notes') }}</a>
         @if (auth()->user()->can('students.manage') || auth()->user()->can('report_cards.manage'))
             <a href="{{ route('school.students.transcript', $student) }}" class="text-indigo-700 hover:underline">{{ __('Transcript') }}</a>
         @endif

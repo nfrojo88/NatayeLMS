@@ -8,6 +8,7 @@ use App\Domains\Grading\Enums\ConductGrade;
 use App\Domains\Grading\Enums\ReportCardStatus;
 use App\Domains\Grading\Models\ReportCard;
 use App\Domains\Grading\Models\ReportCardComment;
+use App\Domains\People\Behaviour;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
@@ -51,6 +52,8 @@ class ReportCardCommentController extends Controller
             'comments' => $comments,
             'cards' => $cards,
             'grades' => ConductGrade::cases(),
+            // Behaviour notes this term, to help choose the conduct grade (Decision #101).
+            'behaviour' => $term === null ? collect() : app(Behaviour::class)->counts($students->pluck('id'), $term->start_date, $term->end_date),
             'canManageCards' => $request->user()->can('report_cards.manage'),
         ]);
     }

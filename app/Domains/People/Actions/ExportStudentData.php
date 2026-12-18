@@ -89,6 +89,8 @@ class ExportStudentData
                 ->join('terms', 'terms.id', '=', 'report_card_comments.term_id')
                 ->where('report_card_comments.student_id', $id)->orderBy('terms.start_date')
                 ->get(['terms.name as term', 'report_card_comments.conduct', 'report_card_comments.comment', 'report_card_comments.updated_at'])),
+            'behaviour_notes' => $this->rows($where('behaviour_notes')->where('student_id', $id)->orderBy('noted_on')
+                ->get(['noted_on', 'kind', 'category', 'note', 'shared_with_family', 'created_at'])),
         ];
 
         $this->audit->record('exported', $student, null, ['export' => 'student_data']);

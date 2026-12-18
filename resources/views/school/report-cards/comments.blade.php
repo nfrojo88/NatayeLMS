@@ -53,6 +53,8 @@
                                 <td class="px-4 py-3">
                                     <p class="whitespace-nowrap font-medium">{{ $student->fullName() }}</p>
                                     <p class="text-xs text-slate-500">{{ $student->admission_number }}</p>
+                                    @php($b = $behaviour->get($student->id))
+                                    <a href="{{ route('school.students.behaviour', $student) }}" class="mt-1 block whitespace-nowrap text-xs text-indigo-700 hover:underline">{{ $b ? __(':praise praise · :concern concerns', ['praise' => $b['praise'], 'concern' => $b['concern']]) : __('No behaviour notes') }}</a>
                                     @if ($locked)
                                         <x-badge color="green" class="mt-1">{{ __('Report card published') }}</x-badge>
                                     @elseif ($stale)

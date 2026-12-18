@@ -18,6 +18,7 @@
             $learning[] = ['learn.assignments.index', __('My work'), 'pencil', ['learn.assignments.*']];
             $learning[] = ['learn.results', __('My results'), 'star', ['learn.results']];
             $learning[] = ['learn.diary', __('Class diary'), 'document', ['learn.diary']];
+            $learning[] = ['learn.behaviour', __('Notes from teachers'), 'chat', ['learn.behaviour']];
         }
         if ($currentMembership->hasRole(SystemRoles::STUDENT) || Gate::allows('attendance.record')) {
             $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];

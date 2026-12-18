@@ -3,10 +3,12 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
+use App\Http\Controllers\Family\BehaviourController as FamilyBehaviourController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
 use App\Http\Controllers\Learn\DiaryController as LearnDiaryController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\WorkController;
@@ -32,6 +34,7 @@ use App\Http\Controllers\School\Assessment\YearEndController;
 use App\Http\Controllers\School\CalendarController;
 use App\Http\Controllers\School\CampusController;
 use App\Http\Controllers\School\Classroom\AttendanceController;
+use App\Http\Controllers\School\Classroom\BehaviourController as ClassBehaviourController;
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\Classroom\DiaryController;
@@ -50,6 +53,7 @@ use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\SearchController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
+use App\Http\Controllers\School\Students\BehaviourController as StudentBehaviourController;
 use App\Http\Controllers\School\Students\EnrollmentController;
 use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
@@ -212,6 +216,12 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::delete('/{student}/guardians/{link}', [GuardianLinkController::class, 'destroy'])->name('guardians.destroy');
             });
 
+            // Behaviour notes (Phase 34): teachers of the student, staff with
+            // students.view or behaviour.manage (checked in the controller).
+            Route::get('/{student}/behaviour', [StudentBehaviourController::class, 'index'])->name('behaviour');
+            Route::post('/{student}/behaviour', [StudentBehaviourController::class, 'store'])->middleware('throttle:30,1')->name('behaviour.store');
+            Route::delete('/{student}/behaviour/{note}', [StudentBehaviourController::class, 'destroy'])->name('behaviour.destroy');
+
             // Registrars and report-card staff (checked in the controller).
             Route::get('/{student}/transcript', TranscriptController::class)->name('transcript');
 
@@ -245,6 +255,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{offering}/diary', [DiaryController::class, 'index'])->name('diary');
             Route::post('/{offering}/diary', [DiaryController::class, 'store'])->name('diary.store');
             Route::delete('/{offering}/diary/{entry}', [DiaryController::class, 'destroy'])->name('diary.destroy');
+            Route::get('/{offering}/behaviour', [ClassBehaviourController::class, 'index'])->name('behaviour');
+            Route::post('/{offering}/behaviour', [ClassBehaviourController::class, 'store'])->middleware('throttle:30,1')->name('behaviour.store');
             Route::post('/{offering}/live-lessons', [LiveLessonController::class, 'store'])->middleware('throttle:20,1')->name('live-lessons.store');
             Route::get('/{offering}/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
             Route::post('/{offering}/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
@@ -366,6 +378,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::prefix('learn')->name('learn.')->group(function () {
             Route::get('/', [LearnController::class, 'index'])->name('index');
             Route::get('/diary', LearnDiaryController::class)->name('diary');
+            Route::get('/notes', LearnBehaviourController::class)->name('behaviour');
             Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
             Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
@@ -427,6 +440,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{student}/absences/{note}/withdraw', [FamilyAbsenceNoteController::class, 'withdraw'])->name('absences.withdraw');
             Route::get('/{student}/meetings', [FamilyMeetingController::class, 'index'])->name('meetings');
             Route::get('/{student}/diary', FamilyDiaryController::class)->name('diary');
+            Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
             Route::post('/{student}/meetings', [FamilyMeetingController::class, 'book'])->middleware('throttle:20,1')->name('meetings.book');
             Route::post('/{student}/meetings/{slot}/cancel', [FamilyMeetingController::class, 'cancel'])->name('meetings.cancel');
         });

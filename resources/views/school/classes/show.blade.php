@@ -4,6 +4,9 @@
         <span>{{ $offering->academicYear->name }}</span>
         <span>{{ __('Teacher:') }} {{ $offering->teacher?->user->name ?? __('not assigned') }}</span>
         <span>{{ trans_choice(':count student|:count students', $rosterCount) }}</span>
+        @if (app(\App\Domains\People\Behaviour::class)->canRecordFor($offering))
+            <a href="{{ route('school.classes.behaviour', $offering) }}" class="text-indigo-700 hover:underline">{{ __('Behaviour notes') }}</a>
+        @endif
         @can('timetable.view')
             <a href="{{ route('school.timetable.show', $offering->section) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
         @endcan
