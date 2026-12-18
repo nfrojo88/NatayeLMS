@@ -24,6 +24,7 @@ use App\Domains\Learning\Models\LiveLesson;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\School;
+use App\Domains\Timetable\Cover;
 use App\Domains\Timetable\Models\TimetableEntry;
 use App\Domains\Timetable\WeekTimetable;
 use App\Domains\Video\Models\VideoWatchProgress;
@@ -289,7 +290,8 @@ class StudentController extends Controller
     public static function timetableJson(WeekTimetable $timetable, School $school, Collection $entries): array
     {
         return [
-            'data' => collect($timetable->week($school, $entries))->map(fn (array $day) => [
+            // Periods whose teacher is away carry the cover teacher (Decision #102).
+            'data' => collect(app(Cover::class)->annotateClassWeek($timetable->week($school, $entries)))->map(fn (array $day) => [
                 'day_of_week' => $day['day'],
                 'day' => $day['name'],
                 'date' => $day['date']->toDateString(),
@@ -301,6 +303,8 @@ class StudentController extends Controller
                     'subject' => $p->subject->name,
                     'teacher' => $p->teacher?->user->name,
                     'room' => $p->room,
+                    'teacher_away' => array_key_exists($p->id, $day['away']),
+                    'cover_teacher' => $day['away'][$p->id] ?? null,
                 ])->values(),
             ])->values(),
         ];

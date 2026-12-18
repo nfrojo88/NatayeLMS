@@ -129,6 +129,7 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `admin@nataye.test` | School Admin, Nataye Demo School |
 | `registrar@nataye.test` | Registrar, Nataye Demo School |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
+| `teacher2@nataye.test` | Second teacher with no classes of their own, for cover lessons |
 | `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
 | `parent@nataye.test` | Parent of Abel (verified guardian; sees Abel under "My children") |
 
@@ -266,6 +267,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 32 | Test notifications ✅: told when a test is scheduled, moved or postponed, and reminded the evening before |
 | 33 | Student ID cards ✅: printable bank-card-size cards for a class or one student, with photo and QR code |
 | 34 | Behaviour notes ✅: teachers record praise and concerns; families see the ones shared with them |
+| 35 | Cover lessons ✅: record a teacher who is away, choose free teachers to cover, print the day's cover sheet |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

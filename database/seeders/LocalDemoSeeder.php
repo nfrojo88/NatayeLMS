@@ -57,11 +57,15 @@ use App\Domains\Tenancy\Enums\SchoolStatus;
 use App\Domains\Tenancy\Models\School;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Timetable\Actions\AddTimetableEntry;
+use App\Domains\Timetable\Cover;
+use App\Domains\Timetable\Models\CoverAssignment;
+use App\Domains\Timetable\Models\StaffAbsence;
 use App\Domains\Video\Enums\VideoProvider;
 use App\Domains\Video\Enums\VideoStatus;
 use App\Domains\Video\Enums\VideoVisibility;
 use App\Domains\Video\Models\Video;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -91,10 +95,12 @@ class LocalDemoSeeder extends Seeder
         $this->member($school, 'admin@nataye.test', 'Demo School Admin', SystemRoles::SCHOOL_ADMIN);
         $this->member($school, 'registrar@nataye.test', 'Demo Registrar', SystemRoles::REGISTRAR);
         $teacher = $this->member($school, 'teacher@nataye.test', 'Demo Teacher', SystemRoles::TEACHER);
+        // A second teacher with no classes of their own, free to cover (Phase 35).
+        $coverTeacher = $this->member($school, 'teacher2@nataye.test', 'Second Teacher', SystemRoles::TEACHER);
 
         $admin = User::where('email', 'admin@nataye.test')->firstOrFail();
 
-        app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin) {
+        app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin, $coverTeacher) {
             $this->academics($school, $teacher);
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
@@ -106,6 +112,7 @@ class LocalDemoSeeder extends Seeder
             $this->diary($school, $teacher);
             $this->reportComments($school, $teacher);
             $this->behaviourNotes($school, $teacher);
+            $this->cover($school, $teacher, $coverTeacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
         });
@@ -300,6 +307,31 @@ class LocalDemoSeeder extends Seeder
                 'student_id' => $student->id, 'academic_year_id' => $offering->academic_year_id, 'class_offering_id' => $offering->id,
                 'kind' => $kind, 'category' => $category, 'noted_on' => $today->subDays($daysAgo)->toDateString(),
                 'note' => $note, 'shared_with_family' => $shared, 'written_by_membership_id' => $teacher->id,
+            ]);
+        }
+    }
+
+    /**
+     * The demo teacher is away today (or next Monday at the weekend); the
+     * second teacher covers the first two periods, the rest still need cover
+     * (Decision #102).
+     */
+    private function cover(School $school, SchoolMembership $teacher, SchoolMembership $coverTeacher): void
+    {
+        if (StaffAbsence::exists()) {
+            return;
+        }
+
+        $day = $school->today()->isoWeekday() >= 6 ? $school->today()->next(CarbonImmutable::MONDAY) : $school->today();
+        $absence = StaffAbsence::create([
+            'membership_id' => $teacher->id, 'starts_on' => $day->toDateString(), 'ends_on' => $day->toDateString(),
+            'reason' => 'training', 'note' => 'Lesson plans are on the staffroom desk.',
+        ]);
+
+        foreach (app(Cover::class)->missedPeriods($absence)->take(2) as $period) {
+            CoverAssignment::create([
+                'staff_absence_id' => $absence->id, 'class_timetable_id' => $period['entry']->id,
+                'cover_date' => $period['date']->toDateString(), 'cover_membership_id' => $coverTeacher->id,
             ]);
         }
     }

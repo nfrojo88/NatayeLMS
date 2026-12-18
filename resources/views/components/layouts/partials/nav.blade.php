@@ -39,6 +39,9 @@
         if (Gate::any(['attendance.view_all', 'attendance.approve'])) {
             $learning[] = ['school.attendance.index', __('Attendance'), 'check-badge', ['school.attendance.*', 'school.absence-notes.*']];
         }
+        if (Gate::allows('timetable.manage')) {
+            $learning[] = ['school.cover.index', __('Cover lessons'), 'arrows', ['school.cover.*']];
+        }
         $groups[] = [__('Teaching and learning'), $learning];
 
         $records = [];

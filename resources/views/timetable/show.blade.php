@@ -19,6 +19,18 @@
                     @if ($day['noClasses'])
                         <p class="mb-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('No classes: :event', ['event' => $day['noClasses']->title]) }}</p>
                     @endif
+                    @if ($perspective === 'teacher' && ($day['away'] ?? false) === true)
+                        <p class="mb-2 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-700">{{ __('You are recorded as away on this day.') }}</p>
+                    @endif
+                    @foreach ($day['covers'] ?? [] as $cover)
+                        <div class="mb-2 flex gap-3 rounded-xl bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+                            <span class="w-24 shrink-0 font-medium tabular-nums tracking-tight text-xs leading-5">{{ $cover->entry->timeRange() }}</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="font-medium">{{ __('Cover') }}: {{ $cover->entry->subject->name }}</span>
+                                <span class="block text-xs">{{ $cover->entry->section->label() }}@if ($cover->entry->room) · {{ __('Room :room', ['room' => $cover->entry->room]) }}@endif · {{ __('for :name', ['name' => $cover->absence->membership->user->name]) }}</span>
+                            </span>
+                        </div>
+                    @endforeach
                     @forelse ($day['periods'] as $period)
                         <div class="flex gap-3 border-t border-slate-100 py-2 text-sm first-of-type:border-0 {{ $day['noClasses'] ? 'text-slate-400 line-through' : '' }}">
                             <span class="w-24 shrink-0 font-medium tabular-nums tracking-tight text-xs leading-5">{{ $period->timeRange() }}</span>
@@ -32,10 +44,15 @@
                                     @endif
                                     @if ($period->room) · {{ __('Room :room', ['room' => $period->room]) }} @endif
                                 </span>
+                                @if ($perspective !== 'teacher' && is_array($day['away'] ?? null) && array_key_exists($period->id, $day['away']))
+                                    <span class="mt-0.5 block text-xs font-medium text-amber-800">{{ $day['away'][$period->id] ? __('Teacher away · cover: :name', ['name' => $day['away'][$period->id]]) : __('Teacher away') }}</span>
+                                @endif
                             </span>
                         </div>
                     @empty
-                        <p class="text-sm text-slate-500">{{ __('No periods.') }}</p>
+                        @if (($day['covers'] ?? collect())->isEmpty())
+                            <p class="text-sm text-slate-500">{{ __('No periods.') }}</p>
+                        @endif
                     @endforelse
                 </section>
             @endforeach

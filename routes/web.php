@@ -38,6 +38,7 @@ use App\Http\Controllers\School\Classroom\BehaviourController as ClassBehaviourC
 use App\Http\Controllers\School\Classroom\ClassController;
 use App\Http\Controllers\School\Classroom\ClassProgressController;
 use App\Http\Controllers\School\Classroom\DiaryController;
+use App\Http\Controllers\School\CoverController;
 use App\Http\Controllers\School\DataChecksController;
 use App\Http\Controllers\School\FollowUpController;
 use App\Http\Controllers\School\HomeroomController;
@@ -177,6 +178,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Timetables (Phase 2).
         Route::get('/timetable/sections/{section}', [TimetableController::class, 'show'])
             ->middleware('can:timetable.view')->name('school.timetable.show');
+        // Teacher absences and cover lessons (Phase 35).
+        Route::prefix('cover')->name('school.cover.')->middleware('can:timetable.manage')->group(function () {
+            Route::get('/', [CoverController::class, 'index'])->name('index');
+            Route::post('/', [CoverController::class, 'store'])->name('store');
+            Route::get('/sheet', [CoverController::class, 'sheet'])->name('sheet');
+            Route::get('/{absence}', [CoverController::class, 'show'])->name('show');
+            Route::put('/{absence}', [CoverController::class, 'update'])->name('update');
+            Route::delete('/{absence}', [CoverController::class, 'destroy'])->name('destroy');
+        });
         Route::middleware('can:timetable.manage')->group(function () {
             Route::post('/timetable/sections/{section}', [TimetableController::class, 'store'])->name('school.timetable.store');
             Route::delete('/timetable/sections/{section}/{entry}', [TimetableController::class, 'destroy'])->name('school.timetable.destroy');

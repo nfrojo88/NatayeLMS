@@ -476,6 +476,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Shared notes notify the student and verified guardians; they read them on "Notes from teachers"
 - [x] Term counts beside each student on the report card comments page; new permission `behaviour.manage` (Academic Director)
 
+### Phase 35 — Teacher absences and cover lessons
+- [x] Record a teacher's absence; list the periods missed, skipping holidays (Decision #102)
+- [x] Offer only free teachers for each period, fewest covers first; cover teachers are notified and see the lesson on My timetable
+- [x] Students, families and the app API show "Teacher away" and the cover teacher
+- [x] Printable cover sheet for a day; demo login `teacher2@nataye.test` covers two periods
+
 ---
 
 ## 10. Progress Tracker
@@ -517,3 +523,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 32 | Test notifications | Done — notices when tests are scheduled, moved or postponed, and a reminder the evening before; 308 tests passing |
 | 33 | Student ID cards | Done — printable cards for a section or one student with a QR code; 309 tests passing |
 | 34 | Behaviour notes | Done — praise and concerns from teachers, shared with families when chosen; 313 tests passing |
+| 35 | Cover lessons | Done — teacher absences, cover teachers chosen from those free, cover sheet; 316 tests passing |

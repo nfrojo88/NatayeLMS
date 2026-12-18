@@ -7,6 +7,7 @@ use App\Domains\Access\SystemRoles;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
 use App\Domains\Tenancy\CurrentSchool;
+use App\Domains\Timetable\Cover;
 use App\Domains\Timetable\WeekTimetable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,6 +21,7 @@ class TimetableViewController extends Controller
     public function __construct(
         private readonly CurrentSchool $currentSchool,
         private readonly WeekTimetable $timetable,
+        private readonly Cover $cover,
     ) {}
 
     public function mine(): View
@@ -37,11 +39,16 @@ class TimetableViewController extends Controller
             $perspective = 'teacher';
         }
 
+        // Cover lessons and days away (Decision #102).
+        $days = $perspective === 'teacher'
+            ? $this->cover->annotateTeacherWeek($this->timetable->week($school, $entries), $membership->id)
+            : $this->cover->annotateClassWeek($this->timetable->week($school, $entries));
+
         return view('timetable.show', [
             'title' => __('My timetable'),
             'perspective' => $perspective,
-            'days' => $this->timetable->week($school, $entries),
-            'empty' => $entries->isEmpty(),
+            'days' => $days,
+            'empty' => $entries->isEmpty() && collect($days)->every(fn (array $day) => ($day['covers'] ?? collect())->isEmpty()),
             'back' => null,
         ]);
     }
@@ -54,7 +61,7 @@ class TimetableViewController extends Controller
         return view('timetable.show', [
             'title' => __('Timetable · :name', ['name' => $student->fullName()]),
             'perspective' => 'student',
-            'days' => $this->timetable->week($this->currentSchool->require(), $entries),
+            'days' => $this->cover->annotateClassWeek($this->timetable->week($this->currentSchool->require(), $entries)),
             'empty' => $entries->isEmpty(),
             'back' => [route('family.show', $student), $student->fullName()],
         ]);
