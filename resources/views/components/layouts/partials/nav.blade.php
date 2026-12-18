@@ -86,6 +86,9 @@
         if ($currentMembership->isStaff()) {
             $people[] = ['school.leave.index', __('Leave'), 'calendar', ['school.leave.*']];
         }
+        if (Gate::allows('visitors.manage')) {
+            $people[] = ['school.visitors.index', __('Visitors'), 'user-group', ['school.visitors.*']];
+        }
         if (Gate::allows('transport.manage')) {
             $people[] = ['school.transport.index', __('School buses'), 'truck', ['school.transport.*']];
         }

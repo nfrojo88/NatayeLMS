@@ -79,6 +79,7 @@ use App\Http\Controllers\School\Students\TranscriptController;
 use App\Http\Controllers\School\TimetableController;
 use App\Http\Controllers\School\TransportController;
 use App\Http\Controllers\School\VideoController;
+use App\Http\Controllers\School\VisitorController;
 use App\Http\Controllers\SchoolSelectionController;
 use App\Http\Controllers\TimetableViewController;
 use Illuminate\Support\Facades\Route;
@@ -224,6 +225,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{leave}/withdraw', [LeaveController::class, 'withdraw'])->name('withdraw');
             Route::post('/{leave}/approve', [LeaveController::class, 'approve'])->name('approve');
             Route::post('/{leave}/decline', [LeaveController::class, 'decline'])->name('decline');
+        });
+
+        // The visitor log at reception (Phase 43).
+        Route::prefix('visitors')->name('school.visitors.')->middleware('can:visitors.manage')->group(function () {
+            Route::get('/', [VisitorController::class, 'index'])->name('index');
+            Route::post('/', [VisitorController::class, 'store'])->name('store');
+            Route::get('/print', [VisitorController::class, 'print'])->name('print');
+            Route::post('/sign-out-all', [VisitorController::class, 'signOutAll'])->name('sign-out-all');
+            Route::post('/{visitor}/sign-out', [VisitorController::class, 'signOut'])->name('sign-out');
         });
 
         // School transport (Phase 41).

@@ -49,6 +49,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_LEAVE = 'leave';
 
+    public const KIND_VISITOR = 'visitor';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -68,6 +70,7 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_CLUB => 'Notices from clubs',
         self::KIND_TRANSPORT => 'School bus news, such as a late bus',
         self::KIND_LEAVE => 'Answers to your leave requests',
+        self::KIND_VISITOR => 'Visitors who arrive to see you',
     ];
 
     /**

@@ -518,6 +518,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] The academic director or admin approves or declines, seeing the lessons that would need cover; nobody answers their own request
 - [x] An approved teacher's leave becomes an absence in cover lessons; the requester is notified
 
+### Phase 43 — Visitor log at reception
+- [x] Reception signs visitors in with reason, host, badge and ID check, and out again (Decision #110)
+- [x] The member of staff being visited is notified; the page shows who is on site now
+- [x] The log for any day, signing everyone out at the end of the day, and a printable daily log
+
 ---
 
 ## 10. Progress Tracker
@@ -567,3 +572,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 40 | Clubs and activities | Done — clubs with teacher leaders, joining and leaving, notices to members and families; 329 tests passing |
 | 41 | School transport | Done — bus routes and stops, one route per student, route messages, family view and printable route list; 332 tests passing |
 | 42 | Staff leave requests | Done — staff ask for leave online, approvers answer, approved teacher leave goes to cover lessons; 335 tests passing |
+| 43 | Visitor log | Done — sign visitors in and out, host notified, who is on site now, printable daily log; 337 tests passing |

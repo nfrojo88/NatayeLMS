@@ -79,6 +79,8 @@ use App\Domains\Video\Enums\VideoProvider;
 use App\Domains\Video\Enums\VideoStatus;
 use App\Domains\Video\Enums\VideoVisibility;
 use App\Domains\Video\Models\Video;
+use App\Domains\Visitors\Enums\VisitPurpose;
+use App\Domains\Visitors\Models\Visitor;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -135,6 +137,7 @@ class LocalDemoSeeder extends Seeder
             $this->clubs($teacher, $coverTeacher);
             $this->transport();
             $this->leave($school, $coverTeacher);
+            $this->visitors($teacher);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -527,6 +530,30 @@ class LocalDemoSeeder extends Seeder
             'ends_on' => $monday->addDay()->toDateString(),
             'reason' => StaffAbsenceReason::Training,
             'note' => 'Regional science teachers workshop. Worksheets for my classes are in the staff room.',
+        ]);
+    }
+
+    /**
+     * Today's visitors: an inspector still on site to see the teacher, and
+     * a delivery that has left (Decision #110).
+     */
+    private function visitors(SchoolMembership $teacher): void
+    {
+        if (Visitor::exists()) {
+            return;
+        }
+
+        $desk = SchoolMembership::whereHas('user', fn ($q) => $q->where('email', 'registrar@nataye.test'))->value('id');
+        Visitor::create([
+            'full_name' => 'Tesfaye Bekele', 'organisation' => 'Addis Ababa Education Bureau', 'phone' => '+251 911 777 888',
+            'purpose' => VisitPurpose::Official, 'host_membership_id' => $teacher->id, 'badge' => 'V1', 'id_checked' => true,
+            'signed_in_at' => now()->subMinutes(40), 'signed_in_by_membership_id' => $desk,
+        ]);
+        Visitor::create([
+            'full_name' => 'Samuel Getahun', 'organisation' => 'Shola Stationery', 'purpose' => VisitPurpose::Delivery,
+            'visiting' => 'Store room', 'badge' => 'V2', 'id_checked' => true, 'note' => 'Exercise books for Grade 1.',
+            'signed_in_at' => now()->subHours(2), 'signed_out_at' => now()->subHours(2)->addMinutes(20),
+            'signed_in_by_membership_id' => $desk, 'signed_out_by_membership_id' => $desk,
         ]);
     }
 

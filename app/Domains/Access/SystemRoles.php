@@ -37,7 +37,7 @@ final class SystemRoles
                 'description' => 'Manages student records, admissions and enrollment.',
                 'permissions' => [
                     'staff.view', 'academics.view', 'students.view', 'students.manage',
-                    'guardians.manage', 'timetable.view', 'reports.view', 'messages.send', 'library.manage', 'transport.manage',
+                    'guardians.manage', 'timetable.view', 'reports.view', 'messages.send', 'library.manage', 'transport.manage', 'visitors.manage',
                 ],
             ],
             self::ACADEMIC_DIRECTOR => [
