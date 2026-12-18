@@ -6,6 +6,9 @@
         @can('timetable.view')
             <a href="{{ route('school.timetable.show', $section) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
             <a href="{{ route('school.academics.sections.tests', $section) }}" class="text-indigo-700 hover:underline">{{ __('Test schedule') }}</a>
+            @can('students.manage')
+                <a href="{{ route('school.students.id-cards', $section) }}" class="text-indigo-700 hover:underline">{{ __('ID cards') }}</a>
+            @endcan
         @endcan
         @can('students.manage')
             <a href="{{ route('school.students.promote', ['from_section_id' => $section->id]) }}" class="text-indigo-700 hover:underline">{{ __('Promote students') }}</a>

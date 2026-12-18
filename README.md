@@ -264,6 +264,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 30 | Student transcript ✅: a printable record of every year's results for transfers |
 | 31 | Test and exam schedule ✅: coming tests for students and parents, a printable timetable, same-day warnings |
 | 32 | Test notifications ✅: told when a test is scheduled, moved or postponed, and reminded the evening before |
+| 33 | Student ID cards ✅: printable bank-card-size cards for a class or one student, with photo and QR code |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

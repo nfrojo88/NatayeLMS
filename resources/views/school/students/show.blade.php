@@ -11,6 +11,7 @@
         @endif
         @can('students.manage')
             <a href="{{ route('school.students.edit', $student) }}" class="text-indigo-700 hover:underline">{{ __('Edit details') }}</a>
+            <a href="{{ route('school.students.id-card', $student) }}" class="text-indigo-700 hover:underline">{{ __('ID card') }}</a>
             <form method="POST" action="{{ route('school.students.export', $student) }}" class="inline">
                 @csrf
                 <button type="submit" class="text-indigo-700 hover:underline" title="{{ __('A copy of everything the school holds about this student, for a family that asks to see it. The download is recorded in the audit log.') }}">{{ __('Download data (JSON)') }}</button>

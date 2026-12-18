@@ -53,6 +53,7 @@ use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\EnrollmentController;
 use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
+use App\Http\Controllers\School\Students\IdCardController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
 use App\Http\Controllers\School\Students\TranscriptController;
@@ -192,6 +193,8 @@ Route::middleware(['auth', 'active'])->group(function () {
                 Route::get('/admit', [StudentController::class, 'create'])->name('create');
                 Route::post('/', [StudentController::class, 'store'])->name('store');
                 Route::get('/promote', [PromotionController::class, 'create'])->name('promote');
+                Route::get('/id-cards/{section}', [IdCardController::class, 'section'])->name('id-cards');
+                Route::get('/{student}/id-card', [IdCardController::class, 'student'])->name('id-card');
                 Route::post('/promote', [PromotionController::class, 'store'])->name('promote.store');
                 Route::get('/{student}/edit', [StudentController::class, 'edit'])->name('edit');
                 Route::put('/{student}', [StudentController::class, 'update'])->name('update');

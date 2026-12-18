@@ -465,6 +465,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Evening-before reminder** from 16:00 school time (`nataye:test-reminders`, hourly in the scheduler), sent once per date
 - [x] New email setting "Tests and exams: new dates and reminders"
 
+### Phase 33 — Student ID cards
+- [x] Print ID cards for a section (from the section page) or one student (from the student page), bank-card size (Decision #100)
+- [x] Photo, name, admission number, class, year, valid-until date (end of the academic year), school phone and a QR code with only the school code and admission number
+- [x] Optional parent phone, only for staff who manage guardians
+
 ---
 
 ## 10. Progress Tracker
@@ -504,3 +509,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 30 | Student transcript | Done — printable record of every year's published results, conduct and decisions; 304 tests passing |
 | 31 | Test and exam schedule | Done — coming tests for students and parents, printable section schedule, same-day warning; 306 tests passing |
 | 32 | Test notifications | Done — notices when tests are scheduled, moved or postponed, and a reminder the evening before; 308 tests passing |
+| 33 | Student ID cards | Done — printable cards for a section or one student with a QR code; 309 tests passing |
