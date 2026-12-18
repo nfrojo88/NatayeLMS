@@ -63,6 +63,7 @@ use App\Http\Controllers\School\MeetingController;
 use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\PrintController;
 use App\Http\Controllers\School\ReportController;
+use App\Http\Controllers\School\RoomController;
 use App\Http\Controllers\School\SearchController;
 use App\Http\Controllers\School\SettingsController;
 use App\Http\Controllers\School\StaffController;
@@ -225,6 +226,16 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{leave}/withdraw', [LeaveController::class, 'withdraw'])->name('withdraw');
             Route::post('/{leave}/approve', [LeaveController::class, 'approve'])->name('approve');
             Route::post('/{leave}/decline', [LeaveController::class, 'decline'])->name('decline');
+        });
+
+        // Booking shared rooms (Phase 44): staff only, checked in the controller.
+        Route::prefix('rooms')->name('school.rooms.')->group(function () {
+            Route::get('/', [RoomController::class, 'index'])->name('index');
+            Route::post('/', [RoomController::class, 'store'])->middleware('can:rooms.manage')->name('store');
+            Route::get('/{room}', [RoomController::class, 'show'])->name('show');
+            Route::put('/{room}', [RoomController::class, 'update'])->middleware('can:rooms.manage')->name('update');
+            Route::post('/{room}/bookings', [RoomController::class, 'book'])->middleware('throttle:20,1')->name('book');
+            Route::post('/bookings/{booking}/cancel', [RoomController::class, 'cancel'])->name('cancel');
         });
 
         // The visitor log at reception (Phase 43).

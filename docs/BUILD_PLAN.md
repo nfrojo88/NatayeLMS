@@ -523,6 +523,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] The member of staff being visited is notified; the page shows who is on site now
 - [x] The log for any day, signing everyone out at the end of the day, and a printable daily log
 
+### Phase 44 — Room bookings
+- [x] The academic director adds shared rooms (lab, hall, computer room) and can close them for booking (Decision #111)
+- [x] Any member of staff books a room for part of a day; clashes with other bookings and with timetabled lessons in that room are refused
+- [x] A week view per room, cancelling your own bookings, and managers cancelling with a reason that is sent to the member of staff
+
 ---
 
 ## 10. Progress Tracker
@@ -573,3 +578,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 41 | School transport | Done — bus routes and stops, one route per student, route messages, family view and printable route list; 332 tests passing |
 | 42 | Staff leave requests | Done — staff ask for leave online, approvers answer, approved teacher leave goes to cover lessons; 335 tests passing |
 | 43 | Visitor log | Done — sign visitors in and out, host notified, who is on site now, printable daily log; 337 tests passing |
+| 44 | Room bookings | Done — shared rooms, staff bookings checked against other bookings and the timetable, weekly room view, cancellations; 340 tests passing |

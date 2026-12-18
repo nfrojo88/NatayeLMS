@@ -276,6 +276,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 41 | School transport ✅: bus routes, stops and times; families see their child's bus and get late-bus messages |
 | 42 | Staff leave requests ✅: staff ask for leave online; approved teacher leave goes straight to cover lessons |
 | 43 | Visitor log ✅: reception signs visitors in and out; the person being visited is told; who is on site now |
+| 44 | Room bookings ✅: staff book the lab, hall or computer room; clashes with lessons and other bookings are refused |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

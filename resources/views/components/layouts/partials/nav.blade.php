@@ -98,6 +98,9 @@
             ['school.announcements.index', __('Announcements'), 'megaphone', ['school.announcements.*']],
             ['school.calendar.index', __('Calendar'), 'calendar', ['school.calendar.*']],
         ];
+        if ($currentMembership->isStaff()) {
+            $school[] = ['school.rooms.index', __('Room bookings'), 'building', ['school.rooms.*']];
+        }
         if (app(\App\Domains\Communication\PermissionSlips::class)->available()) {
             $school[] = ['school.consent.index', __('Permission slips'), 'document', ['school.consent.*']];
         }

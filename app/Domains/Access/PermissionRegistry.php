@@ -37,6 +37,9 @@ final class PermissionRegistry
         'activities' => [
             'clubs.manage' => 'Set up clubs and activities and choose their leaders',
         ],
+        'facilities' => [
+            'rooms.manage' => 'Set up rooms staff can book and cancel any booking',
+        ],
         'visitors' => [
             'visitors.manage' => 'Sign visitors in and out at reception',
         ],

@@ -39,6 +39,8 @@ use App\Domains\Communication\Models\ConsentRequest;
 use App\Domains\Communication\Models\ConsentResponse;
 use App\Domains\Communication\Models\Conversation;
 use App\Domains\Communication\Models\ConversationParticipant;
+use App\Domains\Facilities\Models\Room;
+use App\Domains\Facilities\Models\RoomBooking;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Grading\Models\ReportCardComment;
@@ -138,6 +140,7 @@ class LocalDemoSeeder extends Seeder
             $this->transport();
             $this->leave($school, $coverTeacher);
             $this->visitors($teacher);
+            $this->rooms($school, $teacher, $coverTeacher);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -554,6 +557,36 @@ class LocalDemoSeeder extends Seeder
             'visiting' => 'Store room', 'badge' => 'V2', 'id_checked' => true, 'note' => 'Exercise books for Grade 1.',
             'signed_in_at' => now()->subHours(2), 'signed_out_at' => now()->subHours(2)->addMinutes(20),
             'signed_in_by_membership_id' => $desk, 'signed_out_by_membership_id' => $desk,
+        ]);
+    }
+
+    /**
+     * Shared rooms, including classroom 101 that the timetable already uses,
+     * and two bookings on the next school day (Decision #111).
+     */
+    private function rooms(School $school, SchoolMembership $teacher, SchoolMembership $coverTeacher): void
+    {
+        if (Room::exists()) {
+            return;
+        }
+
+        $lab = Room::create(['name' => 'Science lab', 'capacity' => 30, 'description' => 'Benches, sinks, microscopes and a projector.']);
+        $hall = Room::create(['name' => 'Main hall', 'capacity' => 300, 'description' => 'Stage, sound system and chairs.']);
+        Room::create(['name' => 'Computer room', 'capacity' => 25, 'description' => '25 computers and a printer.']);
+        Room::create(['name' => '101', 'capacity' => 40, 'description' => 'Grade 1 A classroom.']);
+
+        $day = $school->today()->addDay();
+        while ($day->isWeekend()) {
+            $day = $day->addDay();
+        }
+        $section = Section::where('homeroom_membership_id', $teacher->id)->firstOrFail();
+        RoomBooking::create([
+            'room_id' => $lab->id, 'membership_id' => $teacher->id, 'section_id' => $section->id, 'booked_on' => $day->toDateString(),
+            'starts_at' => '11:15', 'ends_at' => '12:00', 'purpose' => 'Plant growth experiment',
+        ]);
+        RoomBooking::create([
+            'room_id' => $hall->id, 'membership_id' => $coverTeacher->id, 'booked_on' => $day->toDateString(),
+            'starts_at' => '14:00', 'ends_at' => '15:30', 'purpose' => 'Drama club rehearsal',
         ]);
     }
 
