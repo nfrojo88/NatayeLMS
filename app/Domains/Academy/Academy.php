@@ -141,6 +141,27 @@ class Academy
         });
     }
 
+    public const MAX_PENDING_REQUESTS = 3;
+
+    /**
+     * Ask Nataye to open the academy after paying by Telebirr or bank.
+     *
+     * @param  array{phone: string, payment_reference?: ?string, note?: ?string}  $data
+     */
+    public function requestPlan(User $by, School $school, AcademyPlan $plan, ?User $student, array $data): AcademySubscriptionRequest
+    {
+        $pending = AcademySubscriptionRequest::where('requested_by_user_id', $by->id)->where('status', RequestStatus::Pending)->count();
+        if ($pending >= self::MAX_PENDING_REQUESTS) {
+            throw ValidationException::withMessages(['academy_plan_id' => __('You already have requests waiting for Nataye. Please wait for an answer.')]);
+        }
+
+        return AcademySubscriptionRequest::create([
+            'audience' => $plan->audience, 'school_id' => $school->id, 'user_id' => $plan->audience === Audience::Student ? $student?->id : null,
+            'requested_by_user_id' => $by->id, 'academy_plan_id' => $plan->id,
+            'phone' => $data['phone'], 'payment_reference' => $data['payment_reference'] ?? null, 'note' => $data['note'] ?? null,
+        ]);
+    }
+
     public function activate(AcademySubscriptionRequest $request, User $by, ?string $note): AcademySubscription
     {
         abort_unless($request->status === RequestStatus::Pending, 404);

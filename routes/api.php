@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AcademyController;
+use App\Http\Controllers\Api\V1\AcademyPracticeController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\FamilyController;
@@ -53,6 +55,28 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/videos/{video}', [VideoController::class, 'show'])->name('videos.show');
             Route::get('/videos/{video}/stream', [VideoController::class, 'stream'])->name('videos.stream');
             Route::post('/videos/{video}/progress', [VideoController::class, 'progress'])->name('videos.progress');
+
+            // Nataye Academy (Phase 48).
+            Route::prefix('academy')->name('academy.')->group(function () {
+                Route::get('/', [AcademyController::class, 'status'])->name('status');
+                Route::post('/redeem', [AcademyController::class, 'redeem'])->middleware('throttle:10,1')->name('redeem');
+                Route::post('/requests', [AcademyController::class, 'request'])->middleware('throttle:5,1')->name('requests.store');
+                Route::get('/courses', [AcademyController::class, 'courses'])->name('courses.index');
+                Route::get('/courses/{course}', [AcademyController::class, 'course'])->name('courses.show');
+                Route::get('/lessons/{lesson}', [AcademyController::class, 'lesson'])->name('lessons.show');
+                Route::get('/lessons/{lesson}/stream', [AcademyController::class, 'stream'])->name('lessons.stream');
+                Route::post('/lessons/{lesson}/complete', [AcademyController::class, 'complete'])->name('lessons.complete');
+
+                Route::get('/practice', [AcademyPracticeController::class, 'sets'])->name('practice.index');
+                Route::get('/practice/{set}', [AcademyPracticeController::class, 'set'])->name('practice.show');
+                Route::post('/practice/{set}/start', [AcademyPracticeController::class, 'start'])->name('practice.start');
+                Route::get('/attempts/{attempt}', [AcademyPracticeController::class, 'attempt'])->name('attempts.show');
+                Route::post('/attempts/{attempt}/answer', [AcademyPracticeController::class, 'answer'])->name('attempts.answer');
+                Route::post('/attempts/{attempt}/submit', [AcademyPracticeController::class, 'submit'])->name('attempts.submit');
+                Route::get('/progress', [AcademyPracticeController::class, 'progress'])->name('progress');
+                Route::get('/mistakes', [AcademyPracticeController::class, 'mistakes'])->name('mistakes');
+                Route::post('/mistakes/{question}', [AcademyPracticeController::class, 'retry'])->name('mistakes.retry');
+            });
         });
     });
 });

@@ -28,9 +28,10 @@ class CrossSchoolRouteSweepTest extends TestCase
     /**
      * Routes that are not school-scoped, by URI prefix. Nataye Academy
      * content belongs to the platform and is shared by every school; its
-     * access rules are covered in AcademyTest.
+     * access rules are covered in AcademyTest and AcademyApiTest.
      */
-    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up', 'academy/courses/', 'academy/lessons/', 'academy/practice/'];
+    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up', 'academy/courses/', 'academy/lessons/', 'academy/practice/',
+        'api/v1/academy/courses/', 'api/v1/academy/lessons/', 'api/v1/academy/practice/'];
 
     /** Plain (non-model) parameters and a valid value for each. */
     private const SCALARS = ['type' => 'students', 'report' => 'enrollment'];

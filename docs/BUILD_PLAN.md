@@ -543,6 +543,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] "My mistakes": wrong answers come back until answered right
 - [x] Nataye's academy overview (subscriptions, value, learners, usage, hardest questions) and a reminder a week before a subscription ends
 
+### Phase 48 — Academy in the mobile API
+- [x] `/api/v1/academy`: status, plans, codes and payment requests; courses, lessons, video stream and progress (Decision #115)
+- [x] Exam practice over the API without leaking answers early; progress (parents: a child's) and mistakes with retries
+- [x] Locked content answers 402 `subscription_required`; shared rules between web and API
+
 ---
 
 ## 10. Progress Tracker
@@ -597,3 +602,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 45 | Nataye Academy | Done — Nataye courses and videos for national exams, plans, school and student subscriptions, payment requests and access codes; 344 tests passing |
 | 46 | National exam practice | Done — topic practice with instant feedback, timed mock exams and past papers, bulk question paste, scores and review; 347 tests passing |
 | 47 | Academy progress, mistakes and renewals | Done — progress page for students and parents, mistakes review, Nataye overview, renewal reminders; 351 tests passing |
+| 48 | Academy in the mobile API | Done — academy, practice, progress and mistakes endpoints for the phone app; 355 tests passing |

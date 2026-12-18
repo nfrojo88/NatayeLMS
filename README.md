@@ -173,6 +173,21 @@ curl http://localhost:8000/api/v1/student/courses -H "Accept: application/json" 
 
 Users in more than one school add `X-School-Id: <id>` (the ids are in `GET /api/v1/me`). Routes are listed with `php artisan route:list --path=api`.
 
+**Nataye Academy in the app** (`/api/v1/academy`):
+
+| Endpoint | What it does |
+|---|---|
+| `GET /academy` | Access, current subscription, plans the user can buy, payment details, their requests |
+| `POST /academy/redeem` | Use a card code (`code`; parents add `student_user_id`) |
+| `POST /academy/requests` | Ask Nataye to activate after paying (`academy_plan_id`, `phone`, `payment_reference`) |
+| `GET /academy/courses`, `/courses/{id}` | Courses with progress; lessons with `is_open` and `is_done` |
+| `GET /academy/lessons/{id}`, `/stream`; `POST …/complete` | Notes, video (YouTube id or stream URL), mark done |
+| `GET /academy/practice`, `/practice/{id}`; `POST …/start` | Question sets, best scores; start or resume an attempt |
+| `GET /academy/attempts/{id}`; `POST …/answer`, `…/submit` | Topic practice answers one at a time; timed papers are submitted whole |
+| `GET /academy/progress` (`?child=`), `/mistakes`; `POST /mistakes/{question}` | Progress (parents: a child's), mistakes and retries |
+
+Locked content answers **402** with `"code": "subscription_required"`, so the app can show the subscribe screen. Right answers are only sent once they may be seen.
+
 ### Languages
 
 English and Amharic are built in. Use the switcher in the header (or on the sign-in page); a School Admin sets the school's default under Settings. Translations live in `lang/am.json` (English phrase → Amharic) and `lang/am/*.php` (sign-in, password and validation messages). To translate a new phrase, wrap it in `__('…')` and add it to `lang/am.json`; `LocalizationTest` fails if one is missing. Amharic text needs a font with Ethiopic script (Noto Sans Ethiopic, Nyala); phones and recent Windows/macOS/Linux have one.
@@ -280,6 +295,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 45 | Nataye Academy ✅: Nataye's own exam courses and videos, opened by school or family subscriptions, payment requests and access codes |
 | 46 | National exam practice ✅: practice by topic with explanations, timed mock exams and past papers, scores and review |
 | 47 | Academy progress ✅: progress for students and parents, a "my mistakes" review, Nataye's overview and renewal reminders |
+| 48 | Academy in the mobile API ✅: subscriptions and codes, courses and video lessons, exam practice, progress and mistakes for the phone app |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

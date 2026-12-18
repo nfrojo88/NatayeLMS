@@ -5,21 +5,16 @@ namespace App\Http\Controllers;
 use App\Domains\Academy\Academy;
 use App\Domains\Academy\Enums\Audience;
 use App\Domains\Academy\Enums\ExamLevel;
-use App\Domains\Academy\Enums\RequestStatus;
+use App\Domains\Academy\Members;
 use App\Domains\Academy\Models\AcademyCourse;
 use App\Domains\Academy\Models\AcademyLesson;
 use App\Domains\Academy\Models\AcademyLessonProgress;
 use App\Domains\Academy\Models\AcademyPlan;
 use App\Domains\Academy\Models\AcademySubscriptionRequest;
-use App\Domains\Access\SystemRoles;
-use App\Domains\ParentPortal\GuardianAccess;
-use App\Domains\People\Models\StudentGuardian;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Video\Enums\VideoProvider;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -38,7 +33,7 @@ class AcademyController extends Controller
     public function __construct(
         private readonly Academy $academy,
         private readonly CurrentSchool $currentSchool,
-        private readonly GuardianAccess $guardians,
+        private readonly Members $members,
     ) {}
 
     public function index(Request $request): View
@@ -130,14 +125,14 @@ class AcademyController extends Controller
     {
         $school = $this->currentSchool->require();
         $forSchool = Gate::allows('school.settings.manage');
-        $canBuy = $this->isStudent() || $this->guardians->isParent();
+        $canBuy = $this->members->canBuy();
 
         return view('academy.subscribe', [
             'subscription' => $this->academy->subscriptionFor($request->user(), $school),
             'forSchool' => $forSchool,
             'canBuy' => $canBuy,
-            'children' => $this->children($request->user()),
-            'isStudent' => $this->isStudent(),
+            'children' => $this->members->children($request->user()),
+            'isStudent' => $this->members->isStudent(),
             'studentPlans' => $canBuy ? AcademyPlan::active()->where('audience', Audience::Student)->orderBy('months')->get() : collect(),
             'schoolPlans' => $forSchool ? AcademyPlan::active()->where('audience', Audience::School)->orderBy('months')->get() : collect(),
             'requests' => AcademySubscriptionRequest::where('requested_by_user_id', $request->user()->id)->where('school_id', $school->id)
@@ -149,7 +144,7 @@ class AcademyController extends Controller
     public function redeem(Request $request): RedirectResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:30'], 'student_user_id' => ['nullable', 'integer']]);
-        $student = $this->buyingFor($request->user(), $data['student_user_id'] ?? null);
+        $student = $this->members->buyingFor($request->user(), $data['student_user_id'] ?? null);
         $subscription = $this->academy->redeem($data['code'], $student, $request->user());
 
         return redirect()->route('academy.index')->with('status', __('Code accepted. Nataye Academy is open for :name until :date.', [
@@ -172,18 +167,9 @@ class AcademyController extends Controller
             abort_unless(Gate::allows('school.settings.manage'), 403);
             $student = null;
         } else {
-            $student = $this->buyingFor($request->user(), $data['student_user_id'] ?? null);
+            $student = $this->members->buyingFor($request->user(), $data['student_user_id'] ?? null);
         }
-        $pending = AcademySubscriptionRequest::where('requested_by_user_id', $request->user()->id)->where('status', RequestStatus::Pending)->count();
-        if ($pending >= 3) {
-            throw ValidationException::withMessages(['academy_plan_id' => __('You already have requests waiting for Nataye. Please wait for an answer.')]);
-        }
-
-        AcademySubscriptionRequest::create([
-            'audience' => $plan->audience, 'school_id' => $school->id, 'user_id' => $student?->id,
-            'requested_by_user_id' => $request->user()->id, 'academy_plan_id' => $plan->id,
-            'phone' => $data['phone'], 'payment_reference' => $data['payment_reference'] ?? null, 'note' => $data['note'] ?? null,
-        ]);
+        $this->academy->requestPlan($request->user(), $school, $plan, $student, $data);
 
         return back()->with('status', __('Request sent. Nataye will check the payment and open the academy, usually within one working day.'));
     }
@@ -191,36 +177,5 @@ class AcademyController extends Controller
     private function hasAccess(Request $request): bool
     {
         return $this->academy->hasAccess($request->user(), $this->currentSchool->require());
-    }
-
-    private function isStudent(): bool
-    {
-        return (bool) $this->currentSchool->membership()?->hasRole(SystemRoles::STUDENT);
-    }
-
-    /**
-     * Linked children who have their own login.
-     *
-     * @return Collection<int, User>
-     */
-    private function children(User $user): Collection
-    {
-        $ids = $this->guardians->links($user)->map(fn (StudentGuardian $link) => $link->student->user_id)->filter()->values();
-
-        return User::whereIn('id', $ids)->orderBy('name')->get();
-    }
-
-    /**
-     * Students buy for themselves; parents for one of their children.
-     */
-    private function buyingFor(User $user, ?int $studentUserId): User
-    {
-        if ($this->isStudent()) {
-            return $user;
-        }
-        abort_unless($this->guardians->isParent(), 403);
-
-        return $this->children($user)->firstWhere('id', $studentUserId)
-            ?? throw ValidationException::withMessages(['student_user_id' => __('Choose which child this is for.')]);
     }
 }

@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Domains\Academy\Academy;
+use App\Domains\Academy\Members;
 use App\Domains\Academy\Models\AcademyQuestion;
 use App\Domains\Academy\Practice;
 use App\Domains\Academy\Progress;
-use App\Domains\ParentPortal\GuardianAccess;
-use App\Domains\People\Models\StudentGuardian;
 use App\Domains\Tenancy\CurrentSchool;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
@@ -29,21 +26,14 @@ class AcademyProgressController extends Controller
         private readonly Practice $practice,
         private readonly Academy $academy,
         private readonly CurrentSchool $currentSchool,
-        private readonly GuardianAccess $guardians,
+        private readonly Members $members,
     ) {}
 
     public function index(Request $request): View
     {
-        $children = $this->children($request->user());
         $viewer = $request->user();
-        $student = $viewer;
-        if ($this->guardians->isParent() && $children->isNotEmpty()) {
-            $student = $request->filled('child')
-                ? ($children->firstWhere('id', (int) $request->query('child')) ?? abort(404))
-                : $children->first();
-        } elseif ($request->filled('child')) {
-            abort(404);
-        }
+        $student = $this->members->progressOf($viewer, $request->filled('child') ? (int) $request->query('child') : null);
+        $children = $this->members->isParent() ? $this->members->children($viewer, academicOnly: true) : collect();
         $own = $student->id === $viewer->id;
 
         return view('academy.progress', [
@@ -86,18 +76,5 @@ class AcademyProgressController extends Controller
         $retry = $this->progress->retry($user, $question, (int) $data['chosen']);
 
         return redirect()->route('academy.mistakes')->with('checked', ['id' => $question->id, 'correct' => $retry->is_correct, 'chosen' => $retry->chosen_option]);
-    }
-
-    /**
-     * Children with their own login whose link lets this parent see schoolwork.
-     *
-     * @return Collection<int, User>
-     */
-    private function children(User $user): Collection
-    {
-        $ids = $this->guardians->links($user)->filter(fn (StudentGuardian $link) => $link->can_view_academic)
-            ->map(fn (StudentGuardian $link) => $link->student->user_id)->filter()->values();
-
-        return User::whereIn('id', $ids)->orderBy('name')->get();
     }
 }
