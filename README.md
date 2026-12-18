@@ -270,6 +270,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 35 | Cover lessons ✅: record a teacher who is away, choose free teachers to cover, print the day's cover sheet |
 | 36 | Health information ✅: parents record allergies and what to do in an emergency; teachers see a mark on the register |
 | 37 | Permission slips ✅: parents say yes or no to trips online; staff see answers, remind and print the list |
+| 38 | Pickup and early leave ✅: parents list who may collect their child; staff record early departures and families are told |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

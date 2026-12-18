@@ -9,6 +9,7 @@ use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\Family\HealthController as FamilyHealthController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
+use App\Http\Controllers\Family\PickupController as FamilyPickupController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
 use App\Http\Controllers\Learn\DiaryController as LearnDiaryController;
@@ -63,6 +64,7 @@ use App\Http\Controllers\School\Students\GuardianController;
 use App\Http\Controllers\School\Students\GuardianLinkController;
 use App\Http\Controllers\School\Students\HealthController as StudentHealthController;
 use App\Http\Controllers\School\Students\IdCardController;
+use App\Http\Controllers\School\Students\PickupController as StaffPickupController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
 use App\Http\Controllers\School\Students\TranscriptController;
@@ -245,6 +247,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/behaviour', [StudentBehaviourController::class, 'index'])->name('behaviour');
             Route::post('/{student}/behaviour', [StudentBehaviourController::class, 'store'])->middleware('throttle:30,1')->name('behaviour.store');
             Route::delete('/{student}/behaviour/{note}', [StudentBehaviourController::class, 'destroy'])->name('behaviour.destroy');
+
+            // Pickup list and early departures (Phase 38), checked in the controller.
+            Route::get('/pickup-list/{section}', [StaffPickupController::class, 'sectionList'])->name('pickup-list');
+            Route::get('/{student}/pickup', [StaffPickupController::class, 'show'])->name('pickup');
+            Route::post('/{student}/pickup/departures', [StaffPickupController::class, 'depart'])->name('pickup.depart');
+            Route::middleware('can:students.manage')->group(function () {
+                Route::post('/{student}/pickup/contacts', [StaffPickupController::class, 'storeContact'])->name('pickup.contacts.store');
+                Route::delete('/{student}/pickup/contacts/{contact}', [StaffPickupController::class, 'destroyContact'])->name('pickup.contacts.destroy');
+            });
 
             // Health and emergency information (Phase 36), checked in the controller.
             Route::get('/{student}/health', [StudentHealthController::class, 'show'])->name('health');
@@ -471,6 +482,9 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
             Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
+            Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');
+            Route::post('/{student}/pickup', [FamilyPickupController::class, 'store'])->middleware('throttle:20,1')->name('pickup.store');
+            Route::delete('/{student}/pickup/{contact}', [FamilyPickupController::class, 'destroy'])->name('pickup.destroy');
             Route::post('/{student}/permission-slips/{consent}', [FamilyConsentController::class, 'respond'])->middleware('throttle:20,1')->name('consent.respond');
             Route::put('/{student}/health', [FamilyHealthController::class, 'update'])->middleware('throttle:20,1')->name('health.update');
             Route::post('/{student}/meetings', [FamilyMeetingController::class, 'book'])->middleware('throttle:20,1')->name('meetings.book');

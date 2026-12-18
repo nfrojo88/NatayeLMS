@@ -10,6 +10,9 @@
                 <a href="{{ route('school.students.id-cards', $section) }}" class="text-indigo-700 hover:underline">{{ __('ID cards') }}</a>
             @endcan
         @endcan
+        @can('students.view')
+            <a href="{{ route('school.students.pickup-list', $section) }}" class="text-indigo-700 hover:underline">{{ __('Pickup list') }}</a>
+        @endcan
         @can('students.manage')
             <a href="{{ route('school.students.promote', ['from_section_id' => $section->id]) }}" class="text-indigo-700 hover:underline">{{ __('Promote students') }}</a>
         @endcan

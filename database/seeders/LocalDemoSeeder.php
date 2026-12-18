@@ -51,7 +51,9 @@ use App\Domains\Meetings\MeetingBooking;
 use App\Domains\Meetings\Models\MeetingSlot;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Models\BehaviourNote;
+use App\Domains\People\Models\EarlyDeparture;
 use App\Domains\People\Models\Guardian;
+use App\Domains\People\Models\PickupContact;
 use App\Domains\People\Models\Student;
 use App\Domains\People\Models\StudentHealth;
 use App\Domains\Tenancy\CurrentSchool;
@@ -117,6 +119,7 @@ class LocalDemoSeeder extends Seeder
             $this->behaviourNotes($school, $teacher);
             $this->cover($school, $teacher, $coverTeacher);
             $this->health();
+            $this->pickup($school);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -357,6 +360,36 @@ class LocalDemoSeeder extends Seeder
             'emergency_plan' => 'Use the pen at once, call an ambulance, then call the parent on +251 911 000 001.',
             'blood_group' => 'O+',
             'updated_by_user_id' => User::where('email', 'parent@nataye.test')->value('id'),
+        ]);
+    }
+
+    /**
+     * Abel's aunt may collect them, and did so yesterday for a dentist
+     * appointment (Decision #105).
+     */
+    private function pickup(School $school): void
+    {
+        if (PickupContact::exists()) {
+            return;
+        }
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        PickupContact::create([
+            'student_id' => $abel->id,
+            'full_name' => 'Almaz Bekele',
+            'relationship' => 'Aunt',
+            'phone' => '+251 911 222 333',
+            'note' => 'Collects on Fridays.',
+            'added_by_user_id' => User::where('email', 'parent@nataye.test')->value('id'),
+        ]);
+
+        EarlyDeparture::create([
+            'student_id' => $abel->id,
+            'left_at' => $school->parseLocal($school->today()->subDay()->toDateString().' 11:15'),
+            'collected_by' => 'Almaz Bekele',
+            'on_pickup_list' => true,
+            'reason' => 'Dentist appointment',
+            'recorded_by_membership_id' => SchoolMembership::whereHas('user', fn ($q) => $q->where('email', 'registrar@nataye.test'))->value('id'),
         ]);
     }
 

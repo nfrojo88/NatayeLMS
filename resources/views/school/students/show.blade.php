@@ -19,6 +19,7 @@
         @endcan
         <a href="{{ route('school.students.behaviour', $student) }}" class="text-indigo-700 hover:underline">{{ __('Behaviour notes') }}</a>
         <a href="{{ route('school.students.health', $student) }}" class="text-indigo-700 hover:underline">{{ __('Health information') }}</a>
+        <a href="{{ route('school.students.pickup', $student) }}" class="text-indigo-700 hover:underline">{{ __('Pickup and early leave') }}</a>
         @if (auth()->user()->can('students.manage') || auth()->user()->can('report_cards.manage'))
             <a href="{{ route('school.students.transcript', $student) }}" class="text-indigo-700 hover:underline">{{ __('Transcript') }}</a>
         @endif

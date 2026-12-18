@@ -22,6 +22,7 @@
         <a href="{{ route('family.health', $student) }}" class="text-indigo-700 hover:underline">{{ __('Health information') }}</a>
         @php($slipsWaiting = app(\App\Domains\Communication\PermissionSlips::class)->forStudent($student)->filter(fn ($c) => $c->isOpen($school->today()) && $c->responses->isEmpty())->count())
         <a href="{{ route('family.consent', $student) }}" class="text-indigo-700 hover:underline">{{ __('Permission slips') }}</a>
+        <a href="{{ route('family.pickup', $student) }}" class="text-indigo-700 hover:underline">{{ __('Who may collect :name', ['name' => $student->first_name]) }}</a>
         @if ($slipsWaiting > 0)
             <a href="{{ route('family.consent', $student) }}"><x-badge color="amber">{{ trans_choice('{1} :count waiting for your answer|[2,*] :count waiting for your answer', $slipsWaiting) }}</x-badge></a>
         @endif

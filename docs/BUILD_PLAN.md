@@ -493,6 +493,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Parents are notified and answer yes or no from the child's page until the reply date
 - [x] Staff follow answers with health marks, remind families once a day, close the slip and print a trip list
 
+### Phase 38 — Pickup and early leave
+- [x] Parents keep a list of up to six people besides themselves who may collect their child (Decision #105)
+- [x] The registrar or homeroom teacher records an early departure; someone not on the list needs a phone check with a parent
+- [x] The family is told at once; staff print a gate list for each section
+
 ---
 
 ## 10. Progress Tracker
@@ -537,3 +542,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 35 | Cover lessons | Done — teacher absences, cover teachers chosen from those free, cover sheet; 316 tests passing |
 | 36 | Health information | Done — allergies and emergency plans from parents, marks on registers, reads audited; 318 tests passing |
 | 37 | Permission slips | Done — online consent for trips and events, reminders and a printable list; 320 tests passing |
+| 38 | Pickup and early leave | Done — who may collect each student, early departures told to families, a gate list; 322 tests passing |

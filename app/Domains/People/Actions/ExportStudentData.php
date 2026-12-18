@@ -93,6 +93,10 @@ class ExportStudentData
                 ->first(['allergies', 'conditions', 'medications', 'emergency_plan', 'blood_group', 'updated_at'])),
             'behaviour_notes' => $this->rows($where('behaviour_notes')->where('student_id', $id)->orderBy('noted_on')
                 ->get(['noted_on', 'kind', 'category', 'note', 'shared_with_family', 'created_at'])),
+            'pickup_contacts' => $this->rows($where('pickup_contacts')->where('student_id', $id)->orderBy('full_name')
+                ->get(['full_name', 'relationship', 'phone', 'note', 'created_at'])),
+            'early_departures' => $this->rows($where('early_departures')->where('student_id', $id)->orderBy('left_at')
+                ->get(['left_at', 'collected_by', 'on_pickup_list', 'reason'])),
         ];
 
         $this->audit->record('exported', $student, null, ['export' => 'student_data']);
