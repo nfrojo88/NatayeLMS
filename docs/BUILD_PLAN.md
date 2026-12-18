@@ -498,6 +498,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] The registrar or homeroom teacher records an early departure; someone not on the list needs a phone check with a parent
 - [x] The family is told at once; staff print a gate list for each section
 
+### Phase 39 — School library
+- [x] The registrar keeps a catalogue of books and copies, and lends them by admission number (Decision #106)
+- [x] Limits: active students only, three books at once, a return date up to 90 days ahead
+- [x] Overdue list with daily-limited reminders to the student and family; students search the catalogue, families see borrowed books
+
 ---
 
 ## 10. Progress Tracker
@@ -543,3 +548,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 36 | Health information | Done — allergies and emergency plans from parents, marks on registers, reads audited; 318 tests passing |
 | 37 | Permission slips | Done — online consent for trips and events, reminders and a printable list; 320 tests passing |
 | 38 | Pickup and early leave | Done — who may collect each student, early departures told to families, a gate list; 322 tests passing |
+| 39 | School library | Done — catalogue, lending by admission number, overdue reminders, student and family views; 326 tests passing |

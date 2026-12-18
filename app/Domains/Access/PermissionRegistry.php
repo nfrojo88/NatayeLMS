@@ -34,6 +34,9 @@ final class PermissionRegistry
             'guardians.manage' => 'Manage and verify guardians',
             'behaviour.manage' => 'Record and remove behaviour notes for any student',
         ],
+        'library' => [
+            'library.manage' => 'Keep the library catalogue and lend books to students',
+        ],
         'timetable' => [
             'timetable.view' => 'View timetables',
             'timetable.manage' => 'Manage timetables',

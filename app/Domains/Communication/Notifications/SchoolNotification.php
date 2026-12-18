@@ -41,6 +41,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_CONSENT = 'consent';
 
+    public const KIND_LIBRARY = 'library';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -56,6 +58,7 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_BEHAVIOUR => 'Notes from teachers: praise and concerns',
         self::KIND_COVER => 'Cover lessons you are asked to take',
         self::KIND_CONSENT => 'Permission slips for trips and events',
+        self::KIND_LIBRARY => 'Library books that are overdue',
     ];
 
     /**

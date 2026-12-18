@@ -47,6 +47,8 @@ use App\Domains\Learning\Enums\LiveLessonMode;
 use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LiveLesson;
+use App\Domains\Library\Models\LibraryBook;
+use App\Domains\Library\Models\LibraryLoan;
 use App\Domains\Meetings\MeetingBooking;
 use App\Domains\Meetings\Models\MeetingSlot;
 use App\Domains\People\Actions\AdmitStudent;
@@ -120,6 +122,7 @@ class LocalDemoSeeder extends Seeder
             $this->cover($school, $teacher, $coverTeacher);
             $this->health();
             $this->pickup($school);
+            $this->library($school);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -390,6 +393,40 @@ class LocalDemoSeeder extends Seeder
             'on_pickup_list' => true,
             'reason' => 'Dentist appointment',
             'recorded_by_membership_id' => SchoolMembership::whereHas('user', fn ($q) => $q->where('email', 'registrar@nataye.test'))->value('id'),
+        ]);
+    }
+
+    /**
+     * A small library: Abel has a book due next week and Hana has one that
+     * is overdue (Decision #106).
+     */
+    private function library(School $school): void
+    {
+        if (LibraryBook::exists()) {
+            return;
+        }
+
+        $registrar = User::where('email', 'registrar@nataye.test')->value('id');
+        $books = collect([
+            ['Fikir Eske Mekabir', 'Haddis Alemayehu', 'Amharic novels', 'A1', 2],
+            ['Oromay', 'Bealu Girma', 'Amharic novels', 'A1', 1],
+            ['The Lion and the Jewel', 'Wole Soyinka', 'Plays', 'B3', 3],
+            ['First Science Encyclopedia', null, 'Science', 'C2', 4],
+            ['Grade 1 Mathematics Workbook', null, 'Mathematics', 'D1', 10],
+            ['Ethiopian Folk Tales', null, 'Stories', 'E1', 5],
+        ])->map(fn ($b) => LibraryBook::create([
+            'title' => $b[0], 'author' => $b[1], 'category' => $b[2], 'shelf' => $b[3], 'copies' => $b[4], 'added_by_user_id' => $registrar,
+        ]));
+
+        $desk = SchoolMembership::whereHas('user', fn ($q) => $q->where('email', 'registrar@nataye.test'))->value('id');
+        $today = $school->today();
+        LibraryLoan::create([
+            'library_book_id' => $books[5]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id'),
+            'lent_on' => $today->subDays(5)->toDateString(), 'due_on' => $today->addDays(9)->toDateString(), 'lent_by_membership_id' => $desk,
+        ]);
+        LibraryLoan::create([
+            'library_book_id' => $books[3]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id'),
+            'lent_on' => $today->subDays(20)->toDateString(), 'due_on' => $today->subDays(6)->toDateString(), 'lent_by_membership_id' => $desk,
         ]);
     }
 

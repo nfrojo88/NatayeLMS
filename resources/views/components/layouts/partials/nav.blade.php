@@ -19,6 +19,7 @@
             $learning[] = ['learn.results', __('My results'), 'star', ['learn.results']];
             $learning[] = ['learn.diary', __('Class diary'), 'document', ['learn.diary']];
             $learning[] = ['learn.behaviour', __('Notes from teachers'), 'chat', ['learn.behaviour']];
+            $learning[] = ['learn.library', __('Library'), 'book', ['learn.library']];
         }
         if ($currentMembership->hasRole(SystemRoles::STUDENT) || Gate::allows('attendance.record')) {
             $learning[] = ['timetable.mine', __('My timetable'), 'clock', ['timetable.mine']];
@@ -38,6 +39,9 @@
         $learning[] = ['school.videos.index', __('Videos'), 'video', ['school.videos.*']];
         if (Gate::any(['attendance.view_all', 'attendance.approve'])) {
             $learning[] = ['school.attendance.index', __('Attendance'), 'check-badge', ['school.attendance.*', 'school.absence-notes.*']];
+        }
+        if (Gate::allows('library.manage')) {
+            $learning[] = ['school.library.index', __('Library'), 'book', ['school.library.*']];
         }
         if (Gate::allows('timetable.manage')) {
             $learning[] = ['school.cover.index', __('Cover lessons'), 'arrows', ['school.cover.*']];

@@ -93,6 +93,10 @@ class ExportStudentData
                 ->first(['allergies', 'conditions', 'medications', 'emergency_plan', 'blood_group', 'updated_at'])),
             'behaviour_notes' => $this->rows($where('behaviour_notes')->where('student_id', $id)->orderBy('noted_on')
                 ->get(['noted_on', 'kind', 'category', 'note', 'shared_with_family', 'created_at'])),
+            'library_loans' => $this->rows(DB::table('library_loans')->where('library_loans.school_id', $school)
+                ->join('library_books', 'library_books.id', '=', 'library_loans.library_book_id')
+                ->where('library_loans.student_id', $id)->orderBy('library_loans.lent_on')
+                ->get(['library_books.title', 'library_loans.lent_on', 'library_loans.due_on', 'library_loans.returned_on'])),
             'pickup_contacts' => $this->rows($where('pickup_contacts')->where('student_id', $id)->orderBy('full_name')
                 ->get(['full_name', 'relationship', 'phone', 'note', 'created_at'])),
             'early_departures' => $this->rows($where('early_departures')->where('student_id', $id)->orderBy('left_at')

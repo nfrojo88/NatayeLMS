@@ -8,12 +8,14 @@ use App\Http\Controllers\Family\ConsentController as FamilyConsentController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
 use App\Http\Controllers\Family\HealthController as FamilyHealthController;
+use App\Http\Controllers\Family\LibraryController as FamilyLibraryController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\Family\PickupController as FamilyPickupController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
 use App\Http\Controllers\Learn\DiaryController as LearnDiaryController;
 use App\Http\Controllers\Learn\LearnController;
+use App\Http\Controllers\Learn\LibraryController as LearnLibraryController;
 use App\Http\Controllers\Learn\WorkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
@@ -51,6 +53,7 @@ use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
+use App\Http\Controllers\School\Library\LibraryController;
 use App\Http\Controllers\School\MeetingController;
 use App\Http\Controllers\School\PictureController;
 use App\Http\Controllers\School\PrintController;
@@ -192,6 +195,20 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{consent}/print', [ConsentController::class, 'print'])->name('print');
             Route::post('/{consent}/remind', [ConsentController::class, 'remind'])->name('remind');
             Route::post('/{consent}/close', [ConsentController::class, 'close'])->name('close');
+        });
+
+        // The school library (Phase 39).
+        Route::prefix('library')->name('school.library.')->middleware('can:library.manage')->group(function () {
+            Route::get('/', [LibraryController::class, 'index'])->name('index');
+            Route::post('/books', [LibraryController::class, 'store'])->name('books.store');
+            Route::get('/books/{book}', [LibraryController::class, 'show'])->name('books.show');
+            Route::put('/books/{book}', [LibraryController::class, 'update'])->name('books.update');
+            Route::delete('/books/{book}', [LibraryController::class, 'destroy'])->name('books.destroy');
+            Route::post('/books/{book}/lend', [LibraryController::class, 'lend'])->name('books.lend');
+            Route::get('/loans', [LibraryController::class, 'loans'])->name('loans');
+            Route::post('/loans/remind', [LibraryController::class, 'remindAll'])->middleware('throttle:10,1')->name('loans.remind-all');
+            Route::post('/loans/{loan}/return', [LibraryController::class, 'giveBack'])->name('loans.return');
+            Route::post('/loans/{loan}/remind', [LibraryController::class, 'remind'])->name('loans.remind');
         });
 
         // Teacher absences and cover lessons (Phase 35).
@@ -418,6 +435,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/', [LearnController::class, 'index'])->name('index');
             Route::get('/diary', LearnDiaryController::class)->name('diary');
             Route::get('/notes', LearnBehaviourController::class)->name('behaviour');
+            Route::get('/library', LearnLibraryController::class)->name('library');
             Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
             Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
@@ -481,6 +499,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/diary', FamilyDiaryController::class)->name('diary');
             Route::get('/{student}/notes', FamilyBehaviourController::class)->name('behaviour');
             Route::get('/{student}/health', [FamilyHealthController::class, 'show'])->name('health');
+            Route::get('/{student}/library', FamilyLibraryController::class)->name('library');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
             Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');
             Route::post('/{student}/pickup', [FamilyPickupController::class, 'store'])->middleware('throttle:20,1')->name('pickup.store');
