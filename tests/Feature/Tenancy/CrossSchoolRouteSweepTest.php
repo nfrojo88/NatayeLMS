@@ -25,8 +25,12 @@ use Tests\TestCase;
  */
 class CrossSchoolRouteSweepTest extends TestCase
 {
-    /** Routes that are not school-scoped, by URI prefix. */
-    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up'];
+    /**
+     * Routes that are not school-scoped, by URI prefix. Nataye Academy
+     * content belongs to the platform and is shared by every school; its
+     * access rules are covered in AcademyTest.
+     */
+    private const SKIP = ['platform/', 'invitations/', 'livewire', 'storage/', 'reset-password/', 'up', 'academy/courses/', 'academy/lessons/'];
 
     /** Plain (non-model) parameters and a valid value for each. */
     private const SCALARS = ['type' => 'students', 'report' => 'enrollment'];
@@ -125,7 +129,7 @@ class CrossSchoolRouteSweepTest extends TestCase
             }
         }
 
-        // Only the platform admin area and guest pages are meant to work across schools.
+        // Only the platform admin area, the shared academy and guest pages are meant to work across schools.
         return false;
     }
 

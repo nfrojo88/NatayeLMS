@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademyController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
@@ -23,6 +24,8 @@ use App\Http\Controllers\Learn\WorkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Platform\AcademyCourseController;
+use App\Http\Controllers\Platform\AcademySubscriptionController;
 use App\Http\Controllers\Platform\SchoolController;
 use App\Http\Controllers\School\AbsenceNoteController;
 use App\Http\Controllers\School\Academics\AcademicYearController;
@@ -113,6 +116,31 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/schools', [SchoolController::class, 'store'])->name('schools.store');
         Route::get('/schools/{school}', [SchoolController::class, 'show'])->name('schools.show');
         Route::patch('/schools/{school}/status', [SchoolController::class, 'updateStatus'])->name('schools.status');
+
+        // Nataye Academy content and subscriptions (Phase 45).
+        Route::prefix('academy')->name('academy.')->group(function () {
+            Route::get('/courses', [AcademyCourseController::class, 'index'])->name('courses.index');
+            Route::post('/courses', [AcademyCourseController::class, 'store'])->name('courses.store');
+            Route::get('/courses/{course}', [AcademyCourseController::class, 'show'])->name('courses.show');
+            Route::put('/courses/{course}', [AcademyCourseController::class, 'update'])->name('courses.update');
+            Route::delete('/courses/{course}', [AcademyCourseController::class, 'destroy'])->name('courses.destroy');
+            Route::post('/courses/{course}/lessons', [AcademyCourseController::class, 'storeLesson'])->name('lessons.store');
+            Route::get('/lessons/{lesson}', [AcademyCourseController::class, 'editLesson'])->name('lessons.edit');
+            Route::put('/lessons/{lesson}', [AcademyCourseController::class, 'updateLesson'])->name('lessons.update');
+            Route::delete('/lessons/{lesson}', [AcademyCourseController::class, 'destroyLesson'])->name('lessons.destroy');
+            Route::get('/lessons/{lesson}/stream', [AcademyCourseController::class, 'stream'])->middleware('signed')->name('lessons.stream');
+
+            Route::get('/subscriptions', [AcademySubscriptionController::class, 'index'])->name('subscriptions.index');
+            Route::post('/plans', [AcademySubscriptionController::class, 'storePlan'])->name('plans.store');
+            Route::put('/plans/{plan}', [AcademySubscriptionController::class, 'updatePlan'])->name('plans.update');
+            Route::post('/subscriptions', [AcademySubscriptionController::class, 'storeSubscription'])->name('subscriptions.store');
+            Route::post('/subscriptions/{subscription}/cancel', [AcademySubscriptionController::class, 'cancelSubscription'])->name('subscriptions.cancel');
+            Route::post('/requests/{subscriptionRequest}/activate', [AcademySubscriptionController::class, 'activate'])->name('requests.activate');
+            Route::post('/requests/{subscriptionRequest}/decline', [AcademySubscriptionController::class, 'decline'])->name('requests.decline');
+            Route::get('/codes', [AcademySubscriptionController::class, 'codes'])->name('codes.index');
+            Route::post('/codes', [AcademySubscriptionController::class, 'generate'])->name('codes.store');
+            Route::get('/codes/print', [AcademySubscriptionController::class, 'printCodes'])->name('codes.print');
+        });
     });
 
     // Everything below runs inside the current school.
@@ -226,6 +254,18 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{leave}/withdraw', [LeaveController::class, 'withdraw'])->name('withdraw');
             Route::post('/{leave}/approve', [LeaveController::class, 'approve'])->name('approve');
             Route::post('/{leave}/decline', [LeaveController::class, 'decline'])->name('decline');
+        });
+
+        // Nataye Academy for students, families and staff (Phase 45).
+        Route::prefix('academy')->name('academy.')->group(function () {
+            Route::get('/', [AcademyController::class, 'index'])->name('index');
+            Route::get('/subscribe', [AcademyController::class, 'subscribe'])->name('subscribe');
+            Route::post('/redeem', [AcademyController::class, 'redeem'])->middleware('throttle:10,1')->name('redeem');
+            Route::post('/requests', [AcademyController::class, 'request'])->middleware('throttle:5,1')->name('requests.store');
+            Route::get('/courses/{course}', [AcademyController::class, 'course'])->name('courses.show');
+            Route::get('/lessons/{lesson}', [AcademyController::class, 'lesson'])->name('lessons.show');
+            Route::post('/lessons/{lesson}/done', [AcademyController::class, 'done'])->name('lessons.done');
+            Route::get('/lessons/{lesson}/stream', [AcademyController::class, 'stream'])->middleware('signed')->name('lessons.stream');
         });
 
         // Booking shared rooms (Phase 44): staff only, checked in the controller.

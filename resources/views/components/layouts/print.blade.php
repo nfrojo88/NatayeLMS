@@ -34,13 +34,13 @@
     <main class="sheet mx-auto my-6 max-w-6xl rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-sm">
         <header class="mb-5 flex items-start justify-between gap-6 border-b-2 border-slate-800 pb-3">
             <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-slate-600">{{ $currentSchool->name }}</p>
+                <p class="text-sm font-semibold uppercase tracking-wide text-slate-600">{{ isset($currentSchool) ? $currentSchool->name : __('Nataye Academy') }}</p>
                 <h1 class="mt-1 text-xl font-bold">{{ $title }}</h1>
                 @if ($subtitle)
                     <p class="mt-0.5 text-sm text-slate-700">{{ $subtitle }}</p>
                 @endif
             </div>
-            @if ($currentSchool->logo_path ?? false)
+            @if (isset($currentSchool) && $currentSchool->logo_path)
                 <img src="{{ route('school.logo') }}" alt="" class="h-14 w-14 object-contain">
             @else
                 <x-logo-mark class="h-12 w-12" />
@@ -49,7 +49,7 @@
 
         {{ $slot }}
 
-        <p class="mt-6 text-[11px] text-slate-500">{{ __('Printed :date from Nataye.', ['date' => $currentSchool->local(now(), 'M j, Y H:i')]) }}</p>
+        <p class="mt-6 text-[11px] text-slate-500">{{ __('Printed :date from Nataye.', ['date' => isset($currentSchool) ? $currentSchool->local(now(), 'M j, Y H:i') : now(\App\Domains\Academy\Academy::TIMEZONE)->translatedFormat('M j, Y H:i')]) }}</p>
     </main>
 </body>
 </html>

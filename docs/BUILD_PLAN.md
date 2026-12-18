@@ -528,6 +528,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Any member of staff books a room for part of a day; clashes with other bookings and with timetabled lessons in that room are refused
 - [x] A week view per room, cancelling your own bookings, and managers cancelling with a reason that is sent to the member of staff
 
+### Phase 45 — Nataye Academy and subscriptions
+- [x] Nataye admin publishes courses with video lessons (upload or YouTube) for the Grade 6, 8 and 12 exams; free courses and free sample lessons (Decision #112)
+- [x] Plans with prices; school subscriptions cover the whole school, student subscriptions one student (and their parents)
+- [x] Payment requests activated by Nataye, printable one-time access codes, lesson progress
+
 ---
 
 ## 10. Progress Tracker
@@ -579,3 +584,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 42 | Staff leave requests | Done — staff ask for leave online, approvers answer, approved teacher leave goes to cover lessons; 335 tests passing |
 | 43 | Visitor log | Done — sign visitors in and out, host notified, who is on site now, printable daily log; 337 tests passing |
 | 44 | Room bookings | Done — shared rooms, staff bookings checked against other bookings and the timetable, weekly room view, cancellations; 340 tests passing |
+| 45 | Nataye Academy | Done — Nataye courses and videos for national exams, plans, school and student subscriptions, payment requests and access codes; 344 tests passing |

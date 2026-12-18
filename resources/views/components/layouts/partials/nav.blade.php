@@ -12,7 +12,7 @@
         }
         $groups[] = [__('Overview'), $overview];
 
-        $learning = [];
+        $learning = [['academy.index', __('Nataye Academy'), 'trophy', ['academy.*']]];
         if ($currentMembership->hasRole(SystemRoles::STUDENT)) {
             $learning[] = ['learn.index', __('My learning'), 'book', ['learn.index', 'learn.courses.*', 'learn.lessons.*', 'learn.quizzes.*']];
             $learning[] = ['learn.assignments.index', __('My work'), 'pencil', ['learn.assignments.*']];
@@ -117,7 +117,11 @@
     }
 
     if (Gate::allows('platform.manage')) {
-        $groups[] = [__('Platform'), [['platform.schools.index', __('Schools'), 'globe', ['platform.*']]]];
+        $groups[] = [__('Platform'), [
+            ['platform.schools.index', __('Schools'), 'globe', ['platform.schools.*']],
+            ['platform.academy.courses.index', __('Academy courses'), 'video', ['platform.academy.courses.*', 'platform.academy.lessons.*']],
+            ['platform.academy.subscriptions.index', __('Subscriptions'), 'trophy', ['platform.academy.subscriptions.*', 'platform.academy.codes.*']],
+        ]];
     }
 @endphp
 <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="{{ __('Main') }}">

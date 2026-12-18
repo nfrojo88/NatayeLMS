@@ -13,6 +13,13 @@ use App\Domains\Academics\Models\Grade;
 use App\Domains\Academics\Models\Section;
 use App\Domains\Academics\Models\Subject;
 use App\Domains\Academics\Models\Term;
+use App\Domains\Academy\Academy;
+use App\Domains\Academy\Enums\Audience;
+use App\Domains\Academy\Enums\ExamLevel;
+use App\Domains\Academy\Models\AcademyCourse;
+use App\Domains\Academy\Models\AcademyLessonProgress;
+use App\Domains\Academy\Models\AcademyPlan;
+use App\Domains\Academy\Models\AcademySubscriptionRequest;
 use App\Domains\Access\Models\Role;
 use App\Domains\Access\SystemRoles;
 use App\Domains\Activities\Models\Club;
@@ -141,6 +148,7 @@ class LocalDemoSeeder extends Seeder
             $this->leave($school, $coverTeacher);
             $this->visitors($teacher);
             $this->rooms($school, $teacher, $coverTeacher);
+            $this->academy($school, $admin);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -557,6 +565,66 @@ class LocalDemoSeeder extends Seeder
             'visiting' => 'Store room', 'badge' => 'V2', 'id_checked' => true, 'note' => 'Exercise books for Grade 1.',
             'signed_in_at' => now()->subHours(2), 'signed_out_at' => now()->subHours(2)->addMinutes(20),
             'signed_in_by_membership_id' => $desk, 'signed_out_by_membership_id' => $desk,
+        ]);
+    }
+
+    /**
+     * Nataye Academy (Decision #112): plans, published courses for the three
+     * national exams, Abel with a code-based subscription, a batch of
+     * codes, and the school admin's request for a school subscription.
+     */
+    private function academy(School $school, User $admin): void
+    {
+        if (AcademyPlan::exists()) {
+            return;
+        }
+        $nataye = User::where('email', 'platform@nataye.test')->firstOrFail();
+
+        $term = AcademyPlan::create(['name' => 'Student · 3 months', 'audience' => Audience::Student, 'months' => 3, 'price_birr' => 450, 'description' => 'One student, every course and practice question.']);
+        AcademyPlan::create(['name' => 'Student · 1 year', 'audience' => Audience::Student, 'months' => 12, 'price_birr' => 1200, 'description' => 'Best value for exam year.']);
+        $schoolPlan = AcademyPlan::create(['name' => 'School · 1 year', 'audience' => Audience::School, 'months' => 12, 'price_birr' => 25000, 'description' => 'Every student and teacher in the school.']);
+
+        $courses = [
+            ['Grade 12 Mathematics: national exam revision', ExamLevel::Grade12, 'Mathematics', false, [
+                ['How the national maths exam works', "## The exam\n\nThe Grade 12 mathematics paper has **65 multiple-choice questions**. Each has four choices and one right answer.\n\n- Read every choice before you answer.\n- Leave hard questions and come back.\n- There is no penalty for a wrong answer, so answer every question.", true],
+                ['Functions and their graphs', "## Key ideas\n\n- A function gives exactly one output for each input.\n- The **domain** is every allowed input; the **range** is every output.\n- For f(x) = ax² + bx + c the vertex is at x = −b / 2a.", false],
+                ['Exponents and logarithms', "## Rules to remember\n\n- log(ab) = log a + log b\n- log(a/b) = log a − log b\n- log(aⁿ) = n log a\n\nPractise changing between 2³ = 8 and log₂ 8 = 3.", false],
+                ['Sequences and series', "## Arithmetic and geometric\n\n- Arithmetic: aₙ = a₁ + (n − 1)d\n- Geometric: aₙ = a₁ · rⁿ⁻¹\n- Sum of a geometric series: Sₙ = a₁(1 − rⁿ) / (1 − r)", false],
+            ]],
+            ['Grade 12 Biology: cells and genetics', ExamLevel::Grade12, 'Biology', false, [
+                ['The cell and its parts', 'Learn the job of the nucleus, mitochondria, ribosomes and the cell membrane.', true],
+                ['Cell division: mitosis and meiosis', 'Mitosis makes two identical cells; meiosis makes four sex cells with half the chromosomes.', false],
+                ['Mendel and inheritance', 'Dominant and recessive alleles, Punnett squares and the 3 : 1 ratio.', false],
+            ]],
+            ['Grade 8 General Science: revision', ExamLevel::Grade8, 'General Science', true, [
+                ['Matter and its properties', 'Solids, liquids and gases, and how they change state.', false],
+                ['Energy and its forms', 'Kinetic, potential, heat, light and electrical energy, and how energy changes form.', false],
+            ]],
+            ['Grade 6 English: reading and grammar', ExamLevel::Grade6, 'English', false, [
+                ['Reading for the main idea', 'Read the whole passage once, then ask: what is it mostly about?', true],
+                ['Tenses: past, present and future', 'I walk (present), I walked (past), I will walk (future).', false],
+            ]],
+        ];
+        foreach ($courses as [$title, $level, $subject, $free, $lessons]) {
+            $course = AcademyCourse::create(['title' => $title, 'exam_level' => $level, 'subject' => $subject, 'is_free' => $free, 'is_published' => true,
+                'description' => "Short lessons that follow the Ethiopian {$level->shortLabel()} curriculum, with notes to revise from.", 'created_by_user_id' => $nataye->id]);
+            foreach ($lessons as $i => [$lessonTitle, $body, $sample]) {
+                $course->lessons()->create(['title' => $lessonTitle, 'body' => $body, 'sequence' => $i + 1, 'is_free' => $sample]);
+            }
+        }
+        AcademyCourse::create(['title' => 'Grade 12 Physics: mechanics', 'exam_level' => ExamLevel::Grade12, 'subject' => 'Physics', 'created_by_user_id' => $nataye->id]);
+
+        // Abel used a code from a card; he has finished the first maths lesson.
+        $academy = app(Academy::class);
+        $codes = $academy->generateCodes($term, 10, 'Demo cards', null, $nataye);
+        $abel = User::where('email', 'student@nataye.test')->firstOrFail();
+        $academy->redeem($codes->first()->code, $abel, $abel);
+        $first = AcademyCourse::where('subject', 'Mathematics')->firstOrFail()->lessons()->first();
+        AcademyLessonProgress::create(['academy_lesson_id' => $first->id, 'user_id' => $abel->id, 'completed_at' => now()]);
+
+        AcademySubscriptionRequest::create([
+            'audience' => Audience::School, 'school_id' => $school->id, 'requested_by_user_id' => $admin->id, 'academy_plan_id' => $schoolPlan->id,
+            'phone' => '+251 911 222 333', 'payment_reference' => 'TB8K2QX91', 'note' => 'Paid by Telebirr for all our students.',
         ]);
     }
 
