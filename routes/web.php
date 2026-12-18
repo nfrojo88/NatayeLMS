@@ -57,6 +57,7 @@ use App\Http\Controllers\School\Learning\CourseController;
 use App\Http\Controllers\School\Learning\LessonController;
 use App\Http\Controllers\School\Learning\LiveLessonController;
 use App\Http\Controllers\School\Learning\ResourceController;
+use App\Http\Controllers\School\LeaveController;
 use App\Http\Controllers\School\Library\LibraryController;
 use App\Http\Controllers\School\MeetingController;
 use App\Http\Controllers\School\PictureController;
@@ -213,6 +214,16 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{club}/members', [ClubController::class, 'addMember'])->name('members.store');
             Route::delete('/{club}/members/{member}', [ClubController::class, 'removeMember'])->name('members.destroy');
             Route::post('/{club}/notices', [ClubController::class, 'notice'])->middleware('throttle:10,1')->name('notices.store');
+        });
+
+        // Staff leave requests (Phase 42): checked in the controller.
+        Route::prefix('leave')->name('school.leave.')->group(function () {
+            Route::get('/', [LeaveController::class, 'index'])->name('index');
+            Route::post('/', [LeaveController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::get('/requests', [LeaveController::class, 'requests'])->name('requests');
+            Route::post('/{leave}/withdraw', [LeaveController::class, 'withdraw'])->name('withdraw');
+            Route::post('/{leave}/approve', [LeaveController::class, 'approve'])->name('approve');
+            Route::post('/{leave}/decline', [LeaveController::class, 'decline'])->name('decline');
         });
 
         // School transport (Phase 41).

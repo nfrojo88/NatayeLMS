@@ -68,7 +68,9 @@ use App\Domains\Tenancy\Models\School;
 use App\Domains\Tenancy\Models\SchoolMembership;
 use App\Domains\Timetable\Actions\AddTimetableEntry;
 use App\Domains\Timetable\Cover;
+use App\Domains\Timetable\Enums\StaffAbsenceReason;
 use App\Domains\Timetable\Models\CoverAssignment;
+use App\Domains\Timetable\Models\LeaveRequest;
 use App\Domains\Timetable\Models\StaffAbsence;
 use App\Domains\Transport\Models\BusNotice;
 use App\Domains\Transport\Models\BusRider;
@@ -79,6 +81,7 @@ use App\Domains\Video\Enums\VideoVisibility;
 use App\Domains\Video\Models\Video;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -131,6 +134,7 @@ class LocalDemoSeeder extends Seeder
             $this->library($school);
             $this->clubs($teacher, $coverTeacher);
             $this->transport();
+            $this->leave($school, $coverTeacher);
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
@@ -504,6 +508,26 @@ class LocalDemoSeeder extends Seeder
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[1]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id')]);
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[0]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id')]);
         BusNotice::create(['bus_route_id' => $bole->id, 'body' => 'Heavy traffic near Bole: the bus is about 15 minutes late this morning.', 'created_at' => now()->subHours(3)]);
+    }
+
+    /**
+     * The second teacher has asked for two days of training leave next week
+     * (Decision #109).
+     */
+    private function leave(School $school, SchoolMembership $coverTeacher): void
+    {
+        if (LeaveRequest::exists()) {
+            return;
+        }
+
+        $monday = $school->today()->next(CarbonInterface::MONDAY);
+        LeaveRequest::create([
+            'membership_id' => $coverTeacher->id,
+            'starts_on' => $monday->toDateString(),
+            'ends_on' => $monday->addDay()->toDateString(),
+            'reason' => StaffAbsenceReason::Training,
+            'note' => 'Regional science teachers workshop. Worksheets for my classes are in the staff room.',
+        ]);
     }
 
     /**

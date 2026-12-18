@@ -46,7 +46,7 @@ final class SystemRoles
                 'permissions' => [
                     'staff.view', 'academics.view', 'academics.manage', 'students.view',
                     'timetable.view', 'timetable.manage', 'attendance.approve', 'attendance.view_all',
-                    'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage', 'behaviour.manage', 'clubs.manage',
+                    'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage', 'behaviour.manage', 'clubs.manage', 'leave.approve',
                     'announcements.manage', 'reports.view', 'messages.send', 'calendar.manage',
                 ],
             ],

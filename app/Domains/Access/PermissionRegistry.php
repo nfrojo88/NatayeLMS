@@ -46,6 +46,7 @@ final class PermissionRegistry
         'timetable' => [
             'timetable.view' => 'View timetables',
             'timetable.manage' => 'Manage timetables',
+            'leave.approve' => 'Approve or decline staff leave requests',
         ],
         'attendance' => [
             'attendance.record' => 'Record attendance for assigned classes',

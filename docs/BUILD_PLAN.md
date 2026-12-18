@@ -513,6 +513,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Students are added to one route and stop by admission number; a printable route list for the bus
 - [x] Messages to everyone on a route (such as a late bus); families see their child's bus, times and who to call
 
+### Phase 42 — Staff leave requests
+- [x] Staff ask for leave with dates, a reason and a note, and may withdraw while it waits (Decision #109)
+- [x] The academic director or admin approves or declines, seeing the lessons that would need cover; nobody answers their own request
+- [x] An approved teacher's leave becomes an absence in cover lessons; the requester is notified
+
 ---
 
 ## 10. Progress Tracker
@@ -561,3 +566,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 39 | School library | Done — catalogue, lending by admission number, overdue reminders, student and family views; 326 tests passing |
 | 40 | Clubs and activities | Done — clubs with teacher leaders, joining and leaving, notices to members and families; 329 tests passing |
 | 41 | School transport | Done — bus routes and stops, one route per student, route messages, family view and printable route list; 332 tests passing |
+| 42 | Staff leave requests | Done — staff ask for leave online, approvers answer, approved teacher leave goes to cover lessons; 335 tests passing |
