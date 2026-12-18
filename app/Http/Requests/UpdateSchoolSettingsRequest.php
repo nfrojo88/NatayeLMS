@@ -32,6 +32,7 @@ class UpdateSchoolSettingsRequest extends FormRequest
             'settings.allow_late_submissions' => ['boolean'],
             'settings.messaging_enabled' => ['boolean'],
             'settings.require_two_factor_staff' => ['boolean'],
+            'settings.report_card_rank' => ['boolean'],
             'settings.default_locale' => ['nullable', Rule::in(array_keys(Locales::SUPPORTED))],
         ];
     }

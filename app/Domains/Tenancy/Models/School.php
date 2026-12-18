@@ -31,6 +31,7 @@ class School extends Model
         'default_locale' => 'en',
         'messaging_enabled' => false,
         'require_two_factor_staff' => false,
+        'report_card_rank' => false,
     ];
 
     protected $fillable = [

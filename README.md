@@ -259,6 +259,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 25 | Class diary ✅: what each class covered and the homework, so students who were away can catch up |
 | 26 | Homeroom teachers ✅: one class teacher per section who sees every subject and is the families' first contact |
 | 27 | Report card comments ✅: a conduct grade and the class teacher's comment on every term report card |
+| 28 | Rank in class ✅: optional "2 of 42" rank on report cards, switched on in school settings |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

@@ -440,6 +440,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Report cards page shows each student's conduct; data check "Report cards without a class teacher's comment"; included in the student data export
 - [x] Demo data has comments for two students of section A
 
+### Phase 28 — Rank in class
+- [x] School setting "Show each student's rank in class on report cards", off by default (Decision #95)
+- [x] Rank by the card's average within the section, ties share a rank; printed as "Rank in class: N of M" and shown on the Report cards page
+- [x] Demo school has it switched on
+
 ---
 
 ## 10. Progress Tracker
@@ -474,3 +479,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 25 | Class diary | Done — what each class covered and the homework, for teachers, students and parents (web and app API); 293 tests passing |
 | 26 | Homeroom teachers | Done — one class teacher per section who follows every subject and is the families' first contact; 296 tests passing |
 | 27 | Report card comments | Done — conduct grade and the class teacher's comment on each term report card; 298 tests passing |
+| 28 | Rank in class | Done — optional "N of M" rank on report cards, ties share a rank; 300 tests passing |

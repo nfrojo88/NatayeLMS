@@ -39,6 +39,9 @@
         <tr><th style="width: 25%">Name</th><td>{{ $card->student->fullName() }}</td></tr>
         <tr><th>Admission number</th><td>{{ $card->student->admission_number }}</td></tr>
         <tr><th>Class</th><td>{{ $card->section?->label() ?? '—' }}</td></tr>
+        @if (! empty($summary['rank']))
+            <tr><th>Rank in class</th><td>{{ $summary['rank'] }} of {{ $summary['ranked_of'] }}</td></tr>
+        @endif
     </table>
 
     <h2>Subjects</h2>

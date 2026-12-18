@@ -33,13 +33,14 @@
         @if ($cards->isEmpty())
             <x-empty-state :title="__('No report cards yet for :section', ['section' => $section->label()])" />
         @else
-            <x-table :headers="[__('Student'), __('Status'), __('Average'), __('Conduct'), __('Report card')]">
+            <x-table :headers="[__('Student'), __('Status'), __('Average'), __('Rank'), __('Conduct'), __('Report card')]">
                 @foreach ($cards as $card)
                     <tr>
                         <td class="px-4 py-2 font-medium">{{ $card->student->fullName() }}</td>
                         <td class="px-4 py-2"><x-badge :color="$card->status->color()">{{ $card->status->label() }}</x-badge>
                             @if ($card->status === ReportCardStatus::Failed)<span class="ml-2 text-xs text-red-700">{{ $card->summary_json['error'] ?? '' }}</span>@endif</td>
                         <td class="px-4 py-2 tabular-nums">{{ isset($card->summary_json['average']) ? $card->summary_json['average'].' % ('.($card->summary_json['average_grade'] ?? '—').')' : '—' }}</td>
+                        <td class="px-4 py-2 tabular-nums">{{ isset($card->summary_json['rank']) ? __(':rank of :total', ['rank' => $card->summary_json['rank'], 'total' => $card->summary_json['ranked_of']]) : '—' }}</td>
                         <td class="px-4 py-2">
                             @if ($c = $comments->get($card->student_id))
                                 {{ $c->conduct?->value ?? '—' }}@if ($c->comment) <span class="text-xs text-slate-500">· {{ __('comment') }}</span>@endif

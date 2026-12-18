@@ -10,6 +10,7 @@ use App\Domains\Grading\Models\GradingScale;
 use App\Domains\Grading\Models\ReportCard;
 use App\Domains\Grading\Models\ReportCardComment;
 use App\Domains\Grading\Models\StudentSubjectResult;
+use App\Domains\Grading\SectionRanking;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Models\School;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -87,6 +88,13 @@ class BuildReportCard implements ShouldQueue
         $summary['conduct'] = $comment?->conduct?->value;
         $summary['comment'] = $comment?->comment;
         $summary['class_teacher'] = $card->section?->homeroomTeacher?->user?->name;
+
+        // Rank in class, where the school shows it (Decision #95).
+        if ($school->setting('report_card_rank') && $card->section !== null) {
+            $ranking = app(SectionRanking::class)->forTerm($card->section, $card->term);
+            $summary['rank'] = $ranking->get($card->student_id)['rank'] ?? null;
+            $summary['ranked_of'] = $ranking->count();
+        }
 
         DB::transaction(function () use ($card, $results, $summary) {
             $card->items()->delete();

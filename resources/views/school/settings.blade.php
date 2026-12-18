@@ -54,6 +54,12 @@
                 {{ __('Staff must use two-step sign-in') }}
             </label>
             <p class="ml-6 text-xs text-slate-500">{{ __('Staff without it are sent to their account page to set it up before they can continue. Turn it on for yourself first.') }}</p>
+            <input type="hidden" name="settings[report_card_rank]" value="0">
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="settings[report_card_rank]" value="1" @checked(old('settings.report_card_rank', $school->setting('report_card_rank'))) class="rounded border-slate-300">
+                {{ __('Show each student\'s rank in class on report cards') }}
+            </label>
+            <p class="ml-6 text-xs text-slate-500">{{ __('Ranked by the average of published results in the section; equal averages share a rank. Each family sees only their own child\'s rank.') }}</p>
         </fieldset>
 
         <x-button>{{ __('Save settings') }}</x-button>

@@ -83,7 +83,7 @@ class LocalDemoSeeder extends Seeder
             'slug' => 'nataye-demo-school',
             'timezone' => 'Africa/Addis_Ababa',
             'status' => SchoolStatus::Active,
-            'settings_json' => School::DEFAULT_SETTINGS,
+            'settings_json' => ['report_card_rank' => true] + School::DEFAULT_SETTINGS,
         ]);
 
         $this->member($school, 'admin@nataye.test', 'Demo School Admin', SystemRoles::SCHOOL_ADMIN);
