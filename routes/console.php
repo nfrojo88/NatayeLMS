@@ -26,3 +26,6 @@ Artisan::command('nataye:platform-admin {email?} {--name=}', function (?string $
 
 // Remove API tokens that expired more than a day ago.
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+// Evening-before reminders for tests and exams, from 16:00 in each school's time zone (Decision #99).
+Schedule::command('nataye:test-reminders')->hourly()->withoutOverlapping();

@@ -10,14 +10,14 @@ enum AssessmentType: string
     case Project = 'project';
     case Practical = 'practical';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Quiz => __('Quiz'),
-            self::Test => __('Test'),
-            self::Exam => __('Exam'),
-            self::Project => __('Project'),
-            self::Practical => __('Practical'),
+            self::Quiz => __('Quiz', [], $locale),
+            self::Test => __('Test', [], $locale),
+            self::Exam => __('Exam', [], $locale),
+            self::Project => __('Project', [], $locale),
+            self::Practical => __('Practical', [], $locale),
         };
     }
 }

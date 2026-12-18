@@ -263,6 +263,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 29 | Year-end results ✅: yearly average, pass mark and promoted / repeats decisions |
 | 30 | Student transcript ✅: a printable record of every year's results for transfers |
 | 31 | Test and exam schedule ✅: coming tests for students and parents, a printable timetable, same-day warnings |
+| 32 | Test notifications ✅: told when a test is scheduled, moved or postponed, and reminded the evening before |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

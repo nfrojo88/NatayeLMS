@@ -132,7 +132,7 @@ The backup MySQL user needs `SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT` on 
 - [ ] Served over HTTPS so the security headers include HSTS (Decision #72); if a CDN or proxy adds its own Content-Security-Policy, keep YouTube (`www.youtube-nocookie.com`) allowed in frames
 - [ ] School admins and platform admins have **two-step sign-in** turned on (My account); consider requiring it for all staff in the school's settings (Decision #71)
 - [ ] `QUEUE_CONNECTION=database` (or `redis`) with a **supervised worker** (`php artisan queue:work --tries=3`); without it, imports, notifications, emails and report cards never run
-- [ ] The **scheduler** runs every minute (`* * * * * php /path/to/artisan schedule:run`); it removes expired API tokens daily
+- [ ] The **scheduler** runs every minute (`* * * * * php /path/to/artisan schedule:run`); it removes expired API tokens daily and sends the evening-before test reminders every hour (from 16:00 school time)
 - [ ] PHP `upload_max_filesize` and `post_max_size` allow video uploads (e.g. `512M`), and the web server's body limit matches (nginx `client_max_body_size 512m`)
 - [ ] `/api/*` is served over **HTTPS only**; API tokens are bearer secrets
 - [ ] Real SMTP settings (`MAIL_MAILER=smtp`, sender address on the school's or platform's domain, SPF/DKIM set)

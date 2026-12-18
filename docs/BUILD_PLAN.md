@@ -460,6 +460,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] **Same-day warning** on a test's page when the section has another test that day
 - [x] Demo data has three tests next week, two on the same day
 
+### Phase 32 — Test notifications
+- [x] Students and guardians with academic access are told when a test is scheduled, moved or postponed (Decision #99)
+- [x] **Evening-before reminder** from 16:00 school time (`nataye:test-reminders`, hourly in the scheduler), sent once per date
+- [x] New email setting "Tests and exams: new dates and reminders"
+
 ---
 
 ## 10. Progress Tracker
@@ -498,3 +503,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 29 | Year-end results | Done — yearly average, pass mark and promotion decisions, on the last report card and the promotion screen; 302 tests passing |
 | 30 | Student transcript | Done — printable record of every year's published results, conduct and decisions; 304 tests passing |
 | 31 | Test and exam schedule | Done — coming tests for students and parents, printable section schedule, same-day warning; 306 tests passing |
+| 32 | Test notifications | Done — notices when tests are scheduled, moved or postponed, and a reminder the evening before; 308 tests passing |

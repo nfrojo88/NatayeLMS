@@ -31,6 +31,7 @@ class ChangeAssessmentStatus
     public function __construct(
         private readonly TakeQuiz $quiz,
         private readonly NotifyStudents $notify,
+        private readonly AnnounceTest $announce,
     ) {}
 
     public function handle(Assessment $assessment, AssessmentStatus $target): Assessment
@@ -51,7 +52,17 @@ class ChangeAssessmentStatus
             AssessmentStatus::Published => null,
         };
 
+        $wasScheduled = $assessment->status === AssessmentStatus::Scheduled;
         $assessment->update(['status' => $target]);
+
+        // Paper tests and exams (Decision #99).
+        if ($target === AssessmentStatus::Scheduled && ! $wasScheduled && $assessment->wasChanged('status')) {
+            $assessment->forceFill(['reminded_at' => null])->save();
+            $this->announce->scheduled($assessment);
+        }
+        if ($target === AssessmentStatus::Draft && $wasScheduled) {
+            $this->announce->withdrawn($assessment);
+        }
 
         if ($target === AssessmentStatus::Scheduled && $assessment->isOnline()) {
             $this->notify->handle(

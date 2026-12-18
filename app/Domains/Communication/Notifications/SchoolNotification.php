@@ -33,6 +33,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_MEETING = 'meeting';
 
+    public const KIND_TEST = 'test';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -44,13 +46,14 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_ATTENDANCE => 'Absences',
         self::KIND_MESSAGE => 'Messages',
         self::KIND_MEETING => 'Parent–teacher meetings',
+        self::KIND_TEST => 'Tests and exams: new dates and reminders',
     ];
 
     /**
      * Kinds about grades and coursework: guardians get them only when the
      * link allows academic access.
      */
-    public const ACADEMIC_KINDS = [self::KIND_ASSIGNMENT, self::KIND_RESULT];
+    public const ACADEMIC_KINDS = [self::KIND_ASSIGNMENT, self::KIND_RESULT, self::KIND_TEST];
 
     public function __construct(
         public readonly int $schoolId,

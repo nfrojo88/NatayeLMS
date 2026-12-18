@@ -32,6 +32,7 @@ class Assessment extends Model
             'delivery' => AssessmentDelivery::class,
             'status' => AssessmentStatus::class,
             'max_score' => 'decimal:2',
+            'reminded_at' => 'datetime',
             'weight' => 'decimal:2',
             'scheduled_at' => 'datetime',
             'closes_at' => 'datetime',

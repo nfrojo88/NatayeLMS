@@ -17,7 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class SaveAssessment
 {
-    public function __construct(private readonly CurrentSchool $currentSchool) {}
+    public function __construct(
+        private readonly CurrentSchool $currentSchool,
+        private readonly AnnounceTest $announce,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  validated fields
@@ -63,7 +66,18 @@ class SaveAssessment
             'created_by_membership_id' => $this->currentSchool->membership()?->id,
         ]);
 
-        $assessment->fill($data)->save();
+        $before = $assessment->scheduled_at?->copy();
+        $assessment->fill($data);
+        $moved = $assessment->exists && $assessment->isDirty('scheduled_at');
+        if ($moved) {
+            $assessment->reminded_at = null;
+        }
+        $assessment->save();
+
+        // A scheduled test with a new date (Decision #99).
+        if ($moved) {
+            $this->announce->moved($assessment, $before);
+        }
 
         return $assessment;
     }
