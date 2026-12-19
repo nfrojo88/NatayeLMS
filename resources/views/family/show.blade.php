@@ -23,6 +23,11 @@
         <a href="{{ route('family.library', $student) }}" class="text-indigo-700 hover:underline">{{ __('Library books') }}</a>
         <a href="{{ route('family.clubs', $student) }}" class="text-indigo-700 hover:underline">{{ __('Clubs') }}</a>
         <a href="{{ route('family.transport', $student) }}" class="text-indigo-700 hover:underline">{{ __('School bus') }}</a>
+        <a href="{{ route('family.fees', $student) }}" class="text-indigo-700 hover:underline">{{ __('School fees') }}</a>
+        @php($feesOverdue = app(\App\Domains\Fees\Fees::class)->account($student)['overdue'])
+        @if ($feesOverdue > 0)
+            <a href="{{ route('family.fees', $student) }}"><x-badge color="red">{{ __('Fees overdue: :amount', ['amount' => \App\Domains\Fees\Fees::money($feesOverdue)]) }}</x-badge></a>
+        @endif
         @php($slipsWaiting = app(\App\Domains\Communication\PermissionSlips::class)->forStudent($student)->filter(fn ($c) => $c->isOpen($school->today()) && $c->responses->isEmpty())->count())
         <a href="{{ route('family.consent', $student) }}" class="text-indigo-700 hover:underline">{{ __('Permission slips') }}</a>
         <a href="{{ route('family.pickup', $student) }}" class="text-indigo-700 hover:underline">{{ __('Who may collect :name', ['name' => $student->first_name]) }}</a>

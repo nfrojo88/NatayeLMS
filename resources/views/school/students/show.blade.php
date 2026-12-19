@@ -20,6 +20,9 @@
         <a href="{{ route('school.students.behaviour', $student) }}" class="text-indigo-700 hover:underline">{{ __('Behaviour notes') }}</a>
         <a href="{{ route('school.students.health', $student) }}" class="text-indigo-700 hover:underline">{{ __('Health information') }}</a>
         <a href="{{ route('school.students.pickup', $student) }}" class="text-indigo-700 hover:underline">{{ __('Pickup and early leave') }}</a>
+        @can('fees.manage')
+            <a href="{{ route('school.fees.students.show', $student) }}" class="text-indigo-700 hover:underline">{{ __('School fees') }}</a>
+        @endcan
         @can('transport.manage')
             @php($busRider = \App\Domains\Transport\Models\BusRider::where('student_id', $student->id)->with('route', 'stop')->first())
             @if ($busRider)

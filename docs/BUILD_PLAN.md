@@ -118,7 +118,7 @@ Blueprint §12 lists LMS decisions that are not yet made. These defaults let the
 | Academic year / terms | Configurable; template of 2 semesters. |
 | Grading scale | Configurable `grading_scales` + bands; seed a percentage → letter template. |
 | Promotion rules | Manual promotion by Registrar in v1; automatic rules later. |
-| School fees | Out of v1. |
+| School fees | Out of v1. *Changed:* record-keeping of fees added in Phase 51 (Decision #118); online payment still out. |
 | Multiple campuses | Schema supports it; UI hidden unless enabled in school settings. |
 | Offline mode / proctoring | Out of v1. |
 | Notification channels | In-app + email in v1. |
@@ -558,6 +558,13 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Printable on one A4 page by the student and their parents; listed in the app API
 - [x] A public page to check a certificate by its code, showing only first name and initial
 
+### Phase 51 — School fees
+- [x] New **Accountant** role with `fees.manage`; fees per year for one grade or all grades, a bill for each enrolled student, families told (Decision #118)
+- [x] Payments by cash, bank, Telebirr or cheque with numbered printable receipts; payments pay the earliest-due bills first
+- [x] Discounts with a reason; cancelled receipts kept with a reason, never deleted
+- [x] Who owes (printable, by grade, overdue only), weekly-limited reminders, each day's takings by method
+- [x] Parents' fees page with receipts and how to pay; `GET /api/v1/children/{id}/fees`
+
 ---
 
 ## 10. Progress Tracker
@@ -615,3 +622,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 48 | Academy in the mobile API | Done — academy, practice, progress and mistakes endpoints for the phone app; 355 tests passing |
 | 49 | Exam countdown and study plan | Done — exam dates, weekly goal, streak and next steps on web, dashboard and API; 360 tests passing |
 | 50 | Course certificates | Done — certificate on finishing a course, printable, public check by code, API list; 364 tests passing |
+| 51 | School fees | Done — Accountant role, fees per grade, payments with receipts, discounts, who owes, reminders, parents' view and API; 368 tests passing |

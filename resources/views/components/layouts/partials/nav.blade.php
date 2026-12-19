@@ -93,6 +93,9 @@
         if (Gate::allows('visitors.manage')) {
             $people[] = ['school.visitors.index', __('Visitors'), 'user-group', ['school.visitors.*']];
         }
+        if (Gate::allows('fees.manage')) {
+            $people[] = ['school.fees.index', __('School fees'), 'banknotes', ['school.fees.*']];
+        }
         if (Gate::allows('transport.manage')) {
             $people[] = ['school.transport.index', __('School buses'), 'truck', ['school.transport.*']];
         }

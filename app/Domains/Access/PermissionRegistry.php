@@ -46,6 +46,9 @@ final class PermissionRegistry
         'transport' => [
             'transport.manage' => 'Manage bus routes and which students take them',
         ],
+        'fees' => [
+            'fees.manage' => 'Charge school fees, record payments and give receipts',
+        ],
         'library' => [
             'library.manage' => 'Keep the library catalogue and lend books to students',
         ],

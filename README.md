@@ -51,6 +51,7 @@ It is part of the **Nataye Education** family (with the Nataye Smart Education S
 | Registrar | Student records, admissions, enrollment |
 | Academic Director | Academic structure, results approval |
 | Teacher | Assigned classes: lessons, attendance, assignments, grading |
+| Accountant | School fees: charges, payments, receipts, who owes |
 | Student | Own classes, content, submissions, and released results |
 | Parent / Guardian | Verified linked children only |
 
@@ -128,6 +129,7 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 | `platform@nataye.test` | Platform Super Admin |
 | `admin@nataye.test` | School Admin, Nataye Demo School |
 | `registrar@nataye.test` | Registrar, Nataye Demo School |
+| `accountant@nataye.test` | Accountant, Nataye Demo School (school fees) |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
 | `teacher2@nataye.test` | Second teacher with no classes of their own, for cover lessons |
 | `student@nataye.test` | Student (Abel Tesfaye, Grade 1 A) |
@@ -172,6 +174,8 @@ curl http://localhost:8000/api/v1/student/courses -H "Accept: application/json" 
 ```
 
 Users in more than one school add `X-School-Id: <id>` (the ids are in `GET /api/v1/me`). Routes are listed with `php artisan route:list --path=api`.
+
+Parents get a child's school fees with `GET /api/v1/children/{id}/fees`: bills with their state (`paid`, `part_paid`, `unpaid`, `overdue`), payments with receipt links, what is owed and how to pay.
 
 **Nataye Academy in the app** (`/api/v1/academy`):
 
@@ -300,6 +304,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 48 | Academy in the mobile API ✅: subscriptions and codes, courses and video lessons, exam practice, progress and mistakes for the phone app |
 | 49 | Exam countdown and study plan ✅: days to the national exam, a weekly goal, a study streak and what to study next |
 | 50 | Course certificates ✅: a printable certificate for finishing a course, with a public page to check its code |
+| 51 | School fees ✅: fees per grade, payments with printed receipts, discounts, who owes, reminders and the parent's view |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

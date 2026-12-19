@@ -54,6 +54,9 @@ use App\Domains\Communication\Models\Conversation;
 use App\Domains\Communication\Models\ConversationParticipant;
 use App\Domains\Facilities\Models\Room;
 use App\Domains\Facilities\Models\RoomBooking;
+use App\Domains\Fees\Fees;
+use App\Domains\Fees\Models\FeeCharge;
+use App\Domains\Fees\Models\FeePayment;
 use App\Domains\Grading\Actions\ApplyGradingTemplate;
 use App\Domains\Grading\Actions\CalculateResults;
 use App\Domains\Grading\Models\ReportCardComment;
@@ -127,13 +130,14 @@ class LocalDemoSeeder extends Seeder
 
         $this->member($school, 'admin@nataye.test', 'Demo School Admin', SystemRoles::SCHOOL_ADMIN);
         $this->member($school, 'registrar@nataye.test', 'Demo Registrar', SystemRoles::REGISTRAR);
+        $accountant = $this->member($school, 'accountant@nataye.test', 'Demo Accountant', SystemRoles::ACCOUNTANT);
         $teacher = $this->member($school, 'teacher@nataye.test', 'Demo Teacher', SystemRoles::TEACHER);
         // A second teacher with no classes of their own, free to cover (Phase 35).
         $coverTeacher = $this->member($school, 'teacher2@nataye.test', 'Second Teacher', SystemRoles::TEACHER);
 
         $admin = User::where('email', 'admin@nataye.test')->firstOrFail();
 
-        app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin, $coverTeacher) {
+        app(CurrentSchool::class)->run($school, function () use ($school, $teacher, $admin, $coverTeacher, $accountant) {
             $this->academics($school, $teacher);
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
@@ -151,6 +155,7 @@ class LocalDemoSeeder extends Seeder
             $this->library($school);
             $this->clubs($teacher, $coverTeacher);
             $this->transport();
+            $this->fees($school, $accountant);
             $this->leave($school, $coverTeacher);
             $this->visitors($teacher);
             $this->rooms($school, $teacher, $coverTeacher);
@@ -528,6 +533,36 @@ class LocalDemoSeeder extends Seeder
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[1]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id')]);
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[0]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id')]);
         BusNotice::create(['bus_route_id' => $bole->id, 'body' => 'Heavy traffic near Bole: the bus is about 15 minutes late this morning.', 'created_at' => now()->subHours(3)]);
+    }
+
+    /**
+     * School fees (Decision #118): registration and the first term are
+     * billed; Abel's family has paid part, another family all of it.
+     */
+    private function fees(School $school, SchoolMembership $accountant): void
+    {
+        if (FeeCharge::exists()) {
+            return;
+        }
+
+        $fees = app(Fees::class);
+        $year = $fees->currentYear() ?? throw new \RuntimeException('The demo needs a current academic year.');
+        $today = $school->today();
+        foreach ([['Registration', 500, -30], ['Tuition · Term 1', 4500, -10], ['Tuition · Term 2', 4500, 40]] as [$name, $amount, $days]) {
+            $fees->charge(['academic_year_id' => $year->id, 'grade_id' => null, 'name' => $name, 'amount_birr' => $amount, 'due_on' => $today->addDays($days)->toDateString()]);
+        }
+
+        $abel = Student::where('admission_number', '2026-001')->firstOrFail();
+        $fees->record($abel, ['amount_birr' => 500, 'method' => 'cash', 'reference' => null, 'paid_on' => $today->subDays(32)->toDateString(), 'note' => null]);
+        $fees->record($abel, ['amount_birr' => 2000, 'method' => 'telebirr', 'reference' => 'TB8K2Q91XZ', 'paid_on' => $today->subDays(12)->toDateString(), 'note' => 'Part of term 1']);
+        $other = Student::where('admission_number', '2026-002')->first();
+        if ($other !== null) {
+            $fees->record($other, ['amount_birr' => 5000, 'method' => 'bank', 'reference' => 'CBE-0042-7781', 'paid_on' => $today->toDateString(), 'note' => null]);
+        }
+        FeePayment::query()->update(['recorded_by_membership_id' => $accountant->id]);
+        $school->update(['settings_json' => array_merge($school->settings_json ?? [], [
+            'fees_instructions' => "Pay at the school office (Mon–Fri, 8:00–16:00), or:\nCommercial Bank of Ethiopia · Nataye Demo School · 1000 1234 5678\nTelebirr merchant 123456\nBring or send the transaction number so we can give you a receipt.",
+        ])]);
     }
 
     /**

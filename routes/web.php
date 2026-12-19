@@ -12,6 +12,7 @@ use App\Http\Controllers\Family\ClubController as FamilyClubController;
 use App\Http\Controllers\Family\ConsentController as FamilyConsentController;
 use App\Http\Controllers\Family\DiaryController as FamilyDiaryController;
 use App\Http\Controllers\Family\FamilyController;
+use App\Http\Controllers\Family\FeeController as FamilyFeeController;
 use App\Http\Controllers\Family\HealthController as FamilyHealthController;
 use App\Http\Controllers\Family\LibraryController as FamilyLibraryController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
@@ -58,6 +59,7 @@ use App\Http\Controllers\School\ClubController;
 use App\Http\Controllers\School\ConsentController;
 use App\Http\Controllers\School\CoverController;
 use App\Http\Controllers\School\DataChecksController;
+use App\Http\Controllers\School\FeeController;
 use App\Http\Controllers\School\FollowUpController;
 use App\Http\Controllers\School\HomeroomController;
 use App\Http\Controllers\School\ImportController;
@@ -326,6 +328,26 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/print', [VisitorController::class, 'print'])->name('print');
             Route::post('/sign-out-all', [VisitorController::class, 'signOutAll'])->name('sign-out-all');
             Route::post('/{visitor}/sign-out', [VisitorController::class, 'signOut'])->name('sign-out');
+        });
+
+        // School fees (Phase 51).
+        Route::prefix('fees')->name('school.fees.')->middleware('can:fees.manage')->group(function () {
+            Route::get('/', [FeeController::class, 'index'])->name('index');
+            Route::put('/instructions', [FeeController::class, 'saveInstructions'])->name('instructions');
+            Route::post('/charges', [FeeController::class, 'storeCharge'])->name('charges.store');
+            Route::get('/charges/{charge}', [FeeController::class, 'showCharge'])->name('charges.show');
+            Route::put('/charges/{charge}', [FeeController::class, 'updateCharge'])->name('charges.update');
+            Route::delete('/charges/{charge}', [FeeController::class, 'destroyCharge'])->name('charges.destroy');
+            Route::post('/charges/{charge}/bill-new', [FeeController::class, 'billNew'])->name('charges.bill-new');
+            Route::put('/bills/{bill}/discount', [FeeController::class, 'discount'])->name('bills.discount');
+            Route::post('/find', [FeeController::class, 'find'])->name('find');
+            Route::get('/students/{student}', [FeeController::class, 'student'])->name('students.show');
+            Route::post('/students/{student}/payments', [FeeController::class, 'storePayment'])->middleware('throttle:30,1')->name('payments.store');
+            Route::get('/receipts/{payment}', [FeeController::class, 'receipt'])->name('receipts.show');
+            Route::post('/receipts/{payment}/void', [FeeController::class, 'void'])->name('receipts.void');
+            Route::get('/owing', [FeeController::class, 'owing'])->name('owing');
+            Route::post('/remind', [FeeController::class, 'remind'])->middleware('throttle:5,1')->name('remind');
+            Route::get('/payments', [FeeController::class, 'payments'])->name('payments');
         });
 
         // School transport (Phase 41).
@@ -651,6 +673,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/library', FamilyLibraryController::class)->name('library');
             Route::get('/{student}/clubs', FamilyClubController::class)->name('clubs');
             Route::get('/{student}/bus', FamilyTransportController::class)->name('transport');
+            Route::get('/{student}/fees', [FamilyFeeController::class, 'show'])->name('fees');
+            Route::get('/{student}/fees/receipts/{payment}', [FamilyFeeController::class, 'receipt'])->name('fees.receipt');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
             Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');
             Route::post('/{student}/pickup', [FamilyPickupController::class, 'store'])->middleware('throttle:20,1')->name('pickup.store');

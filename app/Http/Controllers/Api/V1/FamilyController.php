@@ -10,6 +10,9 @@ use App\Domains\Attendance\Enums\AttendanceSessionStatus;
 use App\Domains\Attendance\Enums\AttendanceStatus;
 use App\Domains\Attendance\Models\AbsenceNote;
 use App\Domains\Attendance\Models\AttendanceRecord;
+use App\Domains\Fees\Fees;
+use App\Domains\Fees\Models\FeeBill;
+use App\Domains\Fees\Models\FeePayment;
 use App\Domains\Learning\ClassDiary;
 use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\ParentPortal\GuardianAccess;
@@ -96,6 +99,45 @@ class FamilyController extends Controller
             'status_label' => $note->status->label(),
             'reply' => $note->review_note,
         ];
+    }
+
+    /**
+     * The child's school fees: bills, payments and what is owed (Decision #118).
+     */
+    public function fees(Request $request, Student $student, Fees $fees, CurrentSchool $currentSchool): JsonResponse
+    {
+        $this->access->link($request->user(), $student) ?? abort(404);
+        $account = $fees->account($student);
+        $today = $fees->today();
+
+        return response()->json([
+            'currency' => 'ETB',
+            'due' => $account['due'],
+            'paid' => $account['paid'],
+            'balance' => $account['balance'],
+            'overdue' => $account['overdue'],
+            'how_to_pay' => $currentSchool->require()->setting('fees_instructions'),
+            'bills' => $account['bills']->map(fn (FeeBill $b) => [
+                'id' => $b->id,
+                'name' => $b->charge->name,
+                'year' => $b->charge->academicYear->name,
+                'amount' => $b->amount_birr,
+                'discount' => $b->discount_birr,
+                'discount_reason' => $b->discount_reason,
+                'due' => $b->due(),
+                'paid' => $b->paid_birr,
+                'due_on' => $b->charge->due_on->toDateString(),
+                'status' => $b->paid_birr >= $b->due() ? 'paid' : ($b->charge->due_on->toDateString() < $today ? 'overdue' : ($b->paid_birr > 0 ? 'part_paid' : 'unpaid')),
+            ])->values(),
+            'payments' => $account['payments']->whereNull('voided_at')->map(fn (FeePayment $p) => [
+                'receipt' => $p->receipt(),
+                'amount' => $p->amount_birr,
+                'method' => $p->method,
+                'reference' => $p->reference,
+                'paid_on' => $p->paid_on->toDateString(),
+                'receipt_url' => route('family.fees.receipt', [$student, $p]),
+            ])->values(),
+        ]);
     }
 
     public function timetable(Request $request, Student $student, WeekTimetable $timetable, CurrentSchool $currentSchool): JsonResponse

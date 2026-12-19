@@ -17,6 +17,8 @@ final class SystemRoles
 
     public const TEACHER = 'teacher';
 
+    public const ACCOUNTANT = 'accountant';
+
     public const STUDENT = 'student';
 
     public const PARENT = 'parent';
@@ -58,6 +60,11 @@ final class SystemRoles
                     'assignments.manage', 'assessments.manage', 'announcements.class', 'messages.send',
                 ],
             ],
+            self::ACCOUNTANT => [
+                'name' => 'Accountant',
+                'description' => 'Charges school fees, records payments and gives receipts.',
+                'permissions' => ['students.view', 'fees.manage'],
+            ],
             self::STUDENT => [
                 'name' => 'Student',
                 'description' => 'Accesses own classes, learning content, tasks and results.',
@@ -78,6 +85,6 @@ final class SystemRoles
      */
     public static function staffRoleCodes(): array
     {
-        return [self::SCHOOL_ADMIN, self::REGISTRAR, self::ACADEMIC_DIRECTOR, self::TEACHER];
+        return [self::SCHOOL_ADMIN, self::REGISTRAR, self::ACADEMIC_DIRECTOR, self::TEACHER, self::ACCOUNTANT];
     }
 }
