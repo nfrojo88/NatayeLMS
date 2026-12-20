@@ -609,6 +609,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
             Route::post('/lessons/{lesson}/resources', [LessonController::class, 'storeResource'])->name('lessons.resources.store');
             Route::delete('/lessons/{lesson}/resources/{resource}', [LessonController::class, 'destroyResource'])->name('lessons.resources.destroy');
+            Route::post('/lessons/{lesson}/questions', [LessonController::class, 'storeQuestion'])->name('lessons.questions.store');
+            Route::delete('/lessons/{lesson}/questions/{question}', [LessonController::class, 'destroyQuestion'])->name('lessons.questions.destroy');
             Route::get('/resources/{resource}/download', [ResourceController::class, 'download'])
                 ->middleware('signed')->name('resources.download');
         });
@@ -644,11 +646,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/courses/{course}', [LearnController::class, 'course'])->name('courses.show');
             Route::get('/lessons/{lesson}', [LearnController::class, 'lesson'])->name('lessons.show');
             Route::post('/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('lessons.complete');
+            Route::post('/lessons/{lesson}/check', [LearnController::class, 'check'])->middleware('throttle:30,1')->name('lessons.check');
             Route::get('/assignments', [WorkController::class, 'assignments'])->name('assignments.index');
             Route::get('/assignments/{assignment}', [WorkController::class, 'assignment'])->name('assignments.show');
             Route::post('/assignments/{assignment}/submit', [WorkController::class, 'submit'])->name('assignments.submit');
             Route::get('/quizzes/{assessment}', [WorkController::class, 'quiz'])->name('quizzes.show');
             Route::post('/quizzes/{assessment}/start', [WorkController::class, 'startQuiz'])->name('quizzes.start');
+            Route::post('/quizzes/{assessment}/save', [WorkController::class, 'saveQuiz'])->middleware('throttle:120,1')->name('quizzes.save');
             Route::post('/quizzes/{assessment}/submit', [WorkController::class, 'submitQuiz'])->name('quizzes.submit');
             Route::get('/results', [WorkController::class, 'results'])->name('results');
         });

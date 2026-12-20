@@ -18,9 +18,10 @@ class AssessmentQuestion extends Model
 
     protected $fillable = [
         'school_id', 'assessment_id', 'question_type', 'question_text', 'points', 'sequence', 'options_json', 'answer_key_json',
+        'explanation',
     ];
 
-    protected $hidden = ['answer_key_json'];
+    protected $hidden = ['answer_key_json', 'explanation'];
 
     protected function casts(): array
     {
@@ -42,6 +43,20 @@ class AssessmentQuestion extends Model
             QuestionType::TrueFalse => ['True', 'False'],
             QuestionType::MultipleChoice => array_values($this->options_json ?? []),
             QuestionType::ShortAnswer => [],
+        };
+    }
+
+    /**
+     * The correct answer as text, for the review after marks are released.
+     */
+    public function correctText(): string
+    {
+        $key = $this->answer_key_json ?? [];
+
+        return match ($this->question_type) {
+            QuestionType::MultipleChoice => $this->options()[(int) ($key['correct'] ?? -1)] ?? '—',
+            QuestionType::TrueFalse => ($key['correct'] ?? false) ? __('True') : __('False'),
+            QuestionType::ShortAnswer => implode(' / ', $key['accepted'] ?? []) ?: '—',
         };
     }
 

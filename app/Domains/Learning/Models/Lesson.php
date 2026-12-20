@@ -75,6 +75,16 @@ class Lesson extends Model
     }
 
     /**
+     * The check-your-understanding questions at the end of the lesson.
+     *
+     * @return HasMany<LessonQuestion, $this>
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(LessonQuestion::class)->orderBy('sequence')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<LessonProgress, $this>
      */
     public function progress(): HasMany

@@ -67,6 +67,7 @@ use App\Domains\Learning\Actions\CreateCourseForOffering;
 use App\Domains\Learning\Actions\RecordLessonProgress;
 use App\Domains\Learning\Enums\CourseStatus;
 use App\Domains\Learning\Enums\LiveLessonMode;
+use App\Domains\Learning\LessonCheck;
 use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\Learning\Models\Course;
 use App\Domains\Learning\Models\LiveLesson;
@@ -1128,8 +1129,23 @@ TXT],
             'estimated_minutes' => 5, 'is_published' => true, 'published_at' => now(),
         ]);
 
-        // Some online lesson progress, so the teacher's progress page has something to show.
+        // Checks at the end of lessons (Decision #121).
         $published = $unit->lessons()->orderBy('sequence')->get();
+        $checks = app(LessonCheck::class);
+        $checks->addQuestion($published[0], ['question_text' => 'How many legs does a chair usually have?', 'options' => ['3', '4', '5'], 'correct' => '1', 'explanation' => 'Count each leg once: 1, 2, 3, 4.']);
+        $checks->addQuestion($published[0], ['question_text' => 'Which number comes after 7?', 'options' => ['6', '8', '9'], 'correct' => '1', 'explanation' => 'Counting up: 6, 7, 8. The number after 7 is 8.']);
+        $checks->addQuestion($published[0], ['question_text' => 'When you count objects, you point to each one…', 'options' => ['once', 'twice', 'never'], 'correct' => '0', 'explanation' => 'Point to each object once so you do not count it twice.']);
+        $checks->addQuestion($published[2], ['question_text' => '2 + 3 = ?', 'options' => ['4', '5', '6'], 'correct' => '1', 'explanation' => 'Start at 2 and count on 3 more: 3, 4, 5.']);
+        $checks->addQuestion($published[2], ['question_text' => 'You have 4 mangoes and get 1 more. How many now?', 'options' => ['3', '5', '6'], 'correct' => '1', 'explanation' => '4 + 1 = 5.']);
+        $lessonOne = $published[0]->questions()->get();
+        foreach (['2026-004' => [1, 1, 0], '2026-001' => [1, 1, 0], '2026-003' => [0, 1, 1]] as $number => $choices) {
+            $student = Student::where('admission_number', $number)->first();
+            if ($student !== null) {
+                $checks->take($published[0], $student, $lessonOne->pluck('id')->combine($choices)->all());
+            }
+        }
+
+        // Some online lesson progress, so the teacher's progress page has something to show.
         $record = app(RecordLessonProgress::class);
         foreach (['2026-004' => 3, '2026-001' => 1, '2026-003' => 0] as $number => $finished) {
             $student = Student::where('admission_number', $number)->first();
@@ -1235,10 +1251,11 @@ TXT],
         $quiz = app(SaveAssessment::class)->handle($math, [
             'title' => 'Adding quiz', 'term_id' => $term->id, 'assessment_type' => 'quiz', 'delivery' => 'online',
             'weight' => 20, 'scheduled_at' => now()->subHour(), 'closes_at' => now()->addWeeks(2),
+            'time_limit_minutes' => 15, 'shuffle_questions' => true, 'reveal_answers' => true,
         ]);
         $questions = app(SaveQuestion::class);
-        $questions->handle($quiz, ['question_type' => 'multiple_choice', 'question_text' => '2 + 3 = ?', 'points' => 2, 'options' => ['4', '5', '6'], 'correct' => '1']);
-        $questions->handle($quiz, ['question_type' => 'true_false', 'question_text' => '10 is bigger than 12.', 'points' => 1, 'correct' => 'false']);
+        $questions->handle($quiz, ['question_type' => 'multiple_choice', 'question_text' => '2 + 3 = ?', 'points' => 2, 'options' => ['4', '5', '6'], 'correct' => '1', 'explanation' => 'Start at 2 and count on 3 more: 3, 4, 5.']);
+        $questions->handle($quiz, ['question_type' => 'true_false', 'question_text' => '10 is bigger than 12.', 'points' => 1, 'correct' => 'false', 'explanation' => '12 comes after 10 when counting, so 12 is bigger.']);
         $questions->handle($quiz, ['question_type' => 'short_answer', 'question_text' => 'Write the number that comes after 19.', 'points' => 2, 'accepted' => '20|twenty']);
         $quiz->update(['status' => AssessmentStatus::Scheduled]);
 

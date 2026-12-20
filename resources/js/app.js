@@ -176,3 +176,79 @@ document.querySelectorAll('[data-deadline]').forEach((clock) => {
     tick();
     setInterval(tick, 1000);
 });
+
+// Online quizzes (Decision #121): answers are saved a moment after each
+// change, the question chips show what is answered, and a timed quiz counts
+// down and submits itself when the time is up.
+document.querySelectorAll('form[data-quiz-form]').forEach((form) => {
+    const savedEl = document.querySelector('[data-quiz-saved]');
+    const answeredEl = document.querySelector('[data-quiz-answered]');
+    const timerEl = document.querySelector('[data-quiz-timer]');
+    let pending = null;
+    let dirty = false;
+    let submitting = false;
+
+    const answered = () => {
+        const ids = new Set();
+        new FormData(form).forEach((value, key) => {
+            const match = key.match(/^answers\[(\d+)\]$/);
+            if (match && String(value).trim() !== '') ids.add(match[1]);
+        });
+        document.querySelectorAll('[data-quiz-chip]').forEach((chip) => {
+            const done = ids.has(chip.dataset.quizChip);
+            chip.classList.toggle('bg-indigo-600', done);
+            chip.classList.toggle('border-indigo-600', done);
+            chip.classList.toggle('text-white', done);
+            chip.classList.toggle('text-slate-600', !done);
+            chip.classList.toggle('border-slate-300', !done);
+        });
+        if (answeredEl) answeredEl.textContent = ids.size;
+    };
+
+    const save = () => {
+        if (!dirty || submitting) return;
+        dirty = false;
+        if (savedEl) savedEl.textContent = form.dataset.savingLabel;
+        fetch(form.dataset.saveUrl, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+            .then(async (response) => {
+                const data = await response.json().catch(() => ({}));
+                if (data.expired) { window.location.reload(); return; }
+                if (!response.ok) throw new Error('save failed');
+                if (savedEl) savedEl.textContent = form.dataset.savedLabel.replace(':time', data.saved_at ?? '');
+            })
+            .catch(() => { dirty = true; if (savedEl) savedEl.textContent = form.dataset.offlineLabel; });
+    };
+
+    const changed = () => {
+        dirty = true;
+        answered();
+        clearTimeout(pending);
+        pending = setTimeout(save, 2500);
+    };
+    form.addEventListener('change', changed);
+    form.addEventListener('input', changed);
+    form.addEventListener('submit', () => { submitting = true; clearTimeout(pending); });
+    setInterval(save, 30000);
+    window.addEventListener('online', save);
+
+    if (timerEl) {
+        const deadline = Number(timerEl.dataset.quizTimer);
+        const skew = Number(timerEl.dataset.now) - Date.now();
+        const tick = () => {
+            const left = Math.max(0, Math.round((deadline - (Date.now() + skew)) / 1000));
+            const h = Math.floor(left / 3600);
+            const m = Math.floor((left % 3600) / 60);
+            const s = String(left % 60).padStart(2, '0');
+            timerEl.textContent = `⏱ ${h > 0 ? `${h}:${String(m).padStart(2, '0')}` : m}:${s}`;
+            timerEl.classList.toggle('text-red-700', left <= 60);
+            if (left === 300 || left === 60) timerEl.setAttribute('aria-live', 'assertive');
+            if (left === 0 && !submitting) {
+                submitting = true;
+                if (savedEl) savedEl.textContent = form.dataset.timeUpLabel;
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        };
+        tick();
+        setInterval(tick, 1000);
+    }
+});

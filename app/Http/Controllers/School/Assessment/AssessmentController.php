@@ -13,9 +13,11 @@ use App\Domains\Assessments\Actions\TakeQuiz;
 use App\Domains\Assessments\Enums\AssessmentDelivery;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Enums\AssessmentType;
+use App\Domains\Assessments\Enums\AttemptStatus;
 use App\Domains\Assessments\Enums\QuestionType;
 use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assessments\Models\AssessmentAnswer;
+use App\Domains\Assessments\Models\AssessmentAttempt;
 use App\Domains\Assessments\Models\AssessmentQuestion;
 use App\Domains\Assessments\TestSchedule;
 use App\Domains\Attendance\Actions\RecordAttendance;
@@ -73,19 +75,38 @@ class AssessmentController extends Controller
         return redirect()->route('school.assessments.show', $assessment)->with('status', __('Assessment updated.'));
     }
 
-    public function show(Assessment $assessment): View
+    public function show(Assessment $assessment, TakeQuiz $quiz): View
     {
         $offering = $assessment->offering;
         $this->authorize('manageAssessments', $offering);
+
+        // Attempts whose time ran out are submitted with their saved answers (Decision #121).
+        if ($assessment->isOnline()) {
+            $assessment->attempts()->where('status', AttemptStatus::InProgress)->get()
+                ->each(fn (AssessmentAttempt $attempt) => $quiz->expireIfOverdue($attempt->setRelation('assessment', $assessment)));
+        }
 
         $offering->load(['subject', 'section.grade']);
         $students = Student::whereIn('id', RecordAttendance::roster($offering))->orderBy('last_name')->orderBy('first_name')->get();
 
         $toMark = $assessment->isOnline()
             ? AssessmentAnswer::whereNull('score_awarded')
-                ->whereHas('attempt', fn ($q) => $q->where('assessment_id', $assessment->id))
+                ->whereHas('attempt', fn ($q) => $q->where('assessment_id', $assessment->id)->where('status', '!=', AttemptStatus::InProgress))
                 ->with(['question', 'attempt.student'])
                 ->get()
+            : collect();
+
+        // How the class did on each question: answers with full marks out of those marked.
+        $questionStats = $assessment->isOnline()
+            ? AssessmentAnswer::whereNotNull('score_awarded')
+                ->whereHas('attempt', fn ($q) => $q->where('assessment_id', $assessment->id)->where('status', '!=', AttemptStatus::InProgress))
+                ->with('question')
+                ->get()
+                ->groupBy('question_id')
+                ->map(fn ($answers) => [
+                    'marked' => $answers->count(),
+                    'full' => $answers->filter(fn (AssessmentAnswer $a) => (float) $a->score_awarded >= (float) $a->question->points)->count(),
+                ])
             : collect();
 
         return view('school.assessments.show', [
@@ -95,6 +116,7 @@ class AssessmentController extends Controller
             'marks' => $assessment->marks()->get()->keyBy('student_id'),
             'attempts' => $assessment->attempts()->get()->keyBy('student_id'),
             'toMark' => $toMark,
+            'questionStats' => $questionStats,
             'locked' => ResultsLock::isLocked($offering->id, $assessment->term_id),
             'next' => collect(ChangeAssessmentStatus::NEXT[$assessment->status->value])->map(fn ($s) => AssessmentStatus::from($s)),
             'school' => $this->currentSchool->require(),
@@ -201,7 +223,14 @@ class AssessmentController extends Controller
             'weight' => ['required', 'numeric', 'min:0', 'max:100'],
             'scheduled_at' => ['nullable', 'date'],
             'closes_at' => ['nullable', 'date'],
+            'time_limit_minutes' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'shuffle_questions' => ['nullable', 'boolean'],
+            'reveal_answers' => ['nullable', 'boolean'],
         ]);
+
+        $data['time_limit_minutes'] = $data['delivery'] === AssessmentDelivery::Online->value ? ($data['time_limit_minutes'] ?? null) : null;
+        $data['shuffle_questions'] = $request->boolean('shuffle_questions');
+        $data['reveal_answers'] = $request->boolean('reveal_answers');
 
         $school = $this->currentSchool->require();
         $data['scheduled_at'] = $school->parseLocal($data['scheduled_at'] ?? null);
@@ -223,6 +252,7 @@ class AssessmentController extends Controller
             'options.*' => ['nullable', 'string', 'max:500'],
             'correct' => ['nullable', 'string', 'max:10'],
             'accepted' => ['nullable', 'string', 'max:1000'],
+            'explanation' => ['nullable', 'string', 'max:2000'],
         ]);
     }
 }

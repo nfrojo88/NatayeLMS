@@ -307,6 +307,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 51 | School fees ✅: fees per grade, payments with printed receipts, discounts, who owes, reminders and the parent's view |
 | 52 | Online admission applications ✅: families apply from the school's public page, the office books interviews, decides and admits in one step |
 | 53 | Staff attendance ✅: daily staff register with approved leave filled in, optional self check-in, printable monthly summary |
+| 54 | Lesson checks and timed exams ✅: questions at the end of lessons with instant feedback, timed online quizzes that save answers and submit themselves, answer review |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

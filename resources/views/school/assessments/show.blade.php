@@ -14,6 +14,8 @@
         <span>{{ __('Weight :weight', ['weight' => (float) $assessment->weight]) }}</span>
         @if ($assessment->scheduled_at)<span>{{ $assessment->isOnline() ? __('Opens') : __('Date') }} {{ $school->local($assessment->scheduled_at) }}</span>@endif
         @if ($assessment->closes_at)<span>{{ __('Closes :date', ['date' => $school->local($assessment->closes_at)]) }}</span>@endif
+        @if ($assessment->time_limit_minutes)<span>{{ __(':count minutes', ['count' => $assessment->time_limit_minutes]) }}</span>@endif
+        @if ($assessment->isOnline() && $assessment->shuffle_questions)<span>{{ __('Shuffled order') }}</span>@endif
         <a href="{{ route('school.classes.results', [$offering, 'term_id' => $assessment->term_id]) }}" class="text-indigo-700 hover:underline">{{ __('Gradebook') }}</a>
     </div>
 
@@ -74,6 +76,16 @@
                                 @else
                                     <p class="text-slate-600">{{ __('Accepted:') }} {{ implode(' | ', $question->answer_key_json['accepted'] ?? []) ?: __('marked by hand') }}</p>
                                 @endif
+                                @if (filled($question->explanation))
+                                    <p class="mt-1 text-slate-500">{{ __('Why') }}: {{ $question->explanation }}</p>
+                                @endif
+                                @if ($stat = $questionStats->get($question->id))
+                                    @php($pct = (int) round($stat['full'] * 100 / max(1, $stat['marked'])))
+                                    <p class="mt-1 text-xs {{ $pct < 50 ? 'font-medium text-red-700' : 'text-slate-500' }}">
+                                        {{ __(':full of :marked students answered correctly (:percent%)', ['full' => $stat['full'], 'marked' => $stat['marked'], 'percent' => $pct]) }}
+                                        @if ($pct < 50) · {{ __('worth going over in class') }} @endif
+                                    </p>
+                                @endif
                             </div>
                             @if ($isDraft)
                                 <form method="POST" action="{{ route('school.assessments.questions.destroy', [$assessment, $question]) }}">
@@ -116,6 +128,7 @@
                         <label><input type="radio" name="correct" value="false"> {{ __('False') }}</label>
                     </fieldset>
                     <x-field :label="__('Short answer: accepted answers, separated by |')" name="accepted" :placeholder="__('photosynthesis | photo-synthesis')" />
+                    <x-textarea :label="__('Explanation shown after marks are released (optional)')" name="explanation" rows="2" />
                     <x-button>{{ __('Add question') }}</x-button>
                 </form>
             @endif

@@ -5,7 +5,8 @@
     </p>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <x-panel class="lg:col-span-2">
+        <div class="space-y-6 lg:col-span-2">
+        <x-panel>
             <form method="POST" action="{{ $lesson->exists ? route('school.lessons.update', $lesson) : route('school.lessons.store', $module) }}" class="space-y-4">
                 @csrf
                 @if ($lesson->exists) @method('PUT') @endif
@@ -34,6 +35,61 @@
                 <x-button>{{ __('Save lesson') }}</x-button>
             </form>
         </x-panel>
+
+        @if ($lesson->exists)
+            <x-panel id="check" :title="__('Check your understanding (:count)', ['count' => $lesson->questions->count()])" class="scroll-mt-6"
+                     :description="__('Short multiple-choice questions at the end of the lesson. Students see right and wrong answers at once, can try again, and complete the lesson with :percent% or more. They do not count towards term results.', ['percent' => \App\Domains\Learning\LessonCheck::PASS_PERCENT])">
+                @if ($checkStats['tried'] > 0)
+                    <p class="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-sm">{{ __(':tried students tried · :passed passed · average best score :average%', ['tried' => $checkStats['tried'], 'passed' => $checkStats['passed'], 'average' => $checkStats['average']]) }}</p>
+                @endif
+                <ol class="mb-4 list-decimal space-y-3 pl-5 text-sm">
+                    @forelse ($lesson->questions as $question)
+                        <li>
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="font-medium">{{ $question->question_text }}</p>
+                                    <ul class="mt-1 text-slate-600">
+                                        @foreach ($question->options() as $i => $option)
+                                            <li>{{ chr(65 + $i) }}. {{ $option }} @if ($question->correct_option === $i) <x-badge color="green">{{ __('correct') }}</x-badge> @endif</li>
+                                        @endforeach
+                                    </ul>
+                                    @if (filled($question->explanation))<p class="mt-1 text-slate-500">{{ __('Why') }}: {{ $question->explanation }}</p>@endif
+                                    @php($stat = $checkStats['questions']->get($question->id))
+                                    @if ($stat && $stat['answered'] > 0)
+                                        @php($pct = (int) round($stat['correct'] * 100 / $stat['answered']))
+                                        <p class="mt-1 text-xs {{ $pct < 50 ? 'font-medium text-red-700' : 'text-slate-500' }}">{{ __(':correct of :answered students answered correctly (:percent%)', ['correct' => $stat['correct'], 'answered' => $stat['answered'], 'percent' => $pct]) }}</p>
+                                    @endif
+                                </div>
+                                <form method="POST" action="{{ route('school.lessons.questions.destroy', [$lesson, $question]) }}" data-confirm="{{ __('Remove this question?') }}">
+                                    @csrf @method('DELETE')
+                                    <button class="text-xs text-red-700 hover:underline">{{ __('Remove') }}</button>
+                                </form>
+                            </div>
+                        </li>
+                    @empty
+                        <p class="text-slate-500">{{ __('No questions yet. Two or three questions are enough for students to check they understood.') }}</p>
+                    @endforelse
+                </ol>
+
+                <form method="POST" action="{{ route('school.lessons.questions.store', $lesson) }}" class="space-y-3 border-t border-slate-100 pt-4">
+                    @csrf
+                    <h3 class="text-sm font-semibold">{{ __('Add a question') }}</h3>
+                    <x-textarea :label="__('Question')" name="question_text" rows="2" required />
+                    <fieldset class="rounded-xl border border-slate-200 p-3 text-sm">
+                        <legend class="px-1 text-slate-600">{{ __('Choices: tick the correct one') }}</legend>
+                        @for ($i = 0; $i < 4; $i++)
+                            <label class="mb-1 flex items-center gap-2">
+                                <input type="radio" name="correct" value="{{ $i }}" @checked(old('correct') === (string) $i) aria-label="{{ __('Option :letter is correct', ['letter' => chr(65 + $i)]) }}">
+                                <input type="text" name="options[{{ $i }}]" value="{{ old("options.$i") }}" placeholder="{{ __('Option :letter', ['letter' => chr(65 + $i)]) }}" class="input w-full px-2 py-1">
+                            </label>
+                        @endfor
+                    </fieldset>
+                    <x-textarea :label="__('Explanation shown after answering (optional)')" name="explanation" rows="2" />
+                    <x-button>{{ __('Add question') }}</x-button>
+                </form>
+            </x-panel>
+        @endif
+        </div>
 
         <div class="space-y-6">
             @if ($lesson->exists)

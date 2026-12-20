@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 class SaveQuestion
 {
     /**
-     * @param  array{question_type: string, question_text: string, points: float|string, options?: list<string|null>, correct?: string|int|null, accepted?: string|null}  $data
+     * @param  array{question_type: string, question_text: string, points: float|string, options?: list<string|null>, correct?: string|int|null, accepted?: string|null, explanation?: string|null}  $data
      */
     public function handle(Assessment $assessment, array $data, ?AssessmentQuestion $question = null): AssessmentQuestion
     {
@@ -37,6 +37,7 @@ class SaveQuestion
                 'points' => $data['points'],
                 'options_json' => $options,
                 'answer_key_json' => $key,
+                'explanation' => filled($data['explanation'] ?? null) ? trim($data['explanation']) : null,
             ])->save();
 
             $this->syncMaxScore($assessment);

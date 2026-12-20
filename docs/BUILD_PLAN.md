@@ -576,6 +576,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Optional self check-in and check-out with a start time for lateness; "My attendance" for every staff member
 - [x] Monthly summary per staff member, printable
 
+### Phase 54 — Lesson checks and timed online exams
+- [x] "Check your understanding" questions at the end of a lesson: instant right/wrong with explanations, retries, best score kept; passing (70%) completes the lesson (Decision #121)
+- [x] Teachers see how many tried and passed and how the class did on each question
+- [x] Online quizzes: time limit per student, answers saved as they go, automatic submission when time is up (also by a scheduled command), question chips and countdown
+- [x] Questions and choices shuffled per student (optional); explanations and correct answers shown after marks are released (optional); per-question results for the teacher
+
 ---
 
 ## 10. Progress Tracker
@@ -636,3 +642,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 51 | School fees | Done — Accountant role, fees per grade, payments with receipts, discounts, who owes, reminders, parents' view and API; 368 tests passing |
 | 52 | Online admission applications | Done — public application page, reference check, interviews, decisions with emails, admit in one step; 372 tests passing |
 | 53 | Staff attendance | Done — daily register with leave filled in, optional self check-in, monthly summary; 375 tests passing |
+| 54 | Lesson checks and timed online exams | Done — end-of-lesson checks with explanations, timed quizzes with autosave and auto-submit, shuffling, answer review, per-question results; 381 tests passing |

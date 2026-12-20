@@ -23,6 +23,7 @@ use App\Domains\Tenancy\CurrentSchool;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Learn\Concerns\ResolvesStudent;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -88,17 +89,23 @@ class WorkController extends Controller
         return back()->with('status', $submission->is_late ? __('Submitted (late).') : __('Submitted. Your teacher will grade it.'));
     }
 
-    public function quiz(Assessment $assessment): View
+    public function quiz(Assessment $assessment, TakeQuiz $quiz): View
     {
         $student = $this->currentStudent($this->currentSchool);
         $this->ensureQuiz($assessment, $student);
 
+        $assessment->load(['offering.subject', 'questions']);
         $attempt = AssessmentAttempt::where('assessment_id', $assessment->id)->where('student_id', $student->id)->first();
+        if ($attempt !== null) {
+            $attempt->setRelation('assessment', $assessment);
+            $quiz->expireIfOverdue($attempt);
+        }
         $released = $assessment->status === AssessmentStatus::Published;
 
         return view('learn.quizzes.show', [
-            'assessment' => $assessment->load(['offering.subject', 'questions']),
+            'assessment' => $assessment,
             'attempt' => $attempt,
+            'questions' => TakeQuiz::questionsFor($assessment, $attempt),
             'answers' => $attempt?->answers()->get()->keyBy('question_id') ?? collect(),
             'released' => $released,
             'mark' => $released ? AssessmentMark::where('assessment_id', $assessment->id)->where('student_id', $student->id)->first() : null,
@@ -115,18 +122,49 @@ class WorkController extends Controller
         return redirect()->route('learn.quizzes.show', $assessment);
     }
 
+    /**
+     * Answers saved as the student goes (every change, from the page's script).
+     */
+    public function saveQuiz(Request $request, Assessment $assessment, TakeQuiz $quiz): JsonResponse
+    {
+        $student = $this->currentStudent($this->currentSchool);
+        $this->ensureQuiz($assessment, $student);
+        $attempt = $this->openAttempt($assessment, $student);
+        $request->validate(['answers' => ['nullable', 'array', 'max:500']]);
+
+        if ($quiz->expireIfOverdue($attempt)) {
+            return response()->json(['message' => __('Your time is up. Your saved answers were submitted.'), 'expired' => true], 409);
+        }
+
+        $quiz->save($attempt, (array) $request->input('answers', []));
+        $school = $this->currentSchool->require();
+
+        return response()->json(['saved_at' => $school->local($attempt->saved_at, 'H:i')]);
+    }
+
     public function submitQuiz(Request $request, Assessment $assessment, TakeQuiz $quiz): RedirectResponse
     {
         $student = $this->currentStudent($this->currentSchool);
         $this->ensureQuiz($assessment, $student);
+        $attempt = $this->openAttempt($assessment, $student);
 
-        $attempt = AssessmentAttempt::where('assessment_id', $assessment->id)->where('student_id', $student->id)
-            ->where('status', AttemptStatus::InProgress)->firstOrFail();
+        $request->validate(['answers' => ['nullable', 'array', 'max:500']]);
 
-        $request->validate(['answers' => ['nullable', 'array']]);
+        if ($quiz->expireIfOverdue($attempt)) {
+            return redirect()->route('learn.quizzes.show', $assessment)->with('status', __('Your time is up. Your saved answers were submitted.'));
+        }
+
         $quiz->submit($attempt, (array) $request->input('answers', []));
 
         return redirect()->route('learn.quizzes.show', $assessment)->with('status', __('Quiz submitted.'));
+    }
+
+    private function openAttempt(Assessment $assessment, Student $student): AssessmentAttempt
+    {
+        $attempt = AssessmentAttempt::where('assessment_id', $assessment->id)->where('student_id', $student->id)
+            ->where('status', AttemptStatus::InProgress)->firstOrFail();
+
+        return $attempt->setRelation('assessment', $assessment->load('questions'));
     }
 
     public function results(): View

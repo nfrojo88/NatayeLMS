@@ -37,6 +37,12 @@
                 <x-field :label="__('Date / opens at')" name="scheduled_at" type="datetime-local" :value="$school->local($assessment->scheduled_at, 'Y-m-d\TH:i')" />
                 <x-field :label="__('Closes at (online quizzes)')" name="closes_at" type="datetime-local" :value="$school->local($assessment->closes_at, 'Y-m-d\TH:i')" />
             </div>
+            <fieldset class="space-y-2 rounded-xl border border-slate-200 p-4 text-sm">
+                <legend class="px-1 font-medium text-slate-700">{{ __('Online quiz settings') }}</legend>
+                <x-field :label="__('Time limit in minutes (leave empty for none)')" name="time_limit_minutes" type="number" min="1" max="600" :value="$assessment->time_limit_minutes" class="sm:w-48" />
+                <label class="flex items-center gap-2"><input type="hidden" name="shuffle_questions" value="0"><input type="checkbox" name="shuffle_questions" value="1" @checked(old('shuffle_questions', $assessment->shuffle_questions))> {{ __('Show questions and choices in a different order for each student') }}</label>
+                <label class="flex items-center gap-2"><input type="hidden" name="reveal_answers" value="0"><input type="checkbox" name="reveal_answers" value="1" @checked(old('reveal_answers', $assessment->exists ? $assessment->reveal_answers : true))> {{ __('After marks are released, show students the correct answers and explanations') }}</label>
+            </fieldset>
             <p class="text-xs text-slate-500">{{ __('An online quiz\'s maximum score is the total of its question points. Weights are relative: the term result is the weighted average of graded assessments.') }}</p>
 
             <x-button>{{ $assessment->exists ? __('Save changes') : __('Create') }}</x-button>

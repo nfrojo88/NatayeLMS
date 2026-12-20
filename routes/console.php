@@ -32,3 +32,6 @@ Schedule::command('nataye:test-reminders')->hourly()->withoutOverlapping();
 
 // A week before a Nataye Academy subscription ends, remind whoever can renew it (Decision #114).
 Schedule::command('nataye:academy-renewals')->dailyAt('08:20')->timezone('Africa/Addis_Ababa')->withoutOverlapping();
+
+// Submit timed quiz attempts whose time ran out while the student was away (Decision #121).
+Schedule::command('nataye:close-timed-quizzes')->everyFiveMinutes()->withoutOverlapping();

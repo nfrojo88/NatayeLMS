@@ -13,13 +13,15 @@ class AssessmentAttempt extends Model
 {
     use BelongsToSchool;
 
-    protected $fillable = ['school_id', 'assessment_id', 'student_id', 'started_at', 'submitted_at', 'status', 'total_score'];
+    protected $fillable = ['school_id', 'assessment_id', 'student_id', 'started_at', 'deadline_at', 'saved_at', 'submitted_at', 'status', 'total_score'];
 
     protected function casts(): array
     {
         return [
             'status' => AttemptStatus::class,
             'started_at' => 'datetime',
+            'deadline_at' => 'datetime',
+            'saved_at' => 'datetime',
             'submitted_at' => 'datetime',
             'total_score' => 'decimal:2',
         ];

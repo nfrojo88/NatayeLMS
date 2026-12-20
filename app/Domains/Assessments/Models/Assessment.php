@@ -21,9 +21,10 @@ class Assessment extends Model
     protected $fillable = [
         'school_id', 'class_offering_id', 'term_id', 'title', 'assessment_type', 'delivery', 'max_score',
         'weight', 'scheduled_at', 'closes_at', 'status', 'created_by_membership_id',
+        'time_limit_minutes', 'shuffle_questions', 'reveal_answers',
     ];
 
-    protected $attributes = ['status' => 'draft', 'delivery' => 'paper'];
+    protected $attributes = ['status' => 'draft', 'delivery' => 'paper', 'shuffle_questions' => false, 'reveal_answers' => true];
 
     protected function casts(): array
     {
@@ -36,6 +37,9 @@ class Assessment extends Model
             'weight' => 'decimal:2',
             'scheduled_at' => 'datetime',
             'closes_at' => 'datetime',
+            'time_limit_minutes' => 'integer',
+            'shuffle_questions' => 'boolean',
+            'reveal_answers' => 'boolean',
         ];
     }
 

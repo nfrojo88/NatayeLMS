@@ -5,9 +5,11 @@ namespace App\Http\Controllers\School\Learning;
 use App\Domains\Learning\Actions\PublishLesson;
 use App\Domains\Learning\Actions\StoreLearningResource;
 use App\Domains\Learning\Enums\LessonContentType;
+use App\Domains\Learning\LessonCheck;
 use App\Domains\Learning\Models\CourseModule;
 use App\Domains\Learning\Models\LearningResource;
 use App\Domains\Learning\Models\Lesson;
+use App\Domains\Learning\Models\LessonQuestion;
 use App\Domains\Video\Enums\VideoStatus;
 use App\Domains\Video\Models\Video;
 use App\Http\Controllers\Controller;
@@ -47,9 +49,38 @@ class LessonController extends Controller
 
         return view('school.lessons.form', [
             'module' => $lesson->module->load('course'),
-            'lesson' => $lesson->load(['resources', 'video']),
+            'lesson' => $lesson->load(['resources', 'video', 'questions']),
             'videos' => $this->videoChoices($lesson->video_id),
+            'checkStats' => app(LessonCheck::class)->stats($lesson),
         ]);
+    }
+
+    /**
+     * Add a check-your-understanding question (Decision #121).
+     */
+    public function storeQuestion(Request $request, Lesson $lesson, LessonCheck $check): RedirectResponse
+    {
+        $this->authorize('manage', $lesson->module->course);
+
+        $check->addQuestion($lesson, $request->validate([
+            'question_text' => ['required', 'string', 'max:2000'],
+            'options' => ['required', 'array', 'max:6'],
+            'options.*' => ['nullable', 'string', 'max:500'],
+            'correct' => ['required', 'string', 'max:2'],
+            'explanation' => ['nullable', 'string', 'max:2000'],
+        ]));
+
+        return redirect()->to(route('school.lessons.edit', $lesson).'#check')->with('status', __('Question added.'));
+    }
+
+    public function destroyQuestion(Lesson $lesson, LessonQuestion $question): RedirectResponse
+    {
+        $this->authorize('manage', $lesson->module->course);
+        abort_unless($question->lesson_id === $lesson->id, 404);
+
+        $question->delete();
+
+        return redirect()->to(route('school.lessons.edit', $lesson).'#check')->with('status', __('Question removed.'));
     }
 
     public function update(Request $request, Lesson $lesson): RedirectResponse
