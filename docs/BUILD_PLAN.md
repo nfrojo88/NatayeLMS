@@ -582,6 +582,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Online quizzes: time limit per student, answers saved as they go, automatic submission when time is up (also by a scheduled command), question chips and countdown
 - [x] Questions and choices shuffled per student (optional); explanations and correct answers shown after marks are released (optional); per-question results for the teacher
 
+### Phase 55 — Progress report and performance tracking
+- [x] Term progress report built from released marks only: weighted subject averages, class average, change since the previous term, marks over time, status against the pass mark (Decision #122)
+- [x] Attendance by month, homework handed in / late / missing, online lessons and check scores, teacher notes, coming tests
+- [x] Strengths, areas to work on and plain "what to do next" advice for the family
+- [x] For guardians with academic access (web, print, app API), the student ("My progress"), and staff: office, academic leaders, class teacher and the student's teachers
+
 ---
 
 ## 10. Progress Tracker
@@ -643,3 +649,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 52 | Online admission applications | Done — public application page, reference check, interviews, decisions with emails, admit in one step; 372 tests passing |
 | 53 | Staff attendance | Done — daily register with leave filled in, optional self check-in, monthly summary; 375 tests passing |
 | 54 | Lesson checks and timed online exams | Done — end-of-lesson checks with explanations, timed quizzes with autosave and auto-submit, shuffling, answer review, per-question results; 381 tests passing |
+| 55 | Progress report and performance tracking | Done — term report by subject with class comparison and trends, attendance, homework, online learning, advice; parents, students, staff, print and API; 385 tests passing |

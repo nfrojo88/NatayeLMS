@@ -29,6 +29,9 @@
                 <a href="{{ route('school.transport.show', $busRider->route) }}" class="text-indigo-700 hover:underline">{{ __('Bus: :route', ['route' => collect([$busRider->route->name, $busRider->stop?->name])->filter()->join(' · ')]) }}</a>
             @endif
         @endcan
+        @if (\App\Http\Controllers\School\Students\StudentProgressController::canSee(request(), $student, app(\App\Domains\Tenancy\CurrentSchool::class)))
+            <a href="{{ route('school.students.progress', $student) }}" class="text-indigo-700 hover:underline">{{ __('Progress report') }}</a>
+        @endif
         @if (auth()->user()->can('students.manage') || auth()->user()->can('report_cards.manage'))
             <a href="{{ route('school.students.transcript', $student) }}" class="text-indigo-700 hover:underline">{{ __('Transcript') }}</a>
         @endif

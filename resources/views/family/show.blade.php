@@ -42,6 +42,16 @@
         @endif
     </div>
 
+    @if ($link->can_view_academic)
+        <a href="{{ route('family.progress', $student) }}" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-indigo-200 bg-indigo-50 px-5 py-4 hover:bg-indigo-100">
+            <span>
+                <span class="block font-semibold text-indigo-900">{{ __(':name\'s progress report', ['name' => $student->first_name]) }}</span>
+                <span class="text-sm text-indigo-800">{{ __('Marks by subject compared with the class, attendance, homework, online lessons and what to do next.') }}</span>
+            </span>
+            <span class="text-sm font-medium text-indigo-700">{{ __('Open report') }} →</span>
+        </a>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-2">
         <x-panel :title="__('Today')">
             @include('agenda._today', ['today' => $today])

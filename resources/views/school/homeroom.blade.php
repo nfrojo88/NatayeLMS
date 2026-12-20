@@ -35,7 +35,7 @@
                                 @php($marks = $view['today']->get($student->id))
                                 <tr @class(['bg-red-50/40' => $f['reasons'] !== []])>
                                     <td class="whitespace-nowrap px-4 py-2">
-                                        <span class="font-medium">{{ $student->fullName() }}</span>
+                                        <a href="{{ route('school.students.progress', $student) }}" class="font-medium text-indigo-700 hover:underline">{{ $student->fullName() }}</a>
                                         <span class="block text-xs text-slate-500 tabular-nums">{{ $student->admission_number }}</span>
                                     </td>
                                     <td class="px-4 py-2">

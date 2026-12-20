@@ -37,9 +37,12 @@ use App\Domains\Assessments\Actions\RecordMarks;
 use App\Domains\Assessments\Actions\SaveAssessment;
 use App\Domains\Assessments\Actions\SaveQuestion;
 use App\Domains\Assessments\Enums\AssessmentStatus;
+use App\Domains\Assessments\Enums\AssessmentType;
 use App\Domains\Assessments\Models\Assessment;
 use App\Domains\Assignments\Actions\SaveAssignment;
 use App\Domains\Assignments\Enums\AssignmentStatus;
+use App\Domains\Assignments\Models\Assignment;
+use App\Domains\Assignments\Models\AssignmentSubmission;
 use App\Domains\Attendance\Actions\RecordAttendance;
 use App\Domains\Attendance\Enums\AbsenceReason;
 use App\Domains\Attendance\Models\AbsenceNote;
@@ -146,6 +149,7 @@ class LocalDemoSeeder extends Seeder
             $this->academics($school, $teacher);
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
+            $this->progressReport($school);
             $this->messaging($school, $teacher);
             $this->calendar($school);
             $this->absenceNotes($school);
@@ -1208,6 +1212,104 @@ TXT],
         // The demo teacher has read it, so the admin sees read receipts.
         if ($teacher = User::where('email', 'teacher@nataye.test')->first()) {
             app(AnnouncementReads::class)->record($announcement, $teacher);
+        }
+    }
+
+    /**
+     * A term of released marks in every subject, homework and registers, so
+     * the progress report has a story to tell (Decision #122): Abel is
+     * strong in Amharic, improving in English and slipping in
+     * Environmental Science, with one piece of homework missing.
+     */
+    private function progressReport(School $school): void
+    {
+        if (Assessment::where('title', 'Reading check 1')->exists()) {
+            return;
+        }
+
+        $today = $school->today();
+        $offerings = ClassOffering::with(['subject', 'section', 'academicYear'])->get()->keyBy(fn (ClassOffering $o) => $o->subject->code);
+        $math = $offerings['MATH'];
+        $term = Term::where('academic_year_id', $math->academic_year_id)
+            ->whereDate('start_date', '<=', $today->toDateString())->orderByDesc('start_date')->firstOrFail();
+        $roster = Student::whereIn('id', RecordAttendance::roster($math))->get()->keyBy('admission_number');
+
+        // Scores out of 20 for 2026-001 (Abel), -002, -003, -004 on three dates.
+        $plan = [
+            'MATH' => [['Numbers quiz', 'quiz', 15, [14, 12, 17, 9]], ['Place value test', 'test', 30, [16, 13, 18, 11]]],
+            'ENG' => [['Reading check 1', 'quiz', 65, [12, 15, 11, 14]], ['Spelling test', 'test', 45, [15, 16, 12, 13]], ['Reading check 2', 'quiz', 20, [17, 15, 13, 12]]],
+            'AMH' => [['Fidel writing', 'test', 70, [18, 14, 15, 12]], ['Dictation', 'quiz', 40, [17, 15, 13, 14]], ['Reading aloud', 'oral', 12, [19, 16, 14, 13]]],
+            'ENVSC' => [['Plants and animals', 'test', 60, [12, 15, 16, 11]], ['Our village', 'project', 35, [10, 14, 15, 12]], ['Water quiz', 'quiz', 9, [8, 13, 16, 10]]],
+        ];
+        $types = collect(AssessmentType::cases())->map->value;
+        foreach ($plan as $code => $items) {
+            $offering = $offerings[$code] ?? null;
+            if ($offering === null) {
+                continue;
+            }
+            foreach ($items as [$title, $type, $daysAgo, $scores]) {
+                $test = app(SaveAssessment::class)->handle($offering, [
+                    'title' => $title, 'term_id' => $term->id, 'assessment_type' => $types->contains($type) ? $type : 'test',
+                    'delivery' => 'paper', 'max_score' => 20, 'weight' => 20, 'scheduled_at' => now()->subDays($daysAgo),
+                ]);
+                $marks = [];
+                foreach (['2026-001', '2026-002', '2026-003', '2026-004'] as $i => $number) {
+                    if ($student = $roster->get($number)) {
+                        $marks[$student->id] = ['score' => $scores[$i]];
+                    }
+                }
+                app(RecordMarks::class)->handle($test, $marks);
+                $test->update(['status' => AssessmentStatus::Published]);
+            }
+        }
+        Assessment::where('title', 'Numbers to 20 — test')->update(['status' => AssessmentStatus::Published]);
+
+        // Homework that is already due: Abel handed in two of three, one late.
+        foreach ([['ENG', 'Write five sentences about your family', 20, ['2026-001' => false, '2026-002' => false, '2026-003' => true]],
+            ['ENVSC', 'Draw three animals and where they live', 12, ['2026-002' => false, '2026-003' => false, '2026-004' => false]],
+            ['AMH', 'Copy the first row of fidel', 6, ['2026-001' => true, '2026-002' => false, '2026-004' => false]]] as [$code, $title, $daysAgo, $handedIn]) {
+            $offering = $offerings[$code] ?? null;
+            if ($offering === null) {
+                continue;
+            }
+            $homework = Assignment::create([
+                'class_offering_id' => $offering->id, 'title' => $title, 'instructions' => $title.'.',
+                'available_at' => now()->subDays($daysAgo + 7), 'due_at' => now()->subDays($daysAgo), 'max_score' => 10,
+                'submission_type' => 'text', 'allow_late' => true, 'max_attempts' => 1,
+                'status' => AssignmentStatus::Published, 'published_at' => now()->subDays($daysAgo + 7),
+            ]);
+            foreach ($handedIn as $number => $late) {
+                if ($student = $roster->get($number)) {
+                    AssignmentSubmission::create([
+                        'assignment_id' => $homework->id, 'student_id' => $student->id, 'attempt_number' => 1,
+                        'text_response' => 'Done.', 'submitted_at' => now()->subDays($daysAgo)->addHours($late ? 30 : -5),
+                        'is_late' => $late, 'status' => 'submitted',
+                    ]);
+                }
+            }
+        }
+
+        // Mathematics registers on school days since early November.
+        $abel = $roster->get('2026-001');
+        $day = $today->subDays(45);
+        $n = 0;
+        while ($day->lt($today->subDays(5))) {
+            $day = $day->addDay();
+            if ($day->isWeekend()) {
+                continue;
+            }
+            $n++;
+            $marks = $roster->mapWithKeys(fn (Student $st) => [$st->id => ['status' => match (true) {
+                $st->id === $abel?->id && in_array($n, [6, 19], true) => 'absent',
+                $st->id === $abel?->id && $n === 12 => 'late',
+                $st->admission_number === '2026-004' && $n % 5 === 0 => 'absent',
+                default => 'present',
+            }]])->all();
+            try {
+                app(RecordAttendance::class)->handle($math, $day, $marks, true);
+            } catch (ValidationException) {
+                // A holiday, or a day already recorded.
+            }
         }
     }
 

@@ -21,6 +21,7 @@
             $learning[] = ['learn.index', __('My learning'), 'book', ['learn.index', 'learn.courses.*', 'learn.lessons.*', 'learn.quizzes.*']];
             $learning[] = ['learn.assignments.index', __('My work'), 'pencil', ['learn.assignments.*']];
             $learning[] = ['learn.results', __('My results'), 'star', ['learn.results']];
+            $learning[] = ['learn.progress', __('My progress'), 'chart', ['learn.progress']];
             $learning[] = ['learn.diary', __('Class diary'), 'document', ['learn.diary']];
             $learning[] = ['learn.behaviour', __('Notes from teachers'), 'chat', ['learn.behaviour']];
             $learning[] = ['learn.library', __('Library'), 'book', ['learn.library']];

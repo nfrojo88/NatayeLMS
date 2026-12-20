@@ -18,6 +18,7 @@ use App\Http\Controllers\Family\HealthController as FamilyHealthController;
 use App\Http\Controllers\Family\LibraryController as FamilyLibraryController;
 use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\Family\PickupController as FamilyPickupController;
+use App\Http\Controllers\Family\ProgressController as FamilyProgressController;
 use App\Http\Controllers\Family\TransportController as FamilyTransportController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Learn\ClubController as LearnClubController;
 use App\Http\Controllers\Learn\DiaryController as LearnDiaryController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\LibraryController as LearnLibraryController;
+use App\Http\Controllers\Learn\ProgressController as LearnProgressController;
 use App\Http\Controllers\Learn\WorkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
@@ -89,6 +91,7 @@ use App\Http\Controllers\School\Students\IdCardController;
 use App\Http\Controllers\School\Students\PickupController as StaffPickupController;
 use App\Http\Controllers\School\Students\PromotionController;
 use App\Http\Controllers\School\Students\StudentController;
+use App\Http\Controllers\School\Students\StudentProgressController;
 use App\Http\Controllers\School\Students\TranscriptController;
 use App\Http\Controllers\School\TimetableController;
 use App\Http\Controllers\School\TransportController;
@@ -483,6 +486,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             // Registrars and report-card staff (checked in the controller).
             Route::get('/{student}/transcript', TranscriptController::class)->name('transcript');
 
+            // Progress report: office, academic leaders, class teacher and the student's teachers (checked in the controller).
+            Route::get('/{student}/progress', [StudentProgressController::class, 'show'])->name('progress');
+            Route::get('/{student}/progress/print', [StudentProgressController::class, 'print'])->name('progress.print');
+
             // Shown to staff, the student and verified guardians (checked in the controller).
             Route::get('/{student}/photo', [PictureController::class, 'photo'])->name('photo');
 
@@ -655,6 +662,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/quizzes/{assessment}/save', [WorkController::class, 'saveQuiz'])->middleware('throttle:120,1')->name('quizzes.save');
             Route::post('/quizzes/{assessment}/submit', [WorkController::class, 'submitQuiz'])->name('quizzes.submit');
             Route::get('/results', [WorkController::class, 'results'])->name('results');
+            Route::get('/progress', LearnProgressController::class)->name('progress');
         });
 
         // Announcements (everyone reads; writing is checked in the controller).
@@ -712,6 +720,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/clubs', FamilyClubController::class)->name('clubs');
             Route::get('/{student}/bus', FamilyTransportController::class)->name('transport');
             Route::get('/{student}/fees', [FamilyFeeController::class, 'show'])->name('fees');
+            Route::get('/{student}/progress', [FamilyProgressController::class, 'show'])->name('progress');
+            Route::get('/{student}/progress/print', [FamilyProgressController::class, 'print'])->name('progress.print');
             Route::get('/{student}/fees/receipts/{payment}', [FamilyFeeController::class, 'receipt'])->name('fees.receipt');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');
             Route::get('/{student}/pickup', [FamilyPickupController::class, 'show'])->name('pickup');

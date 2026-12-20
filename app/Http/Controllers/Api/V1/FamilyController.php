@@ -17,6 +17,7 @@ use App\Domains\Learning\ClassDiary;
 use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\ParentPortal\GuardianAccess;
 use App\Domains\People\Models\Student;
+use App\Domains\Reporting\StudentProgress;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Timetable\WeekTimetable;
 use App\Http\Controllers\Controller;
@@ -104,6 +105,48 @@ class FamilyController extends Controller
     /**
      * The child's school fees: bills, payments and what is owed (Decision #118).
      */
+    /**
+     * The child's progress report for the term (Decision #122).
+     */
+    public function progress(Request $request, Student $student, StudentProgress $progress, CurrentSchool $currentSchool): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+        abort_unless($link->can_view_academic, 403);
+
+        $r = $progress->build($student, $currentSchool->require(), $request->integer('term') ?: null);
+        if ($r === null) {
+            return response()->json(['data' => null]);
+        }
+
+        return response()->json(['data' => [
+            'term' => ['id' => $r['term']->id, 'name' => $r['term']->name],
+            'terms' => $r['terms']->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values(),
+            'pass_mark' => $r['passMark'],
+            'overall' => $r['overall'],
+            'attendance' => collect($r['attendance'])->except('months')->all() + ['months' => $r['attendance']['months']],
+            'homework' => $r['homework'],
+            'online' => collect($r['online'])->except('courses')->all(),
+            'behaviour' => $r['behaviour'],
+            'strengths' => $r['strengths'],
+            'to_work_on' => $r['toWorkOn'],
+            'advice' => $r['advice'],
+            'subjects' => $r['subjects']->map(fn (array $s) => [
+                'subject' => $s['subject'],
+                'teacher' => $s['teacher'],
+                'average' => $s['average'],
+                'class_average' => $s['classAverage'],
+                'previous' => $s['previous'],
+                'change' => $s['change'],
+                'status' => $s['status'],
+                'homework' => $s['homework'],
+                'marks' => $s['marks']->map(fn (array $m) => [
+                    'title' => $m['title'], 'type' => $m['type'], 'date' => $m['date']?->toDateString(),
+                    'percent' => $m['percent'], 'class_percent' => $m['classPercent'],
+                ])->values(),
+            ])->values(),
+        ]]);
+    }
+
     public function fees(Request $request, Student $student, Fees $fees, CurrentSchool $currentSchool): JsonResponse
     {
         $this->access->link($request->user(), $student) ?? abort(404);

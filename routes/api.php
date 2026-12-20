@@ -50,6 +50,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/children/{student}/absences', [FamilyController::class, 'absences'])->name('children.absences');
             Route::get('/children/{student}/diary', [FamilyController::class, 'diary'])->name('children.diary');
             Route::get('/children/{student}/fees', [FamilyController::class, 'fees'])->name('children.fees');
+            Route::get('/children/{student}/progress', [FamilyController::class, 'progress'])->name('children.progress');
             Route::post('/children/{student}/absences', [FamilyController::class, 'reportAbsence'])->middleware('throttle:10,1')->name('children.absences.store');
 
             Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
