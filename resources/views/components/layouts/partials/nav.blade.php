@@ -78,6 +78,9 @@
         if (Gate::allows('students.view')) {
             $people[] = ['school.students.index', __('Students'), 'academic-cap', ['school.students.*']];
         }
+        if (Gate::allows('students.manage')) {
+            $people[] = ['school.applications.index', __('Applications'), 'document', ['school.applications.*']];
+        }
         if (Gate::allows('guardians.manage')) {
             $people[] = ['school.guardians.index', __('Guardians'), 'user-group', ['school.guardians.*']];
         }

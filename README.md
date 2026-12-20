@@ -128,7 +128,7 @@ With `APP_ENV=local`, seeding also creates sample accounts (password: `password`
 |-------|------|
 | `platform@nataye.test` | Platform Super Admin |
 | `admin@nataye.test` | School Admin, Nataye Demo School |
-| `registrar@nataye.test` | Registrar, Nataye Demo School |
+| `registrar@nataye.test` | Registrar, Nataye Demo School (also reviews online applications; the public page is `/apply/nataye-demo-school`) |
 | `accountant@nataye.test` | Accountant, Nataye Demo School (school fees) |
 | `teacher@nataye.test` | Teacher, Nataye Demo School |
 | `teacher2@nataye.test` | Second teacher with no classes of their own, for cover lessons |
@@ -305,6 +305,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 49 | Exam countdown and study plan ✅: days to the national exam, a weekly goal, a study streak and what to study next |
 | 50 | Course certificates ✅: a printable certificate for finishing a course, with a public page to check its code |
 | 51 | School fees ✅: fees per grade, payments with printed receipts, discounts, who owes, reminders and the parent's view |
+| 52 | Online admission applications ✅: families apply from the school's public page, the office books interviews, decides and admits in one step |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

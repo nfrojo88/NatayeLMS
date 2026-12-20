@@ -5,6 +5,7 @@ use App\Http\Controllers\AcademyController;
 use App\Http\Controllers\AcademyPracticeController;
 use App\Http\Controllers\AcademyProgressController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ApplyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Family\AbsenceNoteController as FamilyAbsenceNoteController;
 use App\Http\Controllers\Family\BehaviourController as FamilyBehaviourController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\School\Academics\StructureController;
 use App\Http\Controllers\School\Academics\SubjectController;
 use App\Http\Controllers\School\AccountHelpController;
 use App\Http\Controllers\School\AnnouncementController;
+use App\Http\Controllers\School\ApplicationController;
 use App\Http\Controllers\School\Assessment\AssessmentController;
 use App\Http\Controllers\School\Assessment\AssignmentController;
 use App\Http\Controllers\School\Assessment\GradingScaleController;
@@ -101,6 +103,12 @@ Route::post('/locale', [LocaleController::class, 'update'])->middleware('throttl
 
 // Anyone can check a Nataye Academy certificate by its code (Phase 50).
 Route::get('/certificate-check', [AcademyCertificateController::class, 'check'])->middleware('throttle:30,1')->name('certificates.check');
+
+// A school's public admission page (Phase 52).
+Route::get('/apply/{school:slug}', [ApplyController::class, 'show'])->name('admissions.apply');
+Route::post('/apply/{school:slug}', [ApplyController::class, 'store'])->middleware('throttle:applications')->name('admissions.submit');
+Route::get('/apply/{school:slug}/status', [ApplyController::class, 'status'])->name('admissions.status');
+Route::post('/apply/{school:slug}/status', [ApplyController::class, 'check'])->middleware('throttle:application-checks')->name('admissions.check');
 
 // Invitation links (signed, valid for a limited time).
 Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {
@@ -328,6 +336,17 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/print', [VisitorController::class, 'print'])->name('print');
             Route::post('/sign-out-all', [VisitorController::class, 'signOutAll'])->name('sign-out-all');
             Route::post('/{visitor}/sign-out', [VisitorController::class, 'signOut'])->name('sign-out');
+        });
+
+        // Admission applications (Phase 52).
+        Route::prefix('applications')->name('school.applications.')->middleware('can:students.manage')->group(function () {
+            Route::get('/', [ApplicationController::class, 'index'])->name('index');
+            Route::put('/settings', [ApplicationController::class, 'settings'])->name('settings');
+            Route::get('/{application}', [ApplicationController::class, 'show'])->name('show');
+            Route::post('/{application}/interview', [ApplicationController::class, 'interview'])->name('interview');
+            Route::post('/{application}/decide', [ApplicationController::class, 'decide'])->name('decide');
+            Route::put('/{application}/note', [ApplicationController::class, 'note'])->name('note');
+            Route::post('/{application}/admit', [ApplicationController::class, 'admit'])->name('admit');
         });
 
         // School fees (Phase 51).

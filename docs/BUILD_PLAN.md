@@ -565,6 +565,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Who owes (printable, by grade, overdue only), weekly-limited reminders, each day's takings by method
 - [x] Parents' fees page with receipts and how to pay; `GET /api/v1/children/{id}/fees`
 
+### Phase 52 — Online admission applications
+- [x] Public page per school (`/apply/{slug}`), switched on by the school, with its own message; reference to check the application with the phone number (Decision #119)
+- [x] Applications list for the office by step and grade; notice for each new one; office notes
+- [x] Interviews, offer / waiting list / decline with a message; emails to families who gave one
+- [x] Admit in one step: student record, section and an unverified parent link from the application
+
 ---
 
 ## 10. Progress Tracker
@@ -623,3 +629,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 49 | Exam countdown and study plan | Done — exam dates, weekly goal, streak and next steps on web, dashboard and API; 360 tests passing |
 | 50 | Course certificates | Done — certificate on finishing a course, printable, public check by code, API list; 364 tests passing |
 | 51 | School fees | Done — Accountant role, fees per grade, payments with receipts, discounts, who owes, reminders, parents' view and API; 368 tests passing |
+| 52 | Online admission applications | Done — public application page, reference check, interviews, decisions with emails, admit in one step; 372 tests passing |

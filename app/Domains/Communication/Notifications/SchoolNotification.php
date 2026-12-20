@@ -57,6 +57,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_FEES = 'fees';
 
+    public const KIND_ADMISSIONS = 'admissions';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -80,6 +82,7 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_ROOM => 'Room bookings of yours that are cancelled',
         self::KIND_ACADEMY => 'Nataye Academy subscriptions',
         self::KIND_FEES => 'School fees: new fees, receipts and reminders',
+        self::KIND_ADMISSIONS => 'New admission applications',
     ];
 
     /**

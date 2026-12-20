@@ -17,9 +17,12 @@ use App\Domains\Video\Models\Video;
 use App\Domains\Video\Policies\VideoPolicy;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         $this->registerGates();
+
+        // Public admission pages (Phase 52): their own counters, so opening
+        // the page does not use up the attempts to send the form.
+        RateLimiter::for('applications', fn (Request $request) => Limit::perMinute(5)->by('apply|'.$request->ip()));
+        RateLimiter::for('application-checks', fn (Request $request) => Limit::perMinute(10)->by('apply-check|'.$request->ip()));
 
         // Course rosters follow section enrollments, whichever screen,
         // import or action changed them.

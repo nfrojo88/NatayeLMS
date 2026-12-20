@@ -31,6 +31,8 @@ use App\Domains\Access\SystemRoles;
 use App\Domains\Activities\Models\Club;
 use App\Domains\Activities\Models\ClubMember;
 use App\Domains\Activities\Models\ClubNotice;
+use App\Domains\Admissions\ApplicationStatus;
+use App\Domains\Admissions\Models\AdmissionApplication;
 use App\Domains\Assessments\Actions\RecordMarks;
 use App\Domains\Assessments\Actions\SaveAssessment;
 use App\Domains\Assessments\Actions\SaveQuestion;
@@ -156,6 +158,7 @@ class LocalDemoSeeder extends Seeder
             $this->clubs($teacher, $coverTeacher);
             $this->transport();
             $this->fees($school, $accountant);
+            $this->applications($school);
             $this->leave($school, $coverTeacher);
             $this->visitors($teacher);
             $this->rooms($school, $teacher, $coverTeacher);
@@ -533,6 +536,45 @@ class LocalDemoSeeder extends Seeder
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[1]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id')]);
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[0]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id')]);
         BusNotice::create(['bus_route_id' => $bole->id, 'body' => 'Heavy traffic near Bole: the bus is about 15 minutes late this morning.', 'created_at' => now()->subHours(3)]);
+    }
+
+    /**
+     * Online applications are open, with three families at different steps
+     * (Decision #119).
+     */
+    private function applications(School $school): void
+    {
+        if (AdmissionApplication::exists()) {
+            return;
+        }
+
+        $school->update(['settings_json' => array_merge($school->settings_json ?? [], [
+            'applications_open' => true,
+            'applications_intro' => "We have places in Grade 1 for next September.\nAfter you apply, the office calls you to book a short entrance interview.\nBring the birth certificate and the last report card to the interview.",
+        ])]);
+        $grade = Grade::orderBy('sequence')->orderBy('grade_number')->firstOrFail();
+        $base = ['grade_id' => $grade->id, 'relationship' => 'Mother'];
+        AdmissionApplication::create([
+            'reference' => 'A7KQ2MX', 'child_first_name' => 'Hana', 'child_middle_name' => 'Tadesse', 'child_last_name' => 'Wolde',
+            'date_of_birth' => now()->subYears(6)->subMonths(2)->toDateString(), 'gender' => 'Female', 'guardian_name' => 'Selam Kebede',
+            'phone' => '+251 911 400 100', 'email' => 'selam@example.com', 'previous_school' => 'Little Stars Kindergarten',
+            'notes' => 'Hana has a younger brother who may apply next year.', 'created_at' => now()->subDays(1),
+        ] + $base);
+        AdmissionApplication::create([
+            'reference' => 'A3PW9RT', 'child_first_name' => 'Yonas', 'child_middle_name' => 'Getahun', 'child_last_name' => 'Ayele',
+            'date_of_birth' => now()->subYears(6)->subMonths(7)->toDateString(), 'gender' => 'Male', 'guardian_name' => 'Getahun Ayele',
+            'relationship' => 'Father', 'phone' => '0912 500 200', 'status' => ApplicationStatus::Interview,
+            'interview_at' => $school->today()->addDays(3)->setTime(9, 30)->utc(), 'interview_note' => 'Bring the birth certificate.',
+            'created_at' => now()->subDays(6),
+        ] + $base);
+        AdmissionApplication::create([
+            'reference' => 'A5NC8LD', 'child_first_name' => 'Ruth', 'child_middle_name' => 'Daniel', 'child_last_name' => 'Mekonnen',
+            'date_of_birth' => now()->subYears(6)->subMonths(4)->toDateString(), 'gender' => 'Female', 'guardian_name' => 'Daniel Mekonnen',
+            'relationship' => 'Father', 'phone' => '0913 600 300', 'status' => ApplicationStatus::Accepted,
+            'decision_note' => 'Welcome! Please complete the admission at the office before January 15.', 'decided_at' => now()->subDays(2),
+            'staff_note' => 'Entrance interview went well. Reads simple words.', 'created_at' => now()->subDays(14),
+            'decided_by_membership_id' => SchoolMembership::whereHas('user', fn ($q) => $q->where('email', 'registrar@nataye.test'))->value('id'),
+        ] + $base);
     }
 
     /**
