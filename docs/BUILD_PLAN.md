@@ -571,6 +571,11 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Interviews, offer / waiting list / decline with a message; emails to families who gave one
 - [x] Admit in one step: student record, section and an unverified parent link from the application
 
+### Phase 53 — Staff attendance
+- [x] Daily register (present, late with arrival time, absent, note), mark the rest present; approved leave filled in; no future days or holidays (Decision #120)
+- [x] Optional self check-in and check-out with a start time for lateness; "My attendance" for every staff member
+- [x] Monthly summary per staff member, printable
+
 ---
 
 ## 10. Progress Tracker
@@ -630,3 +635,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 50 | Course certificates | Done — certificate on finishing a course, printable, public check by code, API list; 364 tests passing |
 | 51 | School fees | Done — Accountant role, fees per grade, payments with receipts, discounts, who owes, reminders, parents' view and API; 368 tests passing |
 | 52 | Online admission applications | Done — public application page, reference check, interviews, decisions with emails, admit in one step; 372 tests passing |
+| 53 | Staff attendance | Done — daily register with leave filled in, optional self check-in, monthly summary; 375 tests passing |

@@ -78,6 +78,7 @@ use App\Http\Controllers\School\ReportController;
 use App\Http\Controllers\School\RoomController;
 use App\Http\Controllers\School\SearchController;
 use App\Http\Controllers\School\SettingsController;
+use App\Http\Controllers\School\StaffAttendanceController;
 use App\Http\Controllers\School\StaffController;
 use App\Http\Controllers\School\Students\BehaviourController as StudentBehaviourController;
 use App\Http\Controllers\School\Students\EnrollmentController;
@@ -336,6 +337,20 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/print', [VisitorController::class, 'print'])->name('print');
             Route::post('/sign-out-all', [VisitorController::class, 'signOutAll'])->name('sign-out-all');
             Route::post('/{visitor}/sign-out', [VisitorController::class, 'signOut'])->name('sign-out');
+        });
+
+        // Staff attendance (Phase 53).
+        Route::prefix('staff-attendance')->name('school.staff-attendance.')->group(function () {
+            Route::get('/mine', [StaffAttendanceController::class, 'mine'])->name('mine');
+            Route::post('/check-in', [StaffAttendanceController::class, 'checkIn'])->middleware('throttle:10,1')->name('check-in');
+            Route::post('/check-out', [StaffAttendanceController::class, 'checkOut'])->middleware('throttle:10,1')->name('check-out');
+            Route::middleware('can:staff_attendance.manage')->group(function () {
+                Route::get('/', [StaffAttendanceController::class, 'index'])->name('index');
+                Route::put('/', [StaffAttendanceController::class, 'save'])->name('save');
+                Route::post('/present-rest', [StaffAttendanceController::class, 'presentRest'])->name('present-rest');
+                Route::put('/settings', [StaffAttendanceController::class, 'settings'])->name('settings');
+                Route::get('/month', [StaffAttendanceController::class, 'month'])->name('month');
+            });
         });
 
         // Admission applications (Phase 52).

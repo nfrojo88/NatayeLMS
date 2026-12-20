@@ -24,6 +24,8 @@ use App\Domains\People\Enums\StudentStatus;
 use App\Domains\People\Models\Student;
 use App\Domains\Reporting\DataChecks;
 use App\Domains\Reporting\FollowUp;
+use App\Domains\StaffAttendance\Models\StaffAttendanceRecord;
+use App\Domains\StaffAttendance\StaffAttendance;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Models\School;
@@ -64,6 +66,10 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'school' => $school,
+            // Self check-in for staff, when the school uses it (Decision #120).
+            'staffCheckIn' => $membership->isStaff() && StaffAttendance::selfCheckIn($school) && $school->today()->isWeekday() && SchoolEvent::noClassesOn($school->today()) === null
+                ? ['today' => StaffAttendanceRecord::where('membership_id', $membership->id)->whereDate('date', $school->today())->first()]
+                : null,
             'academyPlan' => $membership->hasRole(SystemRoles::STUDENT) ? $studyPlan->summary(auth()->user(), $school) : null,
             'roles' => $membership->roles()->pluck('name'),
             'setup' => $setup,

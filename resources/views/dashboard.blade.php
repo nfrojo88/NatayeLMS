@@ -82,6 +82,12 @@
         </section>
     @endif
 
+    @if ($staffCheckIn)
+        <x-panel :title="__('My attendance today')" class="mb-6">
+            @include('school.staff-attendance._check-in', ['today' => $staffCheckIn['today']])
+        </x-panel>
+    @endif
+
     @if ($academyPlan)
         <section class="mb-6" aria-label="{{ __('My study plan') }}">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">

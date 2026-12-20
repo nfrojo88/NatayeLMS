@@ -93,6 +93,11 @@
         if ($currentMembership->isStaff()) {
             $people[] = ['school.leave.index', __('Leave'), 'calendar', ['school.leave.*']];
         }
+        if (Gate::allows('staff_attendance.manage')) {
+            $people[] = ['school.staff-attendance.index', __('Staff attendance'), 'check-badge', ['school.staff-attendance.index', 'school.staff-attendance.month']];
+        } elseif ($currentMembership->isStaff()) {
+            $people[] = ['school.staff-attendance.mine', __('My attendance'), 'check-badge', ['school.staff-attendance.mine']];
+        }
         if (Gate::allows('visitors.manage')) {
             $people[] = ['school.visitors.index', __('Visitors'), 'user-group', ['school.visitors.*']];
         }

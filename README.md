@@ -306,6 +306,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 50 | Course certificates ✅: a printable certificate for finishing a course, with a public page to check its code |
 | 51 | School fees ✅: fees per grade, payments with printed receipts, discounts, who owes, reminders and the parent's view |
 | 52 | Online admission applications ✅: families apply from the school's public page, the office books interviews, decides and admits in one step |
+| 53 | Staff attendance ✅: daily staff register with approved leave filled in, optional self check-in, printable monthly summary |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

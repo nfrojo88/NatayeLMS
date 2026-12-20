@@ -23,6 +23,7 @@ final class PermissionRegistry
             'staff.view' => 'View staff members',
             'staff.invite' => 'Invite staff members',
             'staff.manage' => 'Change staff roles and suspend access',
+            'staff_attendance.manage' => 'Keep the daily staff attendance register',
         ],
         'academics' => [
             'academics.view' => 'View academic structure',

@@ -39,7 +39,7 @@ final class SystemRoles
                 'description' => 'Manages student records, admissions and enrollment.',
                 'permissions' => [
                     'staff.view', 'academics.view', 'students.view', 'students.manage',
-                    'guardians.manage', 'timetable.view', 'reports.view', 'messages.send', 'library.manage', 'transport.manage', 'visitors.manage',
+                    'guardians.manage', 'timetable.view', 'reports.view', 'messages.send', 'library.manage', 'transport.manage', 'visitors.manage', 'staff_attendance.manage',
                 ],
             ],
             self::ACADEMIC_DIRECTOR => [
@@ -48,7 +48,7 @@ final class SystemRoles
                 'permissions' => [
                     'staff.view', 'academics.view', 'academics.manage', 'students.view',
                     'timetable.view', 'timetable.manage', 'attendance.approve', 'attendance.view_all',
-                    'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage', 'behaviour.manage', 'clubs.manage', 'leave.approve', 'rooms.manage',
+                    'courses.manage_all', 'videos.manage', 'videos.moderate', 'results.approve', 'grading.manage', 'report_cards.manage', 'behaviour.manage', 'clubs.manage', 'leave.approve', 'rooms.manage', 'staff_attendance.manage',
                     'announcements.manage', 'reports.view', 'messages.send', 'calendar.manage',
                 ],
             ],

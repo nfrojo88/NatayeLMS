@@ -81,6 +81,8 @@ use App\Domains\People\Models\Guardian;
 use App\Domains\People\Models\PickupContact;
 use App\Domains\People\Models\Student;
 use App\Domains\People\Models\StudentHealth;
+use App\Domains\StaffAttendance\Models\StaffAttendanceRecord;
+use App\Domains\StaffAttendance\StaffAttendance;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Tenancy\Enums\MembershipStatus;
 use App\Domains\Tenancy\Enums\SchoolStatus;
@@ -159,6 +161,7 @@ class LocalDemoSeeder extends Seeder
             $this->transport();
             $this->fees($school, $accountant);
             $this->applications($school);
+            $this->staffAttendance($school);
             $this->leave($school, $coverTeacher);
             $this->visitors($teacher);
             $this->rooms($school, $teacher, $coverTeacher);
@@ -536,6 +539,35 @@ class LocalDemoSeeder extends Seeder
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[1]->id, 'student_id' => Student::where('admission_number', '2026-001')->value('id')]);
         BusRider::create(['bus_route_id' => $bole->id, 'bus_stop_id' => $stops[0]->id, 'student_id' => Student::where('admission_number', '2026-002')->value('id')]);
         BusNotice::create(['bus_route_id' => $bole->id, 'body' => 'Heavy traffic near Bole: the bus is about 15 minutes late this morning.', 'created_at' => now()->subHours(3)]);
+    }
+
+    /**
+     * Staff attendance for this month so far, with self check-in on
+     * (Decision #120). Today is left for staff to check in.
+     */
+    private function staffAttendance(School $school): void
+    {
+        if (StaffAttendanceRecord::exists()) {
+            return;
+        }
+
+        $school->update(['settings_json' => array_merge($school->settings_json ?? [], ['staff_check_in' => true, 'staff_start_time' => '08:00'])]);
+        $attendance = app(StaffAttendance::class);
+        $staff = $attendance->staff();
+        $today = $school->today();
+        foreach ($attendance->schoolDays($today->startOfMonth()) as $i => $day) {
+            if ($day->isSameDay($today)) {
+                continue;
+            }
+            foreach ($staff as $j => $m) {
+                [$status, $arrived, $note] = match (true) {
+                    $m->user->email === 'teacher@nataye.test' && $i % 4 === 1 => ['late', '08:'.str_pad((string) (10 + $i), 2, '0', STR_PAD_LEFT), 'Traffic'],
+                    $m->user->email === 'teacher2@nataye.test' && $i === 2 => ['absent', null, 'Sick, called in'],
+                    default => ['present', '07:'.(45 + ($j * 3) % 14), null],
+                };
+                StaffAttendanceRecord::create(['membership_id' => $m->id, 'date' => $day->toDateString(), 'status' => $status, 'arrived_at' => $arrived, 'note' => $note]);
+            }
+        }
     }
 
     /**
