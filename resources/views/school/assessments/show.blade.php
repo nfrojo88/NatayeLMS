@@ -64,7 +64,8 @@
                     <li>
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="font-medium">{{ $question->question_text }} <span class="font-normal text-slate-500">({{ (float) $question->points }} pt · {{ $question->question_type->label() }})</span></p>
+                                <p class="font-medium">{{ $question->question_text }} <span class="font-normal text-slate-500">({{ (float) $question->points }} pt · {{ $question->question_type->label() }})</span>
+                                    @if ($question->bank_item_id) <x-badge color="indigo">{{ __('From the bank') }}</x-badge> @endif</p>
                                 @if ($question->question_type === QuestionType::MultipleChoice)
                                     <ul class="mt-1 text-slate-600">
                                         @foreach ($question->options() as $i => $option)
@@ -87,18 +88,39 @@
                                     </p>
                                 @endif
                             </div>
-                            @if ($isDraft)
-                                <form method="POST" action="{{ route('school.assessments.questions.destroy', [$assessment, $question]) }}">
-                                    @csrf @method('DELETE')
-                                    <button class="text-xs text-red-700 hover:underline">{{ __('Remove') }}</button>
-                                </form>
-                            @endif
+                            <div class="flex shrink-0 flex-col items-end gap-1">
+                                @unless ($question->bank_item_id)
+                                    <form method="POST" action="{{ route('school.assessments.bank.keep', $assessment) }}">
+                                        @csrf
+                                        <input type="hidden" name="question_id" value="{{ $question->id }}">
+                                        <button class="text-xs text-indigo-700 hover:underline">{{ __('Save to the bank') }}</button>
+                                    </form>
+                                @endunless
+                                @if ($isDraft)
+                                    <form method="POST" action="{{ route('school.assessments.questions.destroy', [$assessment, $question]) }}">
+                                        @csrf @method('DELETE')
+                                        <button class="text-xs text-red-700 hover:underline">{{ __('Remove') }}</button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                     </li>
                 @empty
                     <p class="text-slate-500">{{ __('No questions yet.') }}</p>
                 @endforelse
             </ol>
+
+            <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+                @if ($isDraft)
+                    <x-button size="sm" :href="route('school.assessments.bank', $assessment)">{{ __('Add from the question bank') }}</x-button>
+                @endif
+                @if ($assessment->questions->contains(fn ($q) => ! $q->bank_item_id))
+                    <form method="POST" action="{{ route('school.assessments.bank.keep', $assessment) }}">
+                        @csrf
+                        <x-button size="sm" variant="secondary">{{ __('Save all to the bank') }}</x-button>
+                    </form>
+                @endif
+            </div>
 
             @if ($isDraft)
                 <form method="POST" action="{{ route('school.assessments.questions.store', $assessment) }}" class="space-y-3 border-t border-slate-100 pt-4">

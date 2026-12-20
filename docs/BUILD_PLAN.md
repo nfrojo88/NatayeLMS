@@ -594,6 +594,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] "This week" page for families with earlier weeks, and the same data in the app API
 - [x] Assessments record when they were published
 
+### Phase 57 — School question bank
+- [x] Bank of quiz questions by subject, grade, topic and difficulty, with search and filters (Decision #124)
+- [x] Write questions into the bank or keep the questions of an online quiz; authors and results approvers can edit or remove
+- [x] Add bank questions to a draft quiz by hand or at random by topic and difficulty; quiz copies stay unchanged when the bank changes
+- [x] Results per bank question across every quiz that used it, with hard questions flagged
+
 ---
 
 ## 10. Progress Tracker
@@ -657,3 +663,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 54 | Lesson checks and timed online exams | Done — end-of-lesson checks with explanations, timed quizzes with autosave and auto-submit, shuffling, answer review, per-question results; 381 tests passing |
 | 55 | Progress report and performance tracking | Done — term report by subject with class comparison and trends, attendance, homework, online learning, advice; parents, students, staff, print and API; 385 tests passing |
 | 56 | Weekly family summary | Done — weekly message per child with attendance, marks, homework, online learning, coming tests and notes; This week page and API; school and guardian settings; 388 tests passing |
+| 57 | School question bank | Done — shared bank by subject, grade, topic and difficulty; keep quiz questions; add to quizzes by hand or at random; results per question; 391 tests passing |

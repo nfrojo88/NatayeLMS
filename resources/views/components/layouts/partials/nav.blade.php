@@ -42,6 +42,9 @@
         if (Gate::any(['courses.manage', 'courses.manage_all'])) {
             $learning[] = ['school.courses.index', __('Courses'), 'squares', ['school.courses.*', 'school.modules.*', 'school.lessons.*', 'school.resources.*']];
         }
+        if (Gate::any(\App\Http\Controllers\School\Assessment\QuestionBankController::PERMISSIONS)) {
+            $learning[] = ['school.question-bank.index', __('Question bank'), 'question', ['school.question-bank.*']];
+        }
         $learning[] = ['school.videos.index', __('Videos'), 'video', ['school.videos.*']];
         if (Gate::any(['attendance.view_all', 'attendance.approve'])) {
             $learning[] = ['school.attendance.index', __('Attendance'), 'check-badge', ['school.attendance.*', 'school.absence-notes.*']];

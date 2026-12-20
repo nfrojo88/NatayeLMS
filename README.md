@@ -310,6 +310,7 @@ Every school-owned model uses the `BelongsToSchool` trait. Reads are limited to 
 | 54 | Lesson checks and timed exams ✅: questions at the end of lessons with instant feedback, timed online quizzes that save answers and submit themselves, answer review |
 | 55 | Progress report ✅: each child's term performance by subject against the class, trends, attendance, homework, online learning and advice for parents; printable and in the app API |
 | 56 | Weekly family summary ✅: every week each parent gets a short message on their child's attendance, new marks, homework, online learning and next week's tests, with a This week page |
+| 57 | Question bank ✅: teachers keep quiz questions by subject, grade and topic, build new online quizzes from them by hand or at random, and see which questions students find hard |
 
 Details and checklists: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 

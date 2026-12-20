@@ -49,6 +49,7 @@ use App\Http\Controllers\School\ApplicationController;
 use App\Http\Controllers\School\Assessment\AssessmentController;
 use App\Http\Controllers\School\Assessment\AssignmentController;
 use App\Http\Controllers\School\Assessment\GradingScaleController;
+use App\Http\Controllers\School\Assessment\QuestionBankController;
 use App\Http\Controllers\School\Assessment\ReportCardCommentController;
 use App\Http\Controllers\School\Assessment\ReportCardController;
 use App\Http\Controllers\School\Assessment\ResultController;
@@ -552,6 +553,18 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->name('assessments.edit');
             Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
             Route::post('/assessments/{assessment}/questions', [AssessmentController::class, 'storeQuestion'])->name('assessments.questions.store');
+            Route::get('/assessments/{assessment}/bank', [QuestionBankController::class, 'pick'])->name('assessments.bank');
+            Route::post('/assessments/{assessment}/bank', [QuestionBankController::class, 'add'])->name('assessments.bank.add');
+            Route::post('/assessments/{assessment}/bank/draw', [QuestionBankController::class, 'draw'])->name('assessments.bank.draw');
+            Route::post('/assessments/{assessment}/bank/keep', [QuestionBankController::class, 'keep'])->name('assessments.bank.keep');
+
+            // School question bank (Phase 57).
+            Route::get('/question-bank', [QuestionBankController::class, 'index'])->name('question-bank.index');
+            Route::get('/question-bank/create', [QuestionBankController::class, 'create'])->name('question-bank.create');
+            Route::post('/question-bank', [QuestionBankController::class, 'store'])->middleware('throttle:60,1')->name('question-bank.store');
+            Route::get('/question-bank/{item}/edit', [QuestionBankController::class, 'edit'])->name('question-bank.edit');
+            Route::put('/question-bank/{item}', [QuestionBankController::class, 'update'])->name('question-bank.update');
+            Route::delete('/question-bank/{item}', [QuestionBankController::class, 'destroy'])->name('question-bank.destroy');
             Route::delete('/assessments/{assessment}/questions/{question}', [AssessmentController::class, 'destroyQuestion'])->name('assessments.questions.destroy');
             Route::put('/assessments/{assessment}/marks', [AssessmentController::class, 'marks'])->name('assessments.marks');
             Route::post('/assessments/{assessment}/status', [AssessmentController::class, 'status'])->name('assessments.status');

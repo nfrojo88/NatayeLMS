@@ -56,7 +56,7 @@ class SaveQuestion
         });
     }
 
-    private function ensureDraft(Assessment $assessment): void
+    public function ensureDraft(Assessment $assessment): void
     {
         if (! $assessment->isOnline()) {
             throw ValidationException::withMessages(['question_text' => __('Only online quizzes have questions.')]);
@@ -71,7 +71,7 @@ class SaveQuestion
      * @param  array<string, mixed>  $data
      * @return array{0: list<string>|null, 1: array<string, mixed>}
      */
-    private function optionsAndKey(QuestionType $type, array $data): array
+    public function optionsAndKey(QuestionType $type, array $data): array
     {
         return match ($type) {
             QuestionType::MultipleChoice => $this->multipleChoice($data),
@@ -113,7 +113,7 @@ class SaveQuestion
         return [$options, ['correct' => $correct]];
     }
 
-    private function syncMaxScore(Assessment $assessment): void
+    public function syncMaxScore(Assessment $assessment): void
     {
         $assessment->update(['max_score' => (float) $assessment->questions()->sum('points')]);
     }

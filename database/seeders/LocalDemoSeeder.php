@@ -39,6 +39,8 @@ use App\Domains\Assessments\Actions\SaveQuestion;
 use App\Domains\Assessments\Enums\AssessmentStatus;
 use App\Domains\Assessments\Enums\AssessmentType;
 use App\Domains\Assessments\Models\Assessment;
+use App\Domains\Assessments\Models\QuestionBankItem;
+use App\Domains\Assessments\QuestionBank;
 use App\Domains\Assignments\Actions\SaveAssignment;
 use App\Domains\Assignments\Enums\AssignmentStatus;
 use App\Domains\Assignments\Models\Assignment;
@@ -151,6 +153,7 @@ class LocalDemoSeeder extends Seeder
             $this->classroom($school, $teacher, $admin);
             $this->assessment($school);
             $this->progressReport($school);
+            $this->questionBank($school, $teacher);
             $this->messaging($school, $teacher);
             $this->calendar($school);
             $this->absenceNotes($school);
@@ -1217,6 +1220,55 @@ TXT],
         if ($teacher = User::where('email', 'teacher@nataye.test')->first()) {
             app(AnnouncementReads::class)->record($announcement, $teacher);
         }
+    }
+
+    /**
+     * The school question bank (Decision #124): the Adding quiz kept in the
+     * bank, more Grade 1 Maths questions by topic, and a draft quiz built
+     * from the bank.
+     */
+    private function questionBank(School $school, SchoolMembership $teacher): void
+    {
+        if (QuestionBankItem::exists()) {
+            return;
+        }
+
+        $bank = app(QuestionBank::class);
+        $author = User::findOrFail($teacher->user_id);
+        $math = ClassOffering::whereHas('subject', fn ($q) => $q->where('code', 'MATH'))->firstOrFail();
+
+        $adding = Assessment::where('title', 'Adding quiz')->with('questions')->firstOrFail();
+        foreach ($adding->questions as $question) {
+            $bank->fromQuestion($question, $math, $author, 'Adding');
+        }
+        QuestionBankItem::where('topic', 'Adding')->update(['difficulty' => 'easy']);
+
+        $base = ['subject_id' => $math->subject_id, 'grade_id' => $math->grade_id, 'points' => 1];
+        $items = [
+            ['Adding', 'medium', 'multiple_choice', '7 + 6 = ?', ['12', '13', '14'], '1', null, 'Make 10 first: 7 + 3 = 10, then 3 more is 13.'],
+            ['Adding', 'hard', 'short_answer', 'Hana has 8 mangoes and gets 9 more. How many does she have?', null, null, '17|seventeen', '8 + 9 = 17.'],
+            ['Subtraction', 'easy', 'multiple_choice', '9 − 4 = ?', ['5', '4', '6'], '0', null, 'Count back 4 from 9: 8, 7, 6, 5.'],
+            ['Subtraction', 'easy', 'true_false', '10 − 10 = 0', null, 'true', null, 'Taking away everything leaves nothing.'],
+            ['Subtraction', 'medium', 'multiple_choice', '15 − 7 = ?', ['8', '9', '7'], '0', null, '15 − 5 = 10, then 2 more back is 8.'],
+            ['Subtraction', 'medium', 'short_answer', 'There are 12 birds. 5 fly away. How many are left?', null, null, '7|seven', '12 − 5 = 7.'],
+            ['Subtraction', 'hard', 'multiple_choice', 'Which is the same as 14 − 6?', ['10 − 2', '9 − 3', '12 − 6'], '0', null, 'Both make 8.'],
+            ['Counting', 'easy', 'multiple_choice', 'Which number comes between 16 and 18?', ['15', '17', '19'], '1', null, null],
+            ['Counting', 'medium', 'true_false', 'Counting in twos: 2, 4, 6, 9.', null, 'false', null, 'After 6 comes 8 when counting in twos.'],
+            ['Shapes', 'easy', 'multiple_choice', 'How many sides does a triangle have?', ['3', '4', '5'], '0', null, 'Tri means three.'],
+            ['Shapes', 'medium', 'multiple_choice', 'Which shape has 4 equal sides?', ['Rectangle', 'Square', 'Circle'], '1', null, null],
+        ];
+        foreach ($items as [$topic, $difficulty, $type, $text, $options, $correct, $accepted, $why]) {
+            $bank->save([...$base, 'topic' => $topic, 'difficulty' => $difficulty, 'question_type' => $type, 'question_text' => $text,
+                'options' => $options, 'correct' => $correct, 'accepted' => $accepted, 'explanation' => $why], $author);
+        }
+
+        $term = Term::whereKey($adding->term_id)->firstOrFail();
+        $draft = app(SaveAssessment::class)->handle($math, [
+            'title' => 'Taking away quiz', 'term_id' => $term->id, 'assessment_type' => 'quiz', 'delivery' => 'online',
+            'weight' => 10, 'scheduled_at' => now()->addWeeks(2)->setTime(9, 0), 'closes_at' => now()->addWeeks(3),
+            'time_limit_minutes' => 10, 'shuffle_questions' => true, 'reveal_answers' => true,
+        ]);
+        $bank->draw($draft, $math, 4, 'Subtraction');
     }
 
     /**
