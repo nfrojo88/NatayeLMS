@@ -14,7 +14,7 @@
                         @csrf
                         <button class="w-full text-left">
                             <span class="block text-sm {{ $notification->read_at ? 'text-slate-700' : 'font-semibold text-slate-900' }}">{{ $notification->data['title'] ?? __('Notification') }}</span>
-                            <span class="block text-sm text-slate-600">{{ $notification->data['body'] ?? '' }}</span>
+                            <span class="block whitespace-pre-line text-sm text-slate-600">{{ $notification->data['body'] ?? '' }}</span>
                             <span class="block text-xs text-slate-400">{{ $notification->created_at->diffForHumans() }}</span>
                         </button>
                     </form>

@@ -33,6 +33,9 @@ class School extends Model
         'require_two_factor_staff' => false,
         'report_card_rank' => false,
         'pass_mark' => 50,
+        // Weekly summary for families (Decision #123): on, sent on Fridays (ISO day 5).
+        'weekly_summary' => true,
+        'weekly_summary_day' => 5,
     ];
 
     protected $fillable = [

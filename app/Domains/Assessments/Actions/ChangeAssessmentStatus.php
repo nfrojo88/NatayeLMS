@@ -53,7 +53,7 @@ class ChangeAssessmentStatus
         };
 
         $wasScheduled = $assessment->status === AssessmentStatus::Scheduled;
-        $assessment->update(['status' => $target]);
+        $assessment->update(['status' => $target, 'published_at' => $target === AssessmentStatus::Published ? now() : null]);
 
         // Paper tests and exams (Decision #99).
         if ($target === AssessmentStatus::Scheduled && ! $wasScheduled && $assessment->wasChanged('status')) {

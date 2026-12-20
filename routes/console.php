@@ -35,3 +35,6 @@ Schedule::command('nataye:academy-renewals')->dailyAt('08:20')->timezone('Africa
 
 // Submit timed quiz attempts whose time ran out while the student was away (Decision #121).
 Schedule::command('nataye:close-timed-quizzes')->everyFiveMinutes()->withoutOverlapping();
+
+// The weekly summary for families, on each school's chosen day from 16:00 local time (Decision #123).
+Schedule::command('nataye:weekly-summaries')->hourly()->withoutOverlapping();

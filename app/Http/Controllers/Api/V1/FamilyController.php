@@ -16,12 +16,14 @@ use App\Domains\Fees\Models\FeePayment;
 use App\Domains\Learning\ClassDiary;
 use App\Domains\Learning\Models\ClassDiaryEntry;
 use App\Domains\ParentPortal\GuardianAccess;
+use App\Domains\ParentPortal\WeeklySummary;
 use App\Domains\People\Models\Student;
 use App\Domains\Reporting\StudentProgress;
 use App\Domains\Tenancy\CurrentSchool;
 use App\Domains\Timetable\WeekTimetable;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Family\AbsenceNoteController;
+use App\Http\Controllers\Family\WeekController;
 use App\Http\Controllers\Learn\WorkController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -105,6 +107,49 @@ class FamilyController extends Controller
     /**
      * The child's school fees: bills, payments and what is owed (Decision #118).
      */
+    /**
+     * The child's week (Decision #123): ?start=YYYY-MM-DD, default this week.
+     */
+    public function week(Request $request, Student $student, WeeklySummary $summary, CurrentSchool $currentSchool): JsonResponse
+    {
+        $link = $this->access->link($request->user(), $student) ?? abort(404);
+        $school = $currentSchool->require();
+        $w = $summary->build($student, $school, WeekController::start($request, $school->today()), $link->can_view_academic);
+
+        $data = [
+            'week_start' => $w['weekStart']->toDateString(),
+            'week_end' => $w['weekEnd']->toDateString(),
+            'summary' => WeeklySummary::lines($w),
+            'attendance' => [
+                'days' => $w['attendance']['days'],
+                'absent_days' => $w['attendance']['absentDays'],
+                'late' => $w['attendance']['late'],
+                'excused' => $w['attendance']['excused'],
+                'absences' => $w['attendance']['absences']->map(fn ($r) => ['date' => $r->session->attendance_date->toDateString(), 'subject' => $r->session->offering->subject->name])->values(),
+            ],
+            'notes' => $w['notes']->map(fn ($n) => ['kind' => $n->kind->value, 'date' => $n->noted_on->toDateString(), 'note' => $n->note])->values(),
+        ];
+
+        if ($w['academic']) {
+            $data += [
+                'marks' => $w['marks']->map(fn ($m) => [
+                    'subject' => $m->assessment->offering->subject->name, 'title' => $m->assessment->title,
+                    'score' => $m->is_absent ? null : (float) $m->score, 'max_score' => (float) $m->assessment->max_score, 'absent' => $m->is_absent,
+                ])->values(),
+                'homework' => [
+                    'due' => $w['homework']['due']->count(),
+                    'handed_in' => $w['homework']['handedIn'],
+                    'late' => $w['homework']['late'],
+                    'missing' => $w['homework']['missing']->map(fn ($a) => ['id' => $a->id, 'subject' => $a->offering->subject->name, 'title' => $a->title])->values(),
+                ],
+                'lessons_finished' => $w['lessons'],
+                'next_tests' => $w['nextTests']->map(fn ($a) => ['subject' => $a->offering->subject->name, 'title' => $a->title, 'scheduled_at' => $a->scheduled_at?->toIso8601String()])->values(),
+            ];
+        }
+
+        return response()->json(['data' => $data]);
+    }
+
     /**
      * The child's progress report for the term (Decision #122).
      */

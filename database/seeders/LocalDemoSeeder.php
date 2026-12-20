@@ -78,6 +78,7 @@ use App\Domains\Library\Models\LibraryBook;
 use App\Domains\Library\Models\LibraryLoan;
 use App\Domains\Meetings\MeetingBooking;
 use App\Domains\Meetings\Models\MeetingSlot;
+use App\Domains\ParentPortal\WeeklySummary;
 use App\Domains\People\Actions\AdmitStudent;
 use App\Domains\People\Models\BehaviourNote;
 use App\Domains\People\Models\EarlyDeparture;
@@ -174,6 +175,9 @@ class LocalDemoSeeder extends Seeder
             $this->permissionSlip($school, $teacher);
             $this->yearEnd($school, $admin);
             $this->comingTests($school);
+
+            // This week's summary for the families (Decision #123).
+            app(WeeklySummary::class)->send($school, WeeklySummary::weekStart($school->today()));
         });
     }
 
@@ -1259,10 +1263,10 @@ TXT],
                     }
                 }
                 app(RecordMarks::class)->handle($test, $marks);
-                $test->update(['status' => AssessmentStatus::Published]);
+                $test->update(['status' => AssessmentStatus::Published, 'published_at' => $test->scheduled_at->copy()->addDays(2)->min(now())]);
             }
         }
-        Assessment::where('title', 'Numbers to 20 — test')->update(['status' => AssessmentStatus::Published]);
+        Assessment::where('title', 'Numbers to 20 — test')->update(['status' => AssessmentStatus::Published, 'published_at' => now()->subDays(3)]);
 
         // Homework that is already due: Abel handed in two of three, one late.
         foreach ([['ENG', 'Write five sentences about your family', 20, ['2026-001' => false, '2026-002' => false, '2026-003' => true]],

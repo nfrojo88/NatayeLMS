@@ -15,6 +15,7 @@
         @if ($enrollment?->section->homeroomTeacher?->user)
             <span>{{ __('Homeroom teacher: :name', ['name' => $enrollment->section->homeroomTeacher->user->name]) }}</span>
         @endif
+        <a href="{{ route('family.week', $student) }}" class="text-indigo-700 hover:underline">{{ __('This week') }}</a>
         <a href="{{ route('family.timetable', $student) }}" class="text-indigo-700 hover:underline">{{ __('Timetable') }}</a>
         <a href="{{ route('family.absences.index', $student) }}" class="text-indigo-700 hover:underline">{{ __('Report an absence') }}</a>
         <a href="{{ route('family.meetings', $student) }}" class="text-indigo-700 hover:underline">{{ __('Book a meeting') }}</a>

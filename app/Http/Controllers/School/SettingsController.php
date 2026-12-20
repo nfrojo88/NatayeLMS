@@ -35,6 +35,8 @@ class SettingsController extends Controller
             'messaging_enabled' => $request->boolean('settings.messaging_enabled'),
             'require_two_factor_staff' => $request->boolean('settings.require_two_factor_staff'),
             'report_card_rank' => $request->boolean('settings.report_card_rank'),
+            'weekly_summary' => $request->boolean('settings.weekly_summary'),
+            'weekly_summary_day' => (int) ($data['settings']['weekly_summary_day'] ?? $school->setting('weekly_summary_day')),
             'pass_mark' => (int) ($data['settings']['pass_mark'] ?? $school->setting('pass_mark')),
             'default_locale' => $data['settings']['default_locale'] ?? $school->setting('default_locale'),
         ]);

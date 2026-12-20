@@ -59,6 +59,8 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public const KIND_ADMISSIONS = 'admissions';
 
+    public const KIND_SUMMARY = 'summary';
+
     /**
      * Kinds a member can turn email off for, with a description.
      */
@@ -83,6 +85,7 @@ class SchoolNotification extends Notification implements ShouldQueue
         self::KIND_ACADEMY => 'Nataye Academy subscriptions',
         self::KIND_FEES => 'School fees: new fees, receipts and reminders',
         self::KIND_ADMISSIONS => 'New admission applications',
+        self::KIND_SUMMARY => 'Weekly summary of each child\'s week',
     ];
 
     /**
@@ -141,10 +144,15 @@ class SchoolNotification extends Notification implements ShouldQueue
 
     public function toMail(User $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject("{$this->schoolName}: {$this->title}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line(Str::limit($this->body, 500))
-            ->action('Open in Nataye LMS', $this->url);
+            ->greeting("Hello {$notifiable->name},");
+
+        // One paragraph per line of the body (the weekly summary has several).
+        foreach (explode("\n", Str::limit($this->body, 800)) as $line) {
+            $mail->line($line);
+        }
+
+        return $mail->action('Open in Nataye LMS', $this->url);
     }
 }

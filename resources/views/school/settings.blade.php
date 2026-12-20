@@ -60,6 +60,20 @@
                 {{ __('Show each student\'s rank in class on report cards') }}
             </label>
             <p class="ml-6 text-xs text-slate-500">{{ __('Ranked by the average of published results in the section; equal averages share a rank. Each family sees only their own child\'s rank.') }}</p>
+            <input type="hidden" name="settings[weekly_summary]" value="0">
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="settings[weekly_summary]" value="1" @checked(old('settings.weekly_summary', $school->setting('weekly_summary'))) class="rounded border-slate-300">
+                {{ __('Send families a weekly summary of each child\'s week') }}
+            </label>
+            <div class="ml-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <label for="weekly_summary_day">{{ __('Sent from 16:00 on') }}</label>
+                <select id="weekly_summary_day" name="settings[weekly_summary_day]" class="input w-auto py-1 text-sm">
+                    @foreach ([1 => __('Monday'), 2 => __('Tuesday'), 3 => __('Wednesday'), 4 => __('Thursday'), 5 => __('Friday'), 6 => __('Saturday'), 7 => __('Sunday')] as $day => $name)
+                        <option value="{{ $day }}" @selected((int) old('settings.weekly_summary_day', $school->setting('weekly_summary_day')) === $day)>{{ $name }}</option>
+                    @endforeach
+                </select>
+                <span>{{ __('Attendance, new marks, homework and next week\'s tests. Parents can turn the email off in their notification settings.') }}</span>
+            </div>
             <div class="max-w-xs pt-2">
                 <x-field :label="__('Pass mark for promotion (%)')" name="settings[pass_mark]" type="number" min="0" max="100" step="1"
                     :value="old('settings.pass_mark', $school->setting('pass_mark'))" :hint="__('Year-end results suggest promotion when the yearly average reaches this mark. Staff decide.')" />

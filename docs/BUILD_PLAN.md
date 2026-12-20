@@ -588,6 +588,12 @@ Items deferred from earlier phases that needed no outside decision.
 - [x] Strengths, areas to work on and plain "what to do next" advice for the family
 - [x] For guardians with academic access (web, print, app API), the student ("My progress"), and staff: office, academic leaders, class teacher and the student's teachers
 
+### Phase 56 — Weekly family summary
+- [x] One weekly message per child for each guardian: attendance, new marks, homework, online learning, next week's tests and teacher notes (Decision #123)
+- [x] Sent on the school's chosen day from 16:00, once per child and week; school setting and guardian preference to turn it off
+- [x] "This week" page for families with earlier weeks, and the same data in the app API
+- [x] Assessments record when they were published
+
 ---
 
 ## 10. Progress Tracker
@@ -650,3 +656,4 @@ Items deferred from earlier phases that needed no outside decision.
 | 53 | Staff attendance | Done — daily register with leave filled in, optional self check-in, monthly summary; 375 tests passing |
 | 54 | Lesson checks and timed online exams | Done — end-of-lesson checks with explanations, timed quizzes with autosave and auto-submit, shuffling, answer review, per-question results; 381 tests passing |
 | 55 | Progress report and performance tracking | Done — term report by subject with class comparison and trends, attendance, homework, online learning, advice; parents, students, staff, print and API; 385 tests passing |
+| 56 | Weekly family summary | Done — weekly message per child with attendance, marks, homework, online learning, coming tests and notes; This week page and API; school and guardian settings; 388 tests passing |

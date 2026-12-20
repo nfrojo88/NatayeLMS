@@ -20,6 +20,7 @@ use App\Http\Controllers\Family\MeetingController as FamilyMeetingController;
 use App\Http\Controllers\Family\PickupController as FamilyPickupController;
 use App\Http\Controllers\Family\ProgressController as FamilyProgressController;
 use App\Http\Controllers\Family\TransportController as FamilyTransportController;
+use App\Http\Controllers\Family\WeekController as FamilyWeekController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Learn\BehaviourController as LearnBehaviourController;
 use App\Http\Controllers\Learn\ClubController as LearnClubController;
@@ -721,6 +722,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/{student}/bus', FamilyTransportController::class)->name('transport');
             Route::get('/{student}/fees', [FamilyFeeController::class, 'show'])->name('fees');
             Route::get('/{student}/progress', [FamilyProgressController::class, 'show'])->name('progress');
+            Route::get('/{student}/week', FamilyWeekController::class)->name('week');
             Route::get('/{student}/progress/print', [FamilyProgressController::class, 'print'])->name('progress.print');
             Route::get('/{student}/fees/receipts/{payment}', [FamilyFeeController::class, 'receipt'])->name('fees.receipt');
             Route::get('/{student}/permission-slips', [FamilyConsentController::class, 'index'])->name('consent');

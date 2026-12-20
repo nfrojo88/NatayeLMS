@@ -33,6 +33,8 @@ class UpdateSchoolSettingsRequest extends FormRequest
             'settings.messaging_enabled' => ['boolean'],
             'settings.require_two_factor_staff' => ['boolean'],
             'settings.report_card_rank' => ['boolean'],
+            'settings.weekly_summary' => ['boolean'],
+            'settings.weekly_summary_day' => ['nullable', 'integer', 'min:1', 'max:7'],
             'settings.pass_mark' => ['nullable', 'integer', 'min:0', 'max:100'],
             'settings.default_locale' => ['nullable', Rule::in(array_keys(Locales::SUPPORTED))],
         ];
